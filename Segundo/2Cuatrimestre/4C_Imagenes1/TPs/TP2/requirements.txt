@@ -1,0 +1,4 @@
+# TP2 - Procesamiento de Imágenes I (IA 4.4)
+numpy          # manejo de imágenes como arrays y filtrado de stats
+opencv-python  # Canny, morfología, umbralado, connectedComponentsWithStats, findContours, kmeans
+matplotlib     # visualización de cada etapa, guardado de capturas y PDF del informe
