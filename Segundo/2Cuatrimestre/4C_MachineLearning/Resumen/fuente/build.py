@@ -1,5 +1,6 @@
 # Arma Resumen_AA1.html a partir de las partes y lo convierte a PDF con Chrome headless.
 # Uso: python fuente/build.py   (desde la carpeta Resumen)
+import html
 import json
 import os
 import re
@@ -55,7 +56,11 @@ def armar(txt, pags):
                   [(txt.find(f'id="{x["id"]}"'), x, 'ix-unidad') for x in unidades],
                   key=lambda z: z[0])
     for _, x, clase in tope:
-        idx.append(entrada(x['id'], x['titulo'], pags, clase))
+        item = entrada(x['id'], x['titulo'], pags, clase)
+        if x.get('temas'):
+            hijos = ''.join(entrada(t['id'], t['titulo'], pags, 'ix-tema') for t in x['temas'])
+            item = f'<li class="grupo"><ul class="indice">{item}</ul><ul class="indice temas">{hijos}</ul></li>'
+        idx.append(item)
     idx.append('</ul>')
     txt = txt.replace('<!--INDICE-->', '\n'.join(idx))
     for u in unidades:
@@ -100,7 +105,35 @@ def paginas_de_enlaces(pdf):
     return pags
 
 
-def numerar(pdf_in, pdf_out):
+def limpio(s):
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', s))).strip()
+
+
+def altura_titulo(pagina, titulo):
+    # Primera línea con letra grande (h1 o h2) que abre el título buscado
+    for bloque in pagina.get_text('dict')['blocks']:
+        for linea in bloque.get('lines', []):
+            texto = limpio(''.join(s['text'] for s in linea['spans']))
+            if texto and linea['spans'][0]['size'] >= 12.5 and titulo.startswith(texto):
+                return max(linea['bbox'][1] - 8, 0)
+    raise ValueError(f'No encuentro el título "{titulo}" en la página {pagina.number + 1}')
+
+
+def marcadores(doc, unidades, extras, pags):
+    txt_orden = leer_partes()
+    nivel1 = sorted(extras + unidades, key=lambda x: txt_orden.find(f'id="{x["id"]}"'))
+    toc = []
+    for x in nivel1:
+        for nivel, s in [(1, x)] + [(2, t) for t in x.get('temas', [])]:
+            titulo, pg = limpio(s['titulo']), pags[s['id']]
+            y = altura_titulo(doc[pg - 1], titulo)
+            toc.append([nivel, titulo, pg, {'kind': pymupdf.LINK_GOTO, 'to': pymupdf.Point(0, y)}])
+    doc.set_toc(toc)
+    doc.set_pagemode('UseOutlines')  # abre el panel de marcadores
+    return len(toc)
+
+
+def numerar(pdf_in, pdf_out, unidades, extras, pags):
     doc = pymupdf.open(pdf_in)
     n = len(doc)
     for i, p in enumerate(doc):
@@ -110,6 +143,7 @@ def numerar(pdf_in, pdf_out):
         p.insert_textbox(pymupdf.Rect(0, r.height - 28, r.width, r.height - 12),
                          f'Página {i + 1} de {n}', fontsize=8, fontname='helv',
                          color=(0.35, 0.35, 0.35), align=1)
+    print('marcadores:', marcadores(doc, unidades, extras, pags))
     doc.save(pdf_out, garbage=3, deflate=True)
     doc.close()
 
@@ -131,7 +165,7 @@ def main():
         json.dump(pags, open(PAGINAS, 'w', encoding='utf-8'), indent=1)
         if estable and not faltan:
             break
-    numerar(PDF_TMP, PDF)
+    numerar(PDF_TMP, PDF, unidades, extras, pags)
     os.remove(PDF_TMP)
     print('PDF:', PDF, 'páginas:', len(pymupdf.open(PDF)))
 

@@ -90,6 +90,33 @@ def main():
     print(f'[6] Temas: {len(temas)}; sin enlace "Volver al índice": {len(sin_volver)}')
     errores += [f'Tema sin "Volver al índice": {t}' for t in sin_volver]
 
+    # 7. El índice general lista todas las secciones, en orden
+    general = re.search(r'<section class="extra" id="indice">(.*?)</section>', txt, re.S).group(1)
+    en_indice = re.findall(r'href="#([\w-]+)"', general)
+    esperados = [i for i in titulos if i != 'indice']
+    print(f'[7] Índice general: {len(en_indice)} entradas; secciones esperadas: {len(esperados)}; '
+          f'mismo orden: {en_indice == esperados}')
+    if en_indice != esperados:
+        errores.append('El índice general no coincide con las secciones del documento')
+
+    # 8. Marcadores: mismo título, nivel, página y altura que cada sección
+    toc = doc.get_toc(simple=False)
+    if [t[1] for t in toc] != list(titulos.values()):
+        errores.append('Los marcadores no coinciden con los títulos de las secciones')
+    bien = 0
+    for (nivel, titulo, pg, det), id_ in zip(toc, titulos):
+        nivel_ok = nivel == (2 if re.match(r'u\d-t\d+$', id_) else 1)
+        y = det['to'].y
+        zona = pymupdf.Rect(0, y, doc[pg - 1].rect.width, y + 60)
+        texto = re.sub(r'\s+', ' ', doc[pg - 1].get_textbox(zona))
+        pagina_ok = pg in destinos.get(id_, {pg})
+        if nivel_ok and pagina_ok and titulo[:25] in texto:
+            bien += 1
+        else:
+            errores.append(f'Marcador "{titulo}": nivel {nivel}, pág. {pg}, y={y:.0f}')
+    print(f'[8] Marcadores: {len(toc)} ({sum(t[0] == 1 for t in toc)} de nivel 1, '
+          f'{sum(t[0] == 2 for t in toc)} de nivel 2); correctos: {bien}')
+
     print('\nERRORES:' if errores else '\nSin errores.')
     for e in errores:
         print(' -', e)

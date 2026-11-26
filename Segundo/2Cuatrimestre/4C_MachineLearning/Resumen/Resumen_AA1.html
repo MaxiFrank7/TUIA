@@ -66,6 +66,11 @@ ul.indice a .pg { min-width: 18pt; text-align: right; color: var(--acento); font
 li.ix-unidad a { font-size: 11.5pt; font-weight: 600; padding: 4pt 0; }
 li.ix-extra a { font-size: 10.5pt; padding: 3pt 0; }
 li.ix-tema a { font-size: 10pt; }
+#indice li.grupo { break-inside: avoid; margin-top: 5pt; }
+#indice li.ix-unidad a { padding: 2pt 0; }
+#indice ul.temas { margin: 0 0 0 14pt; }
+#indice li.ix-tema a { font-size: 9.6pt; padding: 0.4pt 0; }
+#indice li.ix-extra a { padding: 2pt 0; }
 nav.subindice { background: var(--suave); border: 1px solid var(--borde); padding: 4pt 10pt 6pt; margin: 6pt 0 10pt; break-inside: avoid; }
 nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 </style>
@@ -84,15 +89,15 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Índice general</h1>
 <p>Cada entrada es un enlace. El número de la derecha es la página del PDF.</p>
 <ul class="indice">
-<li class="ix-extra"><a href="#como-leer"><span class="t">Cómo leer este resumen</span><span class="pg">3</span></a></li>
-<li class="ix-unidad"><a href="#u0"><span class="t">Unidad 0 · Análisis exploratorio y preparación de datos</span><span class="pg">4</span></a></li>
-<li class="ix-unidad"><a href="#u1"><span class="t">Unidad 1 · Introducción al aprendizaje automático</span><span class="pg">16</span></a></li>
-<li class="ix-unidad"><a href="#u2"><span class="t">Unidad 2 · Modelos lineales para regresión</span><span class="pg">23</span></a></li>
-<li class="ix-unidad"><a href="#u3"><span class="t">Unidad 3 · Modelos lineales para clasificación</span><span class="pg">34</span></a></li>
-<li class="ix-unidad"><a href="#u4"><span class="t">Unidad 4 · Comparación de modelos y ajuste fino</span><span class="pg">47</span></a></li>
-<li class="ix-unidad"><a href="#u5"><span class="t">Unidad 5 · Introducción a redes neuronales</span><span class="pg">55</span></a></li>
-<li class="ix-unidad"><a href="#u6"><span class="t">Unidad 6 · MLOps</span><span class="pg">66</span></a></li>
-<li class="ix-extra"><a href="#contradicciones"><span class="t">Resumen de contradicciones entre fuentes</span><span class="pg">73</span></a></li>
+<li class="ix-extra"><a href="#como-leer"><span class="t">Cómo leer este resumen</span><span class="pg">4</span></a></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u0"><span class="t">Unidad 0 · Análisis exploratorio y preparación de datos</span><span class="pg">5</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u0-t1"><span class="t">0.1 Análisis exploratorio y tipos de variables</span><span class="pg">5</span></a></li><li class="ix-tema"><a href="#u0-t2"><span class="t">0.2 Visualización de datos</span><span class="pg">6</span></a></li><li class="ix-tema"><a href="#u0-t3"><span class="t">0.3 Correlación</span><span class="pg">7</span></a></li><li class="ix-tema"><a href="#u0-t4"><span class="t">0.4 Valores faltantes e imputación</span><span class="pg">8</span></a></li><li class="ix-tema"><a href="#u0-t5"><span class="t">0.5 Valores atípicos (outliers)</span><span class="pg">10</span></a></li><li class="ix-tema"><a href="#u0-t6"><span class="t">0.6 Escalado y transformaciones numéricas</span><span class="pg">12</span></a></li><li class="ix-tema"><a href="#u0-t7"><span class="t">0.7 Codificación de variables categóricas</span><span class="pg">13</span></a></li><li class="ix-tema"><a href="#u0-t8"><span class="t">0.8 Variables correlacionadas</span><span class="pg">15</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u1"><span class="t">Unidad 1 · Introducción al aprendizaje automático</span><span class="pg">17</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u1-t1"><span class="t">1.1 Inteligencia artificial y aprendizaje automático</span><span class="pg">17</span></a></li><li class="ix-tema"><a href="#u1-t2"><span class="t">1.2 Aprendizaje supervisado, no supervisado y por refuerzo</span><span class="pg">18</span></a></li><li class="ix-tema"><a href="#u1-t3"><span class="t">1.3 Regresión y clasificación</span><span class="pg">19</span></a></li><li class="ix-tema"><a href="#u1-t4"><span class="t">1.4 Ciclo de vida de un proyecto de aprendizaje automático</span><span class="pg">19</span></a></li><li class="ix-tema"><a href="#u1-t5"><span class="t">1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</span><span class="pg">20</span></a></li><li class="ix-tema"><a href="#u1-t6"><span class="t">1.6 Parámetros e hiperparámetros</span><span class="pg">21</span></a></li><li class="ix-tema"><a href="#u1-t7"><span class="t">1.7 Sesgo, varianza y ajuste del modelo</span><span class="pg">22</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u2"><span class="t">Unidad 2 · Modelos lineales para regresión</span><span class="pg">24</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u2-t1"><span class="t">2.1 Regresión lineal simple y mínimos cuadrados</span><span class="pg">24</span></a></li><li class="ix-tema"><a href="#u2-t2"><span class="t">2.2 Regresión lineal múltiple</span><span class="pg">25</span></a></li><li class="ix-tema"><a href="#u2-t3"><span class="t">2.3 Métricas para regresión</span><span class="pg">26</span></a></li><li class="ix-tema"><a href="#u2-t4"><span class="t">2.4 Gradiente descendiente</span><span class="pg">27</span></a></li><li class="ix-tema"><a href="#u2-t5"><span class="t">2.5 Gradiente estocástico (SGD) y mini-batch</span><span class="pg">28</span></a></li><li class="ix-tema"><a href="#u2-t6"><span class="t">2.6 Regularización y Ridge (L2)</span><span class="pg">30</span></a></li><li class="ix-tema"><a href="#u2-t7"><span class="t">2.7 Lasso (L1) y comparación L1 vs L2</span><span class="pg">31</span></a></li><li class="ix-tema"><a href="#u2-t8"><span class="t">2.8 Normas Lp y ElasticNet</span><span class="pg">33</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u3"><span class="t">Unidad 3 · Modelos lineales para clasificación</span><span class="pg">35</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u3-t1"><span class="t">3.1 Fuga de datos (data leakage)</span><span class="pg">35</span></a></li><li class="ix-tema"><a href="#u3-t2"><span class="t">3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</span><span class="pg">36</span></a></li><li class="ix-tema"><a href="#u3-t3"><span class="t">3.3 Regresión logística: sigmoide, odds y logit</span><span class="pg">37</span></a></li><li class="ix-tema"><a href="#u3-t4"><span class="t">3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</span><span class="pg">38</span></a></li><li class="ix-tema"><a href="#u3-t5"><span class="t">3.5 Problemas multiclase: OvA, OvO y softmax</span><span class="pg">39</span></a></li><li class="ix-tema"><a href="#u3-t6"><span class="t">3.6 Matriz de confusión, accuracy, recall, precision y F1</span><span class="pg">40</span></a></li><li class="ix-tema"><a href="#u3-t7"><span class="t">3.7 Promedios micro, macro y ponderado; métricas personalizadas</span><span class="pg">42</span></a></li><li class="ix-tema"><a href="#u3-t8"><span class="t">3.8 Curva ROC y AUC</span><span class="pg">43</span></a></li><li class="ix-tema"><a href="#u3-t9"><span class="t">3.9 Balanceo de clases</span><span class="pg">44</span></a></li><li class="ix-tema"><a href="#u3-t10"><span class="t">3.10 Explicabilidad de modelos y SHAP</span><span class="pg">46</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u4"><span class="t">Unidad 4 · Comparación de modelos y ajuste fino</span><span class="pg">48</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u4-t1"><span class="t">4.1 Validación cruzada: train-test split, k-folds y LOO</span><span class="pg">48</span></a></li><li class="ix-tema"><a href="#u4-t2"><span class="t">4.2 Modelos baseline</span><span class="pg">49</span></a></li><li class="ix-tema"><a href="#u4-t3"><span class="t">4.3 Criterios para comparar modelos</span><span class="pg">50</span></a></li><li class="ix-tema"><a href="#u4-t4"><span class="t">4.4 Ajuste fino y optimización de hiperparámetros</span><span class="pg">52</span></a></li><li class="ix-tema"><a href="#u4-t5"><span class="t">4.5 Métodos de búsqueda: grid, random y bayesiana</span><span class="pg">53</span></a></li><li class="ix-tema"><a href="#u4-t6"><span class="t">4.6 AutoML</span><span class="pg">54</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u5"><span class="t">Unidad 5 · Introducción a redes neuronales</span><span class="pg">56</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u5-t1"><span class="t">5.1 Del aprendizaje automático al profundo: el problema XOR</span><span class="pg">56</span></a></li><li class="ix-tema"><a href="#u5-t2"><span class="t">5.2 La neurona artificial, las capas y los parámetros</span><span class="pg">57</span></a></li><li class="ix-tema"><a href="#u5-t3"><span class="t">5.3 Entrenamiento: funciones de pérdida y optimizadores</span><span class="pg">58</span></a></li><li class="ix-tema"><a href="#u5-t4"><span class="t">5.4 Arquitecturas de modelos</span><span class="pg">60</span></a></li><li class="ix-tema"><a href="#u5-t5"><span class="t">5.5 Ecuaciones feed-forward</span><span class="pg">60</span></a></li><li class="ix-tema"><a href="#u5-t6"><span class="t">5.6 Ecuaciones de backpropagation</span><span class="pg">61</span></a></li><li class="ix-tema"><a href="#u5-t7"><span class="t">5.7 Funciones de activación</span><span class="pg">62</span></a></li><li class="ix-tema"><a href="#u5-t8"><span class="t">5.8 Regularización en redes neuronales</span><span class="pg">63</span></a></li><li class="ix-tema"><a href="#u5-t9"><span class="t">5.9 Ajuste de hiperparámetros en redes</span><span class="pg">65</span></a></li></ul></li>
+<li class="grupo"><ul class="indice"><li class="ix-unidad"><a href="#u6"><span class="t">Unidad 6 · MLOps</span><span class="pg">67</span></a></li></ul><ul class="indice temas"><li class="ix-tema"><a href="#u6-t1"><span class="t">6.1 Qué es MLOps</span><span class="pg">67</span></a></li><li class="ix-tema"><a href="#u6-t2"><span class="t">6.2 Entornos de desarrollo y producción</span><span class="pg">68</span></a></li><li class="ix-tema"><a href="#u6-t3"><span class="t">6.3 Serialización, inferencia y Docker</span><span class="pg">68</span></a></li><li class="ix-tema"><a href="#u6-t4"><span class="t">6.4 Versionado de modelos y MLflow</span><span class="pg">70</span></a></li><li class="ix-tema"><a href="#u6-t5"><span class="t">6.5 Despliegue automatizado: CI y CD</span><span class="pg">70</span></a></li><li class="ix-tema"><a href="#u6-t6"><span class="t">6.6 Monitoreo, deriva de datos y reentrenamiento</span><span class="pg">71</span></a></li><li class="ix-tema"><a href="#u6-t7"><span class="t">6.7 Niveles de MLOps</span><span class="pg">72</span></a></li></ul></li>
+<li class="ix-extra"><a href="#contradicciones"><span class="t">Resumen de contradicciones entre fuentes</span><span class="pg">74</span></a></li>
 </ul>
 </section>
 
@@ -131,14 +136,14 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 0 · Análisis exploratorio y preparación de datos</h1>
 <p class="fuentes">Fuentes: Cap. 0 (<i>ml1_cap0.pdf</i>); PDF principal §1.4.2 (pág. 10); <i>U2_PRACTICA - Analisis exploratorio, valores atípicos y faltantes.pdf</i>; <i>U2_Analisis descriptivo.pdf</i>; notebooks <i>EDA_Aprendizaje_Automatico_I.ipynb</i>, <i>correlacion.ipynb</i>, <i>scalers.ipynb</i>. El PDF principal no tiene un capítulo propio para esta unidad: solo la menciona como etapa del ciclo de vida.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u0-t1"><span class="t">0.1 Análisis exploratorio y tipos de variables</span><span class="pg">4</span></a></li>
-<li class="ix-tema"><a href="#u0-t2"><span class="t">0.2 Visualización de datos</span><span class="pg">5</span></a></li>
-<li class="ix-tema"><a href="#u0-t3"><span class="t">0.3 Correlación</span><span class="pg">6</span></a></li>
-<li class="ix-tema"><a href="#u0-t4"><span class="t">0.4 Valores faltantes e imputación</span><span class="pg">7</span></a></li>
-<li class="ix-tema"><a href="#u0-t5"><span class="t">0.5 Valores atípicos (outliers)</span><span class="pg">9</span></a></li>
-<li class="ix-tema"><a href="#u0-t6"><span class="t">0.6 Escalado y transformaciones numéricas</span><span class="pg">11</span></a></li>
-<li class="ix-tema"><a href="#u0-t7"><span class="t">0.7 Codificación de variables categóricas</span><span class="pg">12</span></a></li>
-<li class="ix-tema"><a href="#u0-t8"><span class="t">0.8 Variables correlacionadas</span><span class="pg">14</span></a></li>
+<li class="ix-tema"><a href="#u0-t1"><span class="t">0.1 Análisis exploratorio y tipos de variables</span><span class="pg">5</span></a></li>
+<li class="ix-tema"><a href="#u0-t2"><span class="t">0.2 Visualización de datos</span><span class="pg">6</span></a></li>
+<li class="ix-tema"><a href="#u0-t3"><span class="t">0.3 Correlación</span><span class="pg">7</span></a></li>
+<li class="ix-tema"><a href="#u0-t4"><span class="t">0.4 Valores faltantes e imputación</span><span class="pg">8</span></a></li>
+<li class="ix-tema"><a href="#u0-t5"><span class="t">0.5 Valores atípicos (outliers)</span><span class="pg">10</span></a></li>
+<li class="ix-tema"><a href="#u0-t6"><span class="t">0.6 Escalado y transformaciones numéricas</span><span class="pg">12</span></a></li>
+<li class="ix-tema"><a href="#u0-t7"><span class="t">0.7 Codificación de variables categóricas</span><span class="pg">13</span></a></li>
+<li class="ix-tema"><a href="#u0-t8"><span class="t">0.8 Variables correlacionadas</span><span class="pg">15</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u0-t1">
@@ -433,13 +438,13 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 1 · Introducción al aprendizaje automático</h1>
 <p class="fuentes">Fuentes: PDF principal cap. 1 §1.1-1.6.2 (págs. 6-14); <i>U1_Clase 1 - Introducción AA1.pdf</i>; <i>U1_Clase 2 - Introducción AA1.pdf</i>; notebook <i>overfitting.ipynb</i>. La validación cruzada (§1.6.3) está en la Unidad 4 y la fuga de datos (§1.7) en la Unidad 3, como en la cursada.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u1-t1"><span class="t">1.1 Inteligencia artificial y aprendizaje automático</span><span class="pg">16</span></a></li>
-<li class="ix-tema"><a href="#u1-t2"><span class="t">1.2 Aprendizaje supervisado, no supervisado y por refuerzo</span><span class="pg">17</span></a></li>
-<li class="ix-tema"><a href="#u1-t3"><span class="t">1.3 Regresión y clasificación</span><span class="pg">18</span></a></li>
-<li class="ix-tema"><a href="#u1-t4"><span class="t">1.4 Ciclo de vida de un proyecto de aprendizaje automático</span><span class="pg">18</span></a></li>
-<li class="ix-tema"><a href="#u1-t5"><span class="t">1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</span><span class="pg">19</span></a></li>
-<li class="ix-tema"><a href="#u1-t6"><span class="t">1.6 Parámetros e hiperparámetros</span><span class="pg">20</span></a></li>
-<li class="ix-tema"><a href="#u1-t7"><span class="t">1.7 Sesgo, varianza y ajuste del modelo</span><span class="pg">21</span></a></li>
+<li class="ix-tema"><a href="#u1-t1"><span class="t">1.1 Inteligencia artificial y aprendizaje automático</span><span class="pg">17</span></a></li>
+<li class="ix-tema"><a href="#u1-t2"><span class="t">1.2 Aprendizaje supervisado, no supervisado y por refuerzo</span><span class="pg">18</span></a></li>
+<li class="ix-tema"><a href="#u1-t3"><span class="t">1.3 Regresión y clasificación</span><span class="pg">19</span></a></li>
+<li class="ix-tema"><a href="#u1-t4"><span class="t">1.4 Ciclo de vida de un proyecto de aprendizaje automático</span><span class="pg">19</span></a></li>
+<li class="ix-tema"><a href="#u1-t5"><span class="t">1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</span><span class="pg">20</span></a></li>
+<li class="ix-tema"><a href="#u1-t6"><span class="t">1.6 Parámetros e hiperparámetros</span><span class="pg">21</span></a></li>
+<li class="ix-tema"><a href="#u1-t7"><span class="t">1.7 Sesgo, varianza y ajuste del modelo</span><span class="pg">22</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u1-t1">
@@ -651,14 +656,14 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 2 · Modelos lineales para regresión</h1>
 <p class="fuentes">Fuentes: PDF principal cap. 2 (págs. 19-29); <i>U2_Clase 3 - Regresión Lineal.pdf</i>; <i>U2_Clase 4 - Gradiente Descendiente.pdf</i>; <i>U2_Clase 5 - Regularización.pdf</i>; notebooks <i>RegresionLinealSimple.ipynb</i>, <i>GradienteDescendiente.ipynb</i>, <i>Regularizacion2.ipynb</i>. TP1 completo.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u2-t1"><span class="t">2.1 Regresión lineal simple y mínimos cuadrados</span><span class="pg">23</span></a></li>
-<li class="ix-tema"><a href="#u2-t2"><span class="t">2.2 Regresión lineal múltiple</span><span class="pg">24</span></a></li>
-<li class="ix-tema"><a href="#u2-t3"><span class="t">2.3 Métricas para regresión</span><span class="pg">25</span></a></li>
-<li class="ix-tema"><a href="#u2-t4"><span class="t">2.4 Gradiente descendiente</span><span class="pg">26</span></a></li>
-<li class="ix-tema"><a href="#u2-t5"><span class="t">2.5 Gradiente estocástico (SGD) y mini-batch</span><span class="pg">27</span></a></li>
-<li class="ix-tema"><a href="#u2-t6"><span class="t">2.6 Regularización y Ridge (L2)</span><span class="pg">29</span></a></li>
-<li class="ix-tema"><a href="#u2-t7"><span class="t">2.7 Lasso (L1) y comparación L1 vs L2</span><span class="pg">30</span></a></li>
-<li class="ix-tema"><a href="#u2-t8"><span class="t">2.8 Normas Lp y ElasticNet</span><span class="pg">32</span></a></li>
+<li class="ix-tema"><a href="#u2-t1"><span class="t">2.1 Regresión lineal simple y mínimos cuadrados</span><span class="pg">24</span></a></li>
+<li class="ix-tema"><a href="#u2-t2"><span class="t">2.2 Regresión lineal múltiple</span><span class="pg">25</span></a></li>
+<li class="ix-tema"><a href="#u2-t3"><span class="t">2.3 Métricas para regresión</span><span class="pg">26</span></a></li>
+<li class="ix-tema"><a href="#u2-t4"><span class="t">2.4 Gradiente descendiente</span><span class="pg">27</span></a></li>
+<li class="ix-tema"><a href="#u2-t5"><span class="t">2.5 Gradiente estocástico (SGD) y mini-batch</span><span class="pg">28</span></a></li>
+<li class="ix-tema"><a href="#u2-t6"><span class="t">2.6 Regularización y Ridge (L2)</span><span class="pg">30</span></a></li>
+<li class="ix-tema"><a href="#u2-t7"><span class="t">2.7 Lasso (L1) y comparación L1 vs L2</span><span class="pg">31</span></a></li>
+<li class="ix-tema"><a href="#u2-t8"><span class="t">2.8 Normas Lp y ElasticNet</span><span class="pg">33</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u2-t1">
@@ -943,16 +948,16 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 3 · Modelos lineales para clasificación</h1>
 <p class="fuentes">Fuentes: PDF principal §1.7 y caps. 3 a 6 (págs. 17-18 y 30-47); <i>U3_Clase 6 - Data Leakage.pdf</i>; <i>U3_Clase 7 - Modelos lineales para Clasificación.pdf</i>; <i>U3_Clase 8 - Metricas de Clasificación.pdf</i>; <i>U3_Clase 9 - Balanceo de Clases.pdf</i>; <i>U3_Clase 10 - Explicabilidad de Modelos.pdf</i>; notebooks <i>RegresionLogistica.ipynb</i>, <i>Balance.ipynb</i>, <i>SHAP completo.ipynb</i>. TP2, ítems 1, 2, 3 y 5.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u3-t1"><span class="t">3.1 Fuga de datos (data leakage)</span><span class="pg">34</span></a></li>
-<li class="ix-tema"><a href="#u3-t2"><span class="t">3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</span><span class="pg">35</span></a></li>
-<li class="ix-tema"><a href="#u3-t3"><span class="t">3.3 Regresión logística: sigmoide, odds y logit</span><span class="pg">36</span></a></li>
-<li class="ix-tema"><a href="#u3-t4"><span class="t">3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</span><span class="pg">37</span></a></li>
-<li class="ix-tema"><a href="#u3-t5"><span class="t">3.5 Problemas multiclase: OvA, OvO y softmax</span><span class="pg">38</span></a></li>
-<li class="ix-tema"><a href="#u3-t6"><span class="t">3.6 Matriz de confusión, accuracy, recall, precision y F1</span><span class="pg">39</span></a></li>
-<li class="ix-tema"><a href="#u3-t7"><span class="t">3.7 Promedios micro, macro y ponderado; métricas personalizadas</span><span class="pg">41</span></a></li>
-<li class="ix-tema"><a href="#u3-t8"><span class="t">3.8 Curva ROC y AUC</span><span class="pg">42</span></a></li>
-<li class="ix-tema"><a href="#u3-t9"><span class="t">3.9 Balanceo de clases</span><span class="pg">43</span></a></li>
-<li class="ix-tema"><a href="#u3-t10"><span class="t">3.10 Explicabilidad de modelos y SHAP</span><span class="pg">45</span></a></li>
+<li class="ix-tema"><a href="#u3-t1"><span class="t">3.1 Fuga de datos (data leakage)</span><span class="pg">35</span></a></li>
+<li class="ix-tema"><a href="#u3-t2"><span class="t">3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</span><span class="pg">36</span></a></li>
+<li class="ix-tema"><a href="#u3-t3"><span class="t">3.3 Regresión logística: sigmoide, odds y logit</span><span class="pg">37</span></a></li>
+<li class="ix-tema"><a href="#u3-t4"><span class="t">3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</span><span class="pg">38</span></a></li>
+<li class="ix-tema"><a href="#u3-t5"><span class="t">3.5 Problemas multiclase: OvA, OvO y softmax</span><span class="pg">39</span></a></li>
+<li class="ix-tema"><a href="#u3-t6"><span class="t">3.6 Matriz de confusión, accuracy, recall, precision y F1</span><span class="pg">40</span></a></li>
+<li class="ix-tema"><a href="#u3-t7"><span class="t">3.7 Promedios micro, macro y ponderado; métricas personalizadas</span><span class="pg">42</span></a></li>
+<li class="ix-tema"><a href="#u3-t8"><span class="t">3.8 Curva ROC y AUC</span><span class="pg">43</span></a></li>
+<li class="ix-tema"><a href="#u3-t9"><span class="t">3.9 Balanceo de clases</span><span class="pg">44</span></a></li>
+<li class="ix-tema"><a href="#u3-t10"><span class="t">3.10 Explicabilidad de modelos y SHAP</span><span class="pg">46</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u3-t1">
@@ -1311,12 +1316,12 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 4 · Comparación de modelos y ajuste fino</h1>
 <p class="fuentes">Fuentes: PDF principal §1.6.3 y caps. 7-8 (págs. 14-16 y 48-52); <i>U1_Clase 2 - Introducción AA1.pdf</i>; <i>U4_Clase 11 - Selección y validación de modelos.pdf</i>; notebooks de <i>U4_notebooks</i>. TP1 (optimización y comparación) y TP2, ítems 3, 4, 6 y 8.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u4-t1"><span class="t">4.1 Validación cruzada: train-test split, k-folds y LOO</span><span class="pg">47</span></a></li>
-<li class="ix-tema"><a href="#u4-t2"><span class="t">4.2 Modelos baseline</span><span class="pg">48</span></a></li>
-<li class="ix-tema"><a href="#u4-t3"><span class="t">4.3 Criterios para comparar modelos</span><span class="pg">49</span></a></li>
-<li class="ix-tema"><a href="#u4-t4"><span class="t">4.4 Ajuste fino y optimización de hiperparámetros</span><span class="pg">51</span></a></li>
-<li class="ix-tema"><a href="#u4-t5"><span class="t">4.5 Métodos de búsqueda: grid, random y bayesiana</span><span class="pg">52</span></a></li>
-<li class="ix-tema"><a href="#u4-t6"><span class="t">4.6 AutoML</span><span class="pg">53</span></a></li>
+<li class="ix-tema"><a href="#u4-t1"><span class="t">4.1 Validación cruzada: train-test split, k-folds y LOO</span><span class="pg">48</span></a></li>
+<li class="ix-tema"><a href="#u4-t2"><span class="t">4.2 Modelos baseline</span><span class="pg">49</span></a></li>
+<li class="ix-tema"><a href="#u4-t3"><span class="t">4.3 Criterios para comparar modelos</span><span class="pg">50</span></a></li>
+<li class="ix-tema"><a href="#u4-t4"><span class="t">4.4 Ajuste fino y optimización de hiperparámetros</span><span class="pg">52</span></a></li>
+<li class="ix-tema"><a href="#u4-t5"><span class="t">4.5 Métodos de búsqueda: grid, random y bayesiana</span><span class="pg">53</span></a></li>
+<li class="ix-tema"><a href="#u4-t6"><span class="t">4.6 AutoML</span><span class="pg">54</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u4-t1">
@@ -1541,15 +1546,15 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 5 · Introducción a redes neuronales</h1>
 <p class="fuentes">Fuentes: PDF principal cap. 9 (págs. 53-66); <i>U5_Clase 12 - Introducción a Aprendizaje Profundo.pdf</i>; <i>U5_Clase 13 - Introducción a Aprendizaje Profundo.pdf</i>; notebooks <i>XOR.ipynb</i>, <i>NN.ipynb</i>, <i>MNIST.ipynb</i>, <i>HP_Tuning.ipynb</i>. TP2, ítem 7.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u5-t1"><span class="t">5.1 Del aprendizaje automático al profundo: el problema XOR</span><span class="pg">55</span></a></li>
-<li class="ix-tema"><a href="#u5-t2"><span class="t">5.2 La neurona artificial, las capas y los parámetros</span><span class="pg">56</span></a></li>
-<li class="ix-tema"><a href="#u5-t3"><span class="t">5.3 Entrenamiento: funciones de pérdida y optimizadores</span><span class="pg">57</span></a></li>
-<li class="ix-tema"><a href="#u5-t4"><span class="t">5.4 Arquitecturas de modelos</span><span class="pg">59</span></a></li>
-<li class="ix-tema"><a href="#u5-t5"><span class="t">5.5 Ecuaciones feed-forward</span><span class="pg">59</span></a></li>
-<li class="ix-tema"><a href="#u5-t6"><span class="t">5.6 Ecuaciones de backpropagation</span><span class="pg">60</span></a></li>
-<li class="ix-tema"><a href="#u5-t7"><span class="t">5.7 Funciones de activación</span><span class="pg">61</span></a></li>
-<li class="ix-tema"><a href="#u5-t8"><span class="t">5.8 Regularización en redes neuronales</span><span class="pg">62</span></a></li>
-<li class="ix-tema"><a href="#u5-t9"><span class="t">5.9 Ajuste de hiperparámetros en redes</span><span class="pg">64</span></a></li>
+<li class="ix-tema"><a href="#u5-t1"><span class="t">5.1 Del aprendizaje automático al profundo: el problema XOR</span><span class="pg">56</span></a></li>
+<li class="ix-tema"><a href="#u5-t2"><span class="t">5.2 La neurona artificial, las capas y los parámetros</span><span class="pg">57</span></a></li>
+<li class="ix-tema"><a href="#u5-t3"><span class="t">5.3 Entrenamiento: funciones de pérdida y optimizadores</span><span class="pg">58</span></a></li>
+<li class="ix-tema"><a href="#u5-t4"><span class="t">5.4 Arquitecturas de modelos</span><span class="pg">60</span></a></li>
+<li class="ix-tema"><a href="#u5-t5"><span class="t">5.5 Ecuaciones feed-forward</span><span class="pg">60</span></a></li>
+<li class="ix-tema"><a href="#u5-t6"><span class="t">5.6 Ecuaciones de backpropagation</span><span class="pg">61</span></a></li>
+<li class="ix-tema"><a href="#u5-t7"><span class="t">5.7 Funciones de activación</span><span class="pg">62</span></a></li>
+<li class="ix-tema"><a href="#u5-t8"><span class="t">5.8 Regularización en redes neuronales</span><span class="pg">63</span></a></li>
+<li class="ix-tema"><a href="#u5-t9"><span class="t">5.9 Ajuste de hiperparámetros en redes</span><span class="pg">65</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u5-t1">
@@ -1849,13 +1854,13 @@ nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
 <h1>Unidad 6 · MLOps</h1>
 <p class="fuentes">Fuentes: PDF principal cap. 10 (págs. 67-74); <i>Clase_14_-_MLOps.pdf</i>; <i>Clase_15_-_MLOps.pdf</i>; <i>Practica-mlops.pdf</i> y <i>resoluciones_solo.pdf</i>; <i>Implementación en Docker.pptx</i>; carpetas <i>mlflow</i>, <i>mlops-docker-example</i> y <i>wine-app</i>. TP2, ítem 9.</p>
 <nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
-<li class="ix-tema"><a href="#u6-t1"><span class="t">6.1 Qué es MLOps</span><span class="pg">66</span></a></li>
-<li class="ix-tema"><a href="#u6-t2"><span class="t">6.2 Entornos de desarrollo y producción</span><span class="pg">67</span></a></li>
-<li class="ix-tema"><a href="#u6-t3"><span class="t">6.3 Serialización, inferencia y Docker</span><span class="pg">67</span></a></li>
-<li class="ix-tema"><a href="#u6-t4"><span class="t">6.4 Versionado de modelos y MLflow</span><span class="pg">69</span></a></li>
-<li class="ix-tema"><a href="#u6-t5"><span class="t">6.5 Despliegue automatizado: CI y CD</span><span class="pg">69</span></a></li>
-<li class="ix-tema"><a href="#u6-t6"><span class="t">6.6 Monitoreo, deriva de datos y reentrenamiento</span><span class="pg">70</span></a></li>
-<li class="ix-tema"><a href="#u6-t7"><span class="t">6.7 Niveles de MLOps</span><span class="pg">71</span></a></li>
+<li class="ix-tema"><a href="#u6-t1"><span class="t">6.1 Qué es MLOps</span><span class="pg">67</span></a></li>
+<li class="ix-tema"><a href="#u6-t2"><span class="t">6.2 Entornos de desarrollo y producción</span><span class="pg">68</span></a></li>
+<li class="ix-tema"><a href="#u6-t3"><span class="t">6.3 Serialización, inferencia y Docker</span><span class="pg">68</span></a></li>
+<li class="ix-tema"><a href="#u6-t4"><span class="t">6.4 Versionado de modelos y MLflow</span><span class="pg">70</span></a></li>
+<li class="ix-tema"><a href="#u6-t5"><span class="t">6.5 Despliegue automatizado: CI y CD</span><span class="pg">70</span></a></li>
+<li class="ix-tema"><a href="#u6-t6"><span class="t">6.6 Monitoreo, deriva de datos y reentrenamiento</span><span class="pg">71</span></a></li>
+<li class="ix-tema"><a href="#u6-t7"><span class="t">6.7 Niveles de MLOps</span><span class="pg">72</span></a></li>
 </ul></nav>
 
 <section class="tema" id="u6-t1">
