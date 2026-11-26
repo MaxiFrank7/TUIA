@@ -1,0 +1,209 @@
+<section class="unidad" id="u1">
+<h1>Unidad 1 · Introducción al aprendizaje automático</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 1 §1.1-1.6.2 (págs. 6-14); <i>U1_Clase 1 - Introducción AA1.pdf</i>; <i>U1_Clase 2 - Introducción AA1.pdf</i>; notebook <i>overfitting.ipynb</i>. La validación cruzada (§1.6.3) está en la Unidad 4 y la fuga de datos (§1.7) en la Unidad 3, como en la cursada.</p>
+<!--SUBINDICE:u1-->
+
+<section class="tema" id="u1-t1">
+<h2>1.1 Inteligencia artificial y aprendizaje automático</h2>
+<p class="fuentes">PDF principal §1.1 (pág. 6); Clase 1 (págs. 8-10).</p>
+<h3>Definición</h3>
+<p>La <b>inteligencia artificial</b> busca sistemas capaces de hacer tareas que normalmente requieren inteligencia humana. Tiene varias ramas:</p>
+<ul>
+  <li><b>Procesamiento del lenguaje natural (NLP):</b> comprender y generar lenguaje humano (chatbots, traducción).</li>
+  <li><b>Visión por computadora:</b> analizar imágenes y videos (reconocimiento facial, vehículos autónomos).</li>
+  <li><b>Aprendizaje automático (ML):</b> algoritmos que aprenden patrones a partir de datos y mejoran su rendimiento sin ser programados con reglas explícitas.</li>
+</ul>
+<h3>Intuición</h3>
+<p>En el enfoque tradicional, el programador escribe las reglas y el programa produce resultados. En aprendizaje automático, se dan datos y resultados, y el algoritmo obtiene las reglas. Después esas reglas se aplican a datos nuevos (Clase 1, pág. 9).</p>
+<p>Aprender, según la RAE, es adquirir conocimiento por estudio o experiencia. De aprender surgen tres capacidades: <b>recordar</b>, <b>adaptarse</b> y <b>generalizar</b>. Un sistema aprende si su rendimiento en una tarea mejora al procesar más datos.</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando conviene obtener las reglas desde los datos en vez de escribirlas a mano: predicciones o decisiones basadas en datos.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t2">
+<h2>1.2 Aprendizaje supervisado, no supervisado y por refuerzo</h2>
+<p class="fuentes">PDF principal §1.2 (págs. 6-7); Clase 1 (págs. 12-15); ejemplo <i>TaTeTi_ Ejemplo de Reinforcement learning</i> en la carpeta de la Unidad 1.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Supervisado:</b> el modelo se entrena con datos <b>etiquetados</b>: cada entrada tiene su salida conocida. Aprende una función que mapea entradas a salidas. Ejemplo: spam o no spam.</li>
+  <li><b>No supervisado:</b> los datos <b>no tienen etiquetas</b>. El modelo busca patrones ocultos. Ejemplos: segmentar clientes (clustering), detectar anomalías, reducir dimensionalidad.</li>
+  <li><b>Por refuerzo:</b> un <b>agente</b> interactúa con un entorno y aprende por ensayo y error. Recibe recompensas o castigos. Busca una <b>política</b> que maximice la recompensa a largo plazo.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La diferencia está en qué información trae el dato. Con etiqueta, el modelo compara su predicción con la respuesta. Sin etiqueta, solo puede agrupar o detectar rarezas. En refuerzo, la respuesta llega como premio o castigo después de actuar. El ejemplo típico es un juego: el agente arranca casi al azar y mejora su estrategia.</p>
+<p>El no supervisado también ayuda en problemas supervisados: imputar faltantes, reducir dimensionalidad y crear variables nuevas.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig01_p7.png" alt="Supervisado">
+<figcaption>Clasificación binaria supervisada con frontera de decisión.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 7, Figura 1.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig02_p7.png" alt="No supervisado">
+<figcaption>No supervisado: clustering y detección de anomalías en una serie temporal.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 7, Figura 2.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Supervisado: hay una variable objetivo conocida para entrenar. No supervisado: no hay etiquetas o se quiere explorar estructura. Refuerzo: hay un agente que toma decisiones secuenciales en un entorno.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p>Los dos TP son supervisados: el TP1 predice <code>MEDV</code> y el TP2 predice <code>RainTomorrow</code>. El TP1 usó un método no supervisado como parte del preprocesamiento: <code>KNNImputer</code> para completar faltantes.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t3">
+<h2>1.3 Regresión y clasificación</h2>
+<p class="fuentes">PDF principal §1.3 (pág. 8); Clase 1 (págs. 16-19).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Regresión:</b> la variable a predecir es <b>numérica y continua</b>. Ejemplos: precio de una casa, temperatura, ventas.</li>
+  <li><b>Clasificación:</b> la variable a predecir es <b>categórica</b>, de un conjunto finito de clases. Puede ser de dos clases (binaria) o de más (multiclase). Ejemplos: spam, diagnóstico, tipo de imagen.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Clasificación responde "¿a qué categoría pertenece?". Regresión responde "¿qué valor tendrá?". Cada una usa métricas y algoritmos distintos. Árboles y redes neuronales sirven para ambas. Los modelos lineales también, pero hay que pasar de regresión lineal a regresión logística.</p>
+<p>Una clasificación puede pensarse como regresión de una probabilidad. La diferencia: no se conocen las probabilidades reales, solo las clases reales.</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema. La Clase 1 (pág. 19) los distingue así: regresión modela una curva; clasificación modela una curva de decisión o límite.</p>
+<h3>Cuándo se usa</h3>
+<p>El tipo del target decide el tipo de problema.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1</b> es de regresión: predice <code>MEDV</code> en miles de dólares. <b>TP2</b> es de clasificación binaria: predice si mañana llueve. En el TP2 se descartó <code>RainfallTomorrow</code> (milímetros de mañana): convertía el problema en leer la respuesta, porque <code>RainTomorrow</code> es exactamente <code>RainfallTomorrow &gt; 1</code>.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t4">
+<h2>1.4 Ciclo de vida de un proyecto de aprendizaje automático</h2>
+<p class="fuentes">PDF principal §1.4 (págs. 9-11); Clase 1 (págs. 22-26).</p>
+<h3>Definición</h3>
+<p>El ciclo de vida son las etapas que transforman datos en valor con modelos productivos.</p>
+<figure class="chica">
+<img src="img/pdf_fig03_p9.png" alt="Ciclo de vida">
+<figcaption>Ciclo de vida de un proyecto de Machine Learning.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 9, Figura 3.</span></figcaption>
+</figure>
+<h3>Intuición: las etapas</h3>
+<ol>
+  <li><b>Recolección de datos:</b> definir variables relevantes, empezar con un conjunto chico pero completo, verificar calidad y conseguir etiquetas. Equilibrar calidad, cantidad y costo.</li>
+  <li><b>Análisis exploratorio:</b> entender la estructura, detectar outliers y faltantes, codificar. Estimar qué algoritmo puede ajustarse (ver Unidad 0).</li>
+  <li><b>Selección y entrenamiento:</b> elegir algoritmo e hiperparámetros. Usar train para ajustar, validación para elegir hiperparámetros y test para estimar el rendimiento real.</li>
+  <li><b>Evaluación:</b> medir sobre test, con una métrica. Sumar gráficos: matriz de confusión o residuos.</li>
+  <li><b>Despliegue:</b> poner el modelo en producción (aplicación, sistema automático o API). Considerar eficiencia, latencia, mantenimiento y seguridad.</li>
+  <li><b>Monitoreo:</b> seguir el rendimiento, porque los datos cambian (drift). Reentrenar o rediseñar si se degrada.</li>
+</ol>
+<p>La Clase 1 (pág. 23) asigna roles: <i>Data Engineer</i> (obtención, bases SQL y NoSQL), <i>Data Scientist</i> (EDA, features, modelos) y <i>ML Engineer</i> (despliegue y monitoreo, MLOps).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Como guía de todo proyecto. Las etapas se repiten: el monitoreo puede llevar a volver a recolectar o a reentrenar.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p>El <b>TP2</b> recorrió el ciclo completo: EDA e imputación (ítem 1), modelos y evaluación (ítems 2 a 8) y empaquetado para producción con Docker (ítem 9). El TP1 llegó hasta la comparación de modelos.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t5">
+<h2>1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</h2>
+<p class="fuentes">PDF principal §1.5.1-1.5.3 (págs. 11-12); Clase 1 (pág. 27).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Función de pérdida (o de costo):</b> cuantifica el error entre predicciones y valores reales. Entrenar es minimizarla.</li>
+  <li><b>Optimizador:</b> el mecanismo que ajusta los parámetros para minimizar la pérdida. El más común es el descenso por gradiente.</li>
+  <li><b>Métrica:</b> herramienta para evaluar e interpretar el desempeño. Puede diferir de la pérdida.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La pérdida guía el aprendizaje: a mayor error, mayor pérdida. El optimizador decide cómo moverse en el espacio de parámetros para bajarla. La métrica es lo que se reporta y se compara entre modelos. La pérdida se usa para entrenar; la métrica, para decidir.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Tipo de problema</th><th>Pérdidas habituales</th><th>Métricas habituales</th></tr>
+<tr><td>Regresión</td><td>MSE, MAE</td><td>MAE, MSE, RMSE, \(R^2\)</td></tr>
+<tr><td>Clasificación</td><td>Entropía cruzada (BCE en binaria); <i>hinge loss</i> en SVM</td><td>Accuracy, precision, recall, F1, AUC-ROC</td></tr>
+</table>
+<p>Optimizadores mencionados: gradiente descendiente, SGD, Adam, RMSProp y Adagrad. Varios adaptan la tasa de aprendizaje, que es un hiperparámetro.</p>
+<h3>Cuándo se usa</h3>
+<p>Todo algoritmo de aprendizaje tiene los tres. La pérdida depende del tipo de problema. La métrica depende del objetivo del negocio (ver Unidades 2, 3 y 4).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> pérdida MSE. Métricas MAE, RMSE y \(R^2\) en train y test. Se descartó el MSE como métrica (es el RMSE al cuadrado) y el MAPE (se infla en viviendas baratas). Para comparar se usó el RMSE en test.</p>
+<p><b>TP2:</b> pérdida entropía cruzada binaria en la regresión logística y en la red. Métrica principal: AUC.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t6">
+<h2>1.6 Parámetros e hiperparámetros</h2>
+<p class="fuentes">PDF principal §1.5.4 (págs. 12-13); Clase 11 (pág. 8).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Parámetros:</b> valores que el modelo aprende de los datos durante el entrenamiento. Ejemplo: los coeficientes de una regresión lineal.</li>
+  <li><b>Hiperparámetros:</b> configuraciones fijadas <b>antes</b> de entrenar, que afectan cómo se entrena.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los parámetros salen del <code>fit</code>. Los hiperparámetros los elige la persona, probando con validación o con búsquedas sistemáticas (grid search, random search). Una buena elección cambia mucho el rendimiento final.</p>
+<h3>Fórmulas clave</h3>
+<p>Ejemplos de hiperparámetros: tasa de aprendizaje del optimizador, cantidad de capas y neuronas, profundidad máxima de un árbol, número de vecinos en KNN, \(\lambda\) en Ridge o Lasso.</p>
+<h3>Cuándo se usa</h3>
+<p>Al configurar cualquier modelo. La forma de elegir hiperparámetros se ve en la Unidad 4.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> hiperparámetros ajustados: tasa de aprendizaje, tamaño de lote, \(\alpha\) de Ridge y Lasso, <code>l1_ratio</code> de ElasticNet y <i>k</i> del KNNImputer. <b>TP2:</b> <code>C</code>, <code>l1_ratio</code> y <code>class_weight</code> de la regresión logística; capas, neuronas, dropout y tasa de aprendizaje de la red.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u1-t7">
+<h2>1.7 Sesgo, varianza y ajuste del modelo</h2>
+<p class="fuentes">PDF principal §1.6.1-1.6.2 (págs. 13-15); Clase 2 (págs. 11-16); notebook <i>overfitting.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Sesgo:</b> error sistemático por suposiciones incorrectas. Un modelo con sesgo alto es demasiado simple.</li>
+  <li><b>Varianza:</b> sensibilidad del modelo a pequeñas variaciones en los datos de entrenamiento. Un modelo con varianza alta se ajusta hasta al ruido.</li>
+</ul>
+<p>Tres situaciones de ajuste:</p>
+<table>
+<tr><th>Situación</th><th>Sesgo</th><th>Varianza</th><th>Train</th><th>Test</th></tr>
+<tr><td>Subajuste (<i>underfitting</i>)</td><td>alto</td><td>baja</td><td>malo</td><td>malo</td></tr>
+<tr><td>Ajuste adecuado (<i>well-balanced</i>)</td><td colspan="2">equilibrio</td><td>bueno</td><td>bueno</td></tr>
+<tr><td>Sobreajuste (<i>overfitting</i>)</td><td>bajo</td><td>alta</td><td>muy bueno</td><td>malo</td></tr>
+</table>
+<h3>Intuición</h3>
+<p>El objetivo es el equilibrio (<i>bias-variance trade-off</i>): un modelo que generalice a datos nuevos con la mejor métrica posible. A más complejidad, el sesgo baja y la varianza sube. El error total tiene un mínimo en una complejidad intermedia.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig04_p14.png" alt="Diana">
+<figcaption>Sesgo y varianza bajos y altos con la analogía de la diana.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 14, Figura 4.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig05_p15.png" alt="Trade-off">
+<figcaption>Error por sesgo y por varianza según la complejidad del modelo.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 15, Figura 5.</span></figcaption>
+</figure>
+</div>
+<p>El notebook <i>overfitting.ipynb</i> usa 5 puntos de entrenamiento. Una regresión lineal no pasa por los puntos: sesgo alto. Un árbol de decisión sin límite pasa por todos: memoriza y falla en los puntos de prueba.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_overfit_c3_1.png" alt="Lineal">
+<figcaption>Regresión lineal sobre 5 puntos: no capta el patrón (subajuste).<span class="origen">Origen: Teoria/Unidad 1/notebooks/overfitting.ipynb, celda 4.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_overfit_c12_1.png" alt="Arbol">
+<figcaption>Árbol de decisión sobre los mismos puntos: pasa por todos (sobreajuste).<span class="origen">Origen: Teoria/Unidad 1/notebooks/overfitting.ipynb, celda 13.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay una fórmula en los apuntes. El diagnóstico se hace comparando la métrica en train y en test (o validación).</p>
+<h3>Cuándo se usa</h3>
+<p>Después de entrenar, para decidir qué hacer. Sobreajuste: regularizar, simplificar el modelo o conseguir más datos (Unidades 2 y 5). Subajuste: modelo más flexible o mejores variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> la regresión lineal dio \(R^2\) = 0,611 en train y 0,617 en test. Train y test parecidos descartan el sobreajuste. El grupo concluyó que hay algo de <b>subajuste</b>: el modelo deja sin explicar cerca del 40 % de la variabilidad. Por eso la regularización no mejoró nada.</p>
+<p><b>TP2:</b> la brecha de AUC entre train y test creció con la flexibilidad: 0,009 en la logística, 0,017 en la red y 0,037 en CatBoost. Ninguna brecha se consideró grande.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>

@@ -1,0 +1,297 @@
+<section class="unidad" id="u5">
+<h1>Unidad 5 · Introducción a redes neuronales</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 9 (págs. 53-66); <i>U5_Clase 12 - Introducción a Aprendizaje Profundo.pdf</i>; <i>U5_Clase 13 - Introducción a Aprendizaje Profundo.pdf</i>; notebooks <i>XOR.ipynb</i>, <i>NN.ipynb</i>, <i>MNIST.ipynb</i>, <i>HP_Tuning.ipynb</i>. TP2, ítem 7.</p>
+<!--SUBINDICE:u5-->
+
+<section class="tema" id="u5-t1">
+<h2>5.1 Del aprendizaje automático al profundo: el problema XOR</h2>
+<p class="fuentes">PDF principal §9.1-9.2 (pág. 53); Clase 12 (págs. 3-4); notebook <i>XOR.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>El <b>aprendizaje profundo</b> (<i>deep learning</i>) es una familia de métodos basados en redes neuronales profundas. Aprenden representaciones jerárquicas directamente de los datos.</p>
+<h3>Intuición</h3>
+<p>En el aprendizaje automático clásico, las variables se diseñan a mano y tienen significado directo: EDA, feature engineering, selección de variables. En problemas de alta dimensión (imágenes, texto, audio) eso no alcanza. Una imagen de 28 × 28 píxeles son 784 variables (Clase 12, pág. 4). La red aprende las características junto con el modelo (<i>feature learning</i>): es una solución de punta a punta. El costo es que el modelo se vuelve más <i>black-box</i>.</p>
+<p><b>XOR:</b> los puntos (0,0) y (1,1) son de una clase; (0,1) y (1,0), de la otra. No son linealmente separables. Un modelo lineal entrenado con MSE encuentra \(w = 0\) y \(b = 0{,}5\): predice 0,5 para todo.</p>
+<figure class="chica">
+<img src="img/pdf_fig25_p53.png" alt="XOR">
+<figcaption>Dataset XOR: ninguna recta separa las clases.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 53, Figura 25.</span></figcaption>
+</figure>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_xor_c16_1.png" alt="Loss XOR">
+<figcaption>Pérdida de la red (NN) contra la del modelo lineal, que queda fija en 0,25.<span class="origen">Origen: Teoria/Unidad 5/U5_notebooks/XOR.ipynb, celda 17.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_xor_c19_1.png" alt="Mapa XOR">
+<figcaption>Mapa de predicciones de la red: separa las dos clases del XOR.<span class="origen">Origen: Teoria/Unidad 5/U5_notebooks/XOR.ipynb, celda 20.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>Solución lineal óptima para XOR con MSE: \(w = 0,\ b = 0{,}5 \Rightarrow f(x) = 0{,}5\).</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando la relación entre variables y target no es lineal, o cuando los datos son crudos (píxeles, palabras) y no conviene diseñar variables a mano.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t2">
+<h2>5.2 La neurona artificial, las capas y los parámetros</h2>
+<p class="fuentes">PDF principal §9.3-9.4 (pág. 54); Clase 12 (págs. 5-18); Clase 13 (pág. 6).</p>
+<h3>Definición</h3>
+<p>La <b>neurona artificial</b> (perceptrón) combina linealmente sus entradas con pesos, suma un sesgo (<i>bias</i>) y aplica una función de activación no lineal. Las neuronas se organizan en <b>capas</b>:</p>
+<ul>
+  <li><b>Capa de entrada:</b> recibe los datos originales.</li>
+  <li><b>Capas ocultas:</b> transforman la información con funciones no lineales.</li>
+  <li><b>Capa de salida:</b> da el resultado final (una probabilidad o un valor continuo).</li>
+</ul>
+<p>En una red <b>fully connected</b> (densa), cada neurona se conecta con todas las de la capa siguiente.</p>
+<h3>Intuición</h3>
+<p>La neurona imita a una biológica que se activa o no según las señales que recibe. Sin función de activación, apilar capas equivale a una regresión lineal múltiple (Clase 13, pág. 6). La no linealidad es lo que da poder a la red.</p>
+<figure class="chica">
+<img src="img/pdf_fig27_p58.png" alt="Red">
+<figcaption>Red feed-forward con una capa oculta y una salida \(\hat y\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 58, Figura 27.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ z = w^\top x + b \qquad a = f(z) \]
+<p>Una capa de \(n\) entradas y \(m\) salidas tiene \(n\times m\) pesos y \(m\) sesgos. Ejemplos de la Clase 12:</p>
+<table>
+<tr><th>Red</th><th>Cuenta</th><th class="n">Parámetros</th></tr>
+<tr><td>4 entradas, una oculta de 2, 1 salida</td><td>\((4\cdot 2 + 2) + (2\cdot 1 + 1)\)</td><td class="n">13</td></tr>
+<tr><td>784 entradas, 10 salidas</td><td>\(784\cdot 10 + 10\)</td><td class="n">7850</td></tr>
+<tr><td>784 entradas, dos ocultas de 16, 10 salidas</td><td>\((784\cdot 16+16)+(16\cdot 16+16)+(16\cdot 10+10)\)</td><td class="n">13002</td></tr>
+</table>
+<h3>Cuándo se usa</h3>
+<p>Para diseñar la arquitectura y estimar su tamaño. La cantidad de capas y de neuronas son hiperparámetros.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 7):</b> red base con dos capas ocultas de 32 y 16 neuronas con ReLU y una salida con sigmoide, que da la probabilidad de lluvia. Entrada: las mismas 23 columnas escaladas que la logística.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t3">
+<h2>5.3 Entrenamiento: funciones de pérdida y optimizadores</h2>
+<p class="fuentes">PDF principal §9.5-9.7 (págs. 54-56); Clase 12 (págs. 19-23 y 29-30); Clase 13 (pág. 3).</p>
+<h3>Definición</h3>
+<p>Entrenar una red es ajustar pesos y sesgos para que la salida se acerque a la deseada. Se usan dos sistemas de ecuaciones: <b>feed-forward</b> (de la entrada a la predicción) y <b>backpropagation</b> (cálculo de gradientes). Un <b>optimizador</b> usa esos gradientes para actualizar los pesos.</p>
+<h3>Intuición</h3>
+<p>Las activaciones no lineales vuelven <b>no convexa</b> la función de pérdida. No hay solución cerrada ni garantía de convergencia, y el resultado depende de los valores iniciales. Por eso se inicializan los pesos con valores pequeños y aleatorios; los sesgos, en cero o pequeños positivos.</p>
+<p>Ciclo (Clase 12, págs. 29-30): inicializar al azar; para cada fila (SGD) o lote (mini-batch), predecir con feed-forward, comparar con el valor real, calcular la pérdida y el gradiente, y actualizar.</p>
+<figure class="chica">
+<img src="img/pdf_fig26_p55.png" alt="Entrenamiento red">
+<figcaption>Proceso de entrenamiento de una red neuronal.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 55, Figura 26.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p><b>Pérdidas:</b> MSE en regresión y entropía cruzada en clasificación (<code>binary_crossentropy</code> o <code>categorical_crossentropy</code>). La Clase 13 agrega la <b>Huber loss</b>, una combinación de MSE y MAE menos sensible a outliers.</p>
+<p><b>Optimizadores</b> (\(\eta\): tasa de aprendizaje):</p>
+\[ \text{SGD:}\quad \theta \leftarrow \theta - \eta\,\nabla_\theta L \]
+\[ \text{Momentum:}\quad v_t = \gamma v_{t-1} + \eta\,\nabla_\theta L,\qquad \theta \leftarrow \theta - v_t \]
+\[ \text{Adagrad:}\quad G_t = G_{t-1} + (\nabla_\theta L)^2,\qquad \theta \leftarrow \theta - \frac{\eta}{\sqrt{G_t+\epsilon}}\,\nabla_\theta L \]
+\[ \text{Adam:}\quad m_t = \beta_1 m_{t-1} + (1-\beta_1)\nabla_\theta L,\qquad v_t = \beta_2 v_{t-1} + (1-\beta_2)(\nabla_\theta L)^2 \]
+<ul>
+  <li><b>Momentum:</b> acumula velocidad; acelera en direcciones relevantes. \(\gamma\in[0,1]\).</li>
+  <li><b>Adagrad:</b> adapta la tasa de cada parámetro según la historia de gradientes.</li>
+  <li><b>RMSProp:</b> como Adagrad, pero con media móvil exponencial de los gradientes al cuadrado. Estabiliza en problemas ruidosos.</li>
+  <li><b>Adam:</b> combina Momentum y RMSProp. \(m_t\): primer momento (media); \(v_t\): segundo momento (varianza).</li>
+</ul>
+<p>La actualización completa de Adam con \(m_t\) y \(v_t\) <span class="faltante">[no está en los apuntes]</span>: el PDF solo da las dos medias móviles.</p>
+<h3>Cuándo se usa</h3>
+<p>Por lo general, gradiente descendiente mini-batch o alguna de sus variantes adaptativas (Clase 12, pág. 23).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> pérdida entropía cruzada binaria, optimizador Adam con learning rate 0,001, 30 épocas y lotes de 256 días. La pérdida de train bajó de 0,39 a 0,32. La de validación se aplanó cerca de la época 11, en 0,328. Desde ahí la red mejora en train sin mejorar en validación: empieza a memorizar. Por eso la búsqueda de hiperparámetros usó 10 épocas.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c150_1.png" alt="Perdida red">
+<figcaption>Pérdida de la red base en train y validación según la época.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 151.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t4">
+<h2>5.4 Arquitecturas de modelos</h2>
+<p class="fuentes">PDF principal §9.8 (pág. 56); Clase 12 (pág. 22).</p>
+<h3>Definición</h3>
+<p>La arquitectura es el tipo y la disposición de las capas. Keras ofrece varias:</p>
+<ul>
+  <li><b>Densa (fully connected):</b> cada neurona se conecta con todas las de la capa siguiente.</li>
+  <li><b>Convolucional (CNN):</b> extrae características espaciales. Común en imágenes.</li>
+  <li><b>Recurrente (RNN):</b> modela secuencias (texto, series de tiempo).</li>
+  <li><b>LSTM:</b> una RNN con puertas de entrada, olvido y salida. Aprende dependencias largas y evita el desvanecimiento del gradiente.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Cada arquitectura aprovecha una estructura del dato: la vecindad de los píxeles (CNN) o el orden temporal (RNN, LSTM).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en los apuntes para CNN, RNN ni LSTM: <span class="faltante">[no está en los apuntes]</span>.</p>
+<h3>Cuándo se usa</h3>
+<p>Densa: datos tabulares. CNN: imágenes. RNN y LSTM: secuencias.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> red densa sobre datos tabulares.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t5">
+<h2>5.5 Ecuaciones feed-forward</h2>
+<p class="fuentes">PDF principal §9.9 (pág. 57); Clase 12 (págs. 10 y 24-28).</p>
+<h3>Definición</h3>
+<p><b>Feed-forward</b> (propagación hacia adelante) calcula las activaciones de cada capa a partir de las de la capa anterior, hasta la salida.</p>
+<h3>Intuición</h3>
+<p>Cada neurona hace una combinación lineal de las salidas de la capa previa (pre-activación) y aplica su activación. Al final queda una ecuación de salida que depende de todos los parámetros de la red.</p>
+<h3>Fórmulas clave</h3>
+<p>Para una red de \(L\) capas, con \(n_l\) neuronas en la capa \(l\), y para \(l = 2,\dots,L\):</p>
+\[ z_j^{(l)} = \sum_{i=1}^{n_{l-1}} w_{ji}^{(l)}\,a_i^{(l-1)} + b_j^{(l)} \qquad a_j^{(l)} = g_l\!\left(z_j^{(l)}\right) \]
+<p>\(w_{ji}^{(l)}\) conecta la neurona \(i\) de la capa \(l-1\) con la neurona \(j\) de la capa \(l\). En forma matricial:</p>
+\[ z^{(l)} = W^{(l)}a^{(l-1)} + b^{(l)} \qquad a^{(l)} = g_l\!\left(z^{(l)}\right) \qquad W^{(l)}\in\mathbb{R}^{n_l\times n_{l-1}} \]
+<h3>Cuándo se usa</h3>
+<p>En cada predicción y en cada paso de entrenamiento, antes de calcular la pérdida.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t6">
+<h2>5.6 Ecuaciones de backpropagation</h2>
+<p class="fuentes">PDF principal §9.10 (págs. 57-59); Clase 12 (págs. 26 y 31-32).</p>
+<h3>Definición</h3>
+<p><b>Backpropagation</b> calcula el gradiente de la pérdida respecto de cada peso y sesgo. Propaga el error desde la salida hacia la entrada, aplicando la regla de la cadena.</p>
+<h3>Intuición</h3>
+<p>El gradiente es un vector con una componente por parámetro, que pueden ser millones. Primero se calcula el error de la capa de salida. Después se reparte hacia atrás, capa por capa, ponderado por los pesos. Con esos gradientes el optimizador mueve cada parámetro en contra de su derivada. Los cálculos deben ser eficientes.</p>
+<figure class="chica">
+<img src="img/pdf_fig28_p59.png" alt="FF y BP">
+<figcaption>Feed-forward (negro) y back-propagation del error (rojo).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 59, Figura 28.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p>\(C\): función de pérdida. Error en la capa de salida \(L\):</p>
+\[ \delta_j^{(L)} = \frac{\partial C}{\partial a_j^{(L)}}\cdot g_L'\!\left(z_j^{(L)}\right) \]
+<p>Propagación hacia capas anteriores, para \(l = L-1,\dots,2\):</p>
+\[ \delta_j^{(l)} = \left(\sum_{k=1}^{n_{l+1}} w_{kj}^{(l+1)}\,\delta_k^{(l+1)}\right)\cdot g_l'\!\left(z_j^{(l)}\right) \]
+<p>Gradientes:</p>
+\[ \frac{\partial C}{\partial w_{ji}^{(l)}} = a_i^{(l-1)}\,\delta_j^{(l)} \qquad \frac{\partial C}{\partial b_j^{(l)}} = \delta_j^{(l)} \]
+<p>Forma matricial (\(\odot\): producto elemento a elemento):</p>
+\[ \delta^{(L)} = \nabla_{a^{(L)}}C\odot g_L'(z^{(L)}) \qquad \delta^{(l)} = \left(W^{(l+1)T}\delta^{(l+1)}\right)\odot g_l'(z^{(l)}) \qquad \frac{\partial C}{\partial W^{(l)}} = \delta^{(l)}a^{(l-1)T} \]
+<h3>Cuándo se usa</h3>
+<p>En cada paso de entrenamiento, después de feed-forward y del cálculo de la pérdida.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> Keras calculó el gradiente con backpropagation después de cada lote de 256 días.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t7">
+<h2>5.7 Funciones de activación</h2>
+<p class="fuentes">PDF principal §9.11 (págs. 59-62); Clase 13 (págs. 4-12).</p>
+<h3>Definición</h3>
+<p>La función de activación \(g\) transforma la pre-activación \(z\) de cada neurona. Las más comunes: escalón, sigmoide, tangente hiperbólica, ReLU, Leaky ReLU y softmax.</p>
+<h3>Intuición</h3>
+<p>El entrenamiento usa la <b>derivada</b> de la activación. Si la derivada es nula o muy chica, el gradiente no fluye y la red no aprende o aprende lento.</p>
+<table>
+<tr><th>Función</th><th>Fórmula</th><th>Comportamiento</th></tr>
+<tr><td>Escalón</td><td>\(g(x)=\begin{cases}1 & x\ge 0\\0 & x&lt;0\end{cases}\)</td><td>No diferenciable; derivada cero casi en todos lados. Corta el entrenamiento.</td></tr>
+<tr><td>Sigmoide</td><td>\(g(x)=\frac{1}{1+e^{-x}}\)</td><td>Suave, salida en (0, 1). Gradientes saturados (<i>vanishing gradients</i>): aprende lento. Activación típica de salida en clasificación binaria.</td></tr>
+<tr><td>Tanh</td><td>\(g(x)=\frac{e^x-e^{-x}}{e^x+e^{-x}}\)</td><td>Salida centrada en cero, gradientes mayores que la sigmoide. También satura en los extremos.</td></tr>
+<tr><td>ReLU</td><td>\(g(x)=\max(0,x)\)</td><td>Eficiente y rápida; evita la saturación. Para entradas negativas el gradiente es nulo: neuronas "muertas".</td></tr>
+<tr><td>Leaky ReLU</td><td>\(g(x)=\begin{cases}x & x\ge 0\\ \alpha x & x&lt;0\end{cases}\)</td><td>\(\alpha\) pequeño (usualmente 0,01). Mitiga las neuronas muertas; sigue entrenando con negativos, más lento.</td></tr>
+<tr><td>Softmax</td><td>ver 3.5</td><td>Generalización de la sigmoide para multiclase.</td></tr>
+</table>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig29_p60.png" alt="Escalon">
+<figcaption>Función escalón y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 60, Figura 29.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig30_p60.png" alt="Sigmoide">
+<figcaption>Función sigmoide y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 60, Figura 30.</span></figcaption>
+</figure>
+</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig31_p61.png" alt="Tanh">
+<figcaption>Tangente hiperbólica y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 61, Figura 31.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig32_p62.png" alt="ReLU">
+<figcaption>ReLU y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 62, Figura 32.</span></figcaption>
+</figure>
+</div>
+<figure class="chica">
+<img src="img/pdf_fig33_p62.png" alt="Leaky ReLU">
+<figcaption>Leaky ReLU y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 62, Figura 33.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>ReLU o Leaky ReLU en capas ocultas. Sigmoide en la salida binaria. Softmax en la salida multiclase. Ninguna activación (lineal) equivale a una regresión.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> ReLU en las capas ocultas y sigmoide en la salida. Según el grupo, con ReLU la red puede armar fronteras que no son un hiperplano, que era el límite de la regresión logística.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t8">
+<h2>5.8 Regularización en redes neuronales</h2>
+<p class="fuentes">PDF principal §9.12 (págs. 63-66); Clase 13 (págs. 13-16).</p>
+<h3>Definición</h3>
+<p>Técnicas para reducir la varianza y el sobreajuste, un problema más serio en redes que en modelos lineales porque son más complejas.</p>
+<h3>Intuición y fórmulas: las técnicas</h3>
+<ul>
+  <li><b>Penalización de norma:</b> L1, L2 o ElasticNet sobre los parámetros, como en 2.6-2.8.</li>
+  <li><b>Detención temprana (early stopping):</b> se monitorea la métrica en validación y se detiene el entrenamiento cuando empeora mientras train sigue mejorando.</li>
+  <li><b>Aumento de datos:</b> nuevas muestras por rotaciones, desplazamientos o cambios de escala.</li>
+  <li><b>Ruido:</b> en entradas o activaciones, para aprender representaciones robustas. Cuidado: puede sobreajustar más.</li>
+  <li><b>Ensamblado:</b> <i>bagging</i> (modelos en subconjuntos, se promedia), <i>boosting</i> (cada modelo corrige al anterior) y <i>stacking</i> (un modelo combina a los otros).</li>
+  <li><b>Dropout:</b> apaga neuronas al azar en cada paso de entrenamiento.</li>
+  <li><b>Ejemplos adversariales:</b> entradas modificadas para engañar al modelo; entrenar con ellas mejora la generalización.</li>
+</ul>
+<p>Otra opción es bajar la complejidad de la arquitectura, aunque probar muchas arquitecturas consume tiempo (Clase 13, pág. 14).</p>
+<figure class="chica">
+<img src="img/pdf_fig34_p63.png" alt="Early stopping">
+<figcaption>Curvas de entrenamiento y validación con detención temprana cerca de la iteración 300.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 63, Figura 34.</span></figcaption>
+</figure>
+<h3>Dropout en detalle</h3>
+\[ r_i \sim \text{Bernoulli}(1-p) \qquad \tilde h = r\odot h \]
+<p>Cada neurona se mantiene con probabilidad \(1-p\) y se apaga con probabilidad \(p\), junto con sus conexiones. Impide que la red dependa de neuronas específicas. Actúa como un ensamble implícito. En inferencia no se apaga nada: se escalan las activaciones para mantener el valor esperado. Según Srivastava et al., el dropout óptimo en la entrada es cercano a 0 y en capas ocultas puede llegar a 0,5.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig35_p65.png" alt="Dropout">
+<figcaption>Red estándar y red con dropout.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 65, Figura 35.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig36_p65.png" alt="Dropout inferencia">
+<figcaption>Dropout en entrenamiento (presente con probabilidad \(p\)) y en inferencia (pesos escalados por \(p\)).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 65, Figura 36.</span></figcaption>
+</figure>
+</div>
+<div class="nota"><b>Nota 1.</b> El texto del PDF (pág. 64) usa \(p\) como probabilidad de <b>apagar</b> la neurona, pero dice que en inferencia se escala "por el factor \(p\)". La Figura 36 (pág. 65) usa \(p\) como probabilidad de <b>estar presente</b>. Con la definición del texto, el factor consistente sería \(1-p\). El PDF mezcla las dos convenciones.</div>
+<div class="nota"><b>Nota 2.</b> La Clase 13 (pág. 16) dice que dropout asigna a <b>cada peso</b> una probabilidad \(p\) de ser nulo. El PDF principal habla de apagar <b>neuronas</b> con todas sus conexiones.</div>
+<h3>Cuándo se usa</h3>
+<p>Cuando la red sobreajusta: la pérdida de validación se estanca o sube mientras la de train sigue bajando.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> la red base no usó dropout. En la búsqueda se probó entre 0 y 0,5; la mejor red quedó con 0,19. No se usó parada temprana: se fijaron 10 épocas a partir de la curva de pérdida. El grupo lo menciona como una posible causa de que la red no superara a CatBoost.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u5-t9">
+<h2>5.9 Ajuste de hiperparámetros en redes</h2>
+<p class="fuentes">PDF principal §9.13 (pág. 66); Clase 13 (págs. 17-18); notebook <i>HP_Tuning.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Hiperparámetros de una red: tasa de aprendizaje, tamaño de lote, cantidad de capas ocultas, neuronas por capa, activación de cada capa y regularización de cada capa (\(p\) en dropout, \(\alpha\) en L2).</p>
+<h3>Intuición</h3>
+<p>Cada red tarda en entrenarse y hay muchos hiperparámetros. La búsqueda exhaustiva se vuelve demasiado cara.</p>
+<div class="nota"><b>Nota.</b> El PDF principal dice que los métodos más usados en redes son random search y optimización bayesiana. La Clase 13 (pág. 18) dice que grid y random search ahora son más costosos y que el enfoque bayesiano es el más adecuado.</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. Se aplican los cinco elementos y los métodos de búsqueda de 4.4 y 4.5.</p>
+<h3>Cuándo se usa</h3>
+<p>Después de tener una red base que funcione, para mejorarla.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> k-folds no correspondía (ver 4.1), así que se entrenó con train y se midió el AUC en validación. Se usó Optuna con 20 pruebas: 1 a 3 capas, 4 a 128 neuronas, dropout de 0 a 0,5 y learning rate de 0,0001 a 0,01 en escala logarítmica. Mejor: dos capas de 114 y 115 neuronas, dropout 0,19 y learning rate 0,0024 (AUC de validación 0,885). Las peores pruebas, con una primera capa muy chica y learning rate bajo, quedaron cerca de la logística (0,857).</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Umbral</th><th class="n">Recall</th><th class="n">Precision</th><th class="n">F1</th></tr>
+<tr><td>Red base</td><td class="n">0,879</td><td class="n">0,176</td><td class="n">—</td><td class="n">—</td><td class="n">0,627</td></tr>
+<tr><td>Red optimizada</td><td class="n">0,882</td><td class="n">0,206</td><td class="n">0,833</td><td class="n">0,515</td><td class="n">0,637</td></tr>
+<tr><td>Logística balanceada</td><td class="n">0,851</td><td class="n">0,458</td><td class="n">0,798</td><td class="n">0,482</td><td class="n">0,601</td></tr>
+</table>
+<p>La mejora grande vino de pasar a un modelo no lineal; optimizar le sumó solo 0,003 de AUC a la red. Con SHAP, la red usó las mismas cinco variables principales que la logística, pero les dio más peso a las temperaturas y a la longitud.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>

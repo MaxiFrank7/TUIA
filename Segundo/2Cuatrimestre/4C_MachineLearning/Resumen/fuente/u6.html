@@ -1,0 +1,215 @@
+<section class="unidad" id="u6">
+<h1>Unidad 6 · MLOps</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 10 (págs. 67-74); <i>Clase_14_-_MLOps.pdf</i>; <i>Clase_15_-_MLOps.pdf</i>; <i>Practica-mlops.pdf</i> y <i>resoluciones_solo.pdf</i>; <i>Implementación en Docker.pptx</i>; carpetas <i>mlflow</i>, <i>mlops-docker-example</i> y <i>wine-app</i>. TP2, ítem 9.</p>
+<!--SUBINDICE:u6-->
+
+<section class="tema" id="u6-t1">
+<h2>6.1 Qué es MLOps</h2>
+<p class="fuentes">PDF principal cap. 10 intro (pág. 67); Clase 14 (págs. 6-9 y 42).</p>
+<h3>Definición</h3>
+<p><b>MLOps</b> (<i>Machine Learning Operations</i>) son las prácticas y herramientas para desplegar y operar modelos en un entorno productivo de forma eficiente. Combina ingeniería de software, desarrollo ágil y operaciones. El concepto se introdujo en 2015.</p>
+<h3>Intuición</h3>
+<p>Entrenar un buen modelo no alcanza para que le sirva a alguien. El código del modelo es la parte más chica de un sistema real. Todo lo demás (juntar y verificar datos, configurar, servir, monitorear) es MLOps. Es una extensión de DevOps: además del código, gestiona datos, reproducibilidad de experimentos, versiones de modelos y monitoreo en producción. Su objetivo es cerrar la brecha entre el equipo de Data Science y el de ingeniería u operaciones.</p>
+<figure>
+<img src="img/pdf_fig37_p67.png" alt="Sculley">
+<figcaption>Solo una pequeña fracción de un sistema real de ML es el código del modelo (caja "ML Code").<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 67, Figura 37.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. Idea central de la Clase 14 (pág. 42): MLOps es lo que hace falta para que un modelo llegue a producción y siga siendo útil.</p>
+<h3>Cuándo se usa</h3>
+<p>En cuanto un modelo debe usarse de forma continua, fuera del notebook.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t2">
+<h2>6.2 Entornos de desarrollo y producción</h2>
+<p class="fuentes">PDF principal §10.1 (págs. 67-68); Clase 14 (págs. 10-17).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Desarrollo:</b> donde se experimenta, diseña y entrena. Prioriza flexibilidad, experimentación rápida e iteración.</li>
+  <li><b>Producción:</b> donde el modelo se consume por aplicaciones, usuarios o sistemas. Prioriza estabilidad, escalabilidad, seguridad y eficiencia.</li>
+</ul>
+<h3>Intuición</h3>
+<p>"En desarrollo se explora. En producción se responde" (Clase 14). En desarrollo se puede romper todo porque nadie depende del código. En producción el sistema debe ser:</p>
+<ol>
+  <li><b>Confiable:</b> responde siempre y rápido, con baja latencia y cargas variables.</li>
+  <li><b>Automatizado:</b> nadie ejecuta celdas a mano.</li>
+  <li><b>Seguro:</b> acceso restringido y permisos.</li>
+  <li><b>Monitoreado:</b> los datos que llegan cambian con el tiempo.</li>
+</ol>
+<p>Solo los modelos productivos aportan valor real. Por eso el desarrollo debe simular lo más fiel posible las condiciones de producción.</p>
+<p><b>Del notebook al script</b> (Clase 14, pág. 16): en un notebook las celdas se corren en cualquier orden y el estado vive en la memoria. Un script corre de arriba abajo, siempre igual, recibe sus decisiones como argumentos y se puede versionar en Git. "El notebook es para explorar y el script es para formalizar."</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Al pasar un modelo validado a uso real.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t3">
+<h2>6.3 Serialización, inferencia y Docker</h2>
+<p class="fuentes">Clase 14 (págs. 18-41); <i>Practica-mlops.pdf</i>; <i>resoluciones_solo.pdf</i>; PDF principal §10.1.2 (págs. 68-69).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Serializar:</b> guardar en un archivo un objeto que vive en memoria (<code>joblib.dump</code>). <b>Deserializar:</b> reconstruirlo en otro programa (<code>joblib.load</code>).</li>
+  <li><b>Inferencia:</b> el programa que carga el modelo y predice. Nunca entrena.</li>
+  <li><b>Docker:</b> empaqueta el código con todo lo que necesita (sistema base, versión de Python, librerías) en una <b>imagen</b>. Un <b>contenedor</b> es esa imagen en ejecución.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Entrenar y predecir son dos programas distintos. Entre ellos pasa un solo archivo: el modelo. Ese archivo guarda el <b>pipeline entero</b>, con todo lo aprendido en el <code>fit</code>: la media y el desvío del escalador, las filas de train del KNNImputer y los coeficientes del modelo. Si la inferencia vuelve a hacer <code>fit</code>, aprende de los datos que tiene que predecir: es una fuga de datos.</p>
+<p>Docker resuelve el "en mi máquina anda": con otra versión de Python o de scikit-learn, el mismo código puede fallar o predecir distinto.</p>
+<h3>Fórmulas clave: el Dockerfile y los comandos</h3>
+<table>
+<tr><th>Línea</th><th>Qué hace</th></tr>
+<tr><td><code>FROM python:3.14-slim</code></td><td>Parte de una imagen que ya trae Python.</td></tr>
+<tr><td><code>WORKDIR /app</code></td><td>Lo que sigue ocurre dentro de <code>/app</code>.</td></tr>
+<tr><td><code>COPY requirements.txt .</code> y <code>RUN pip install ...</code></td><td>Primero las dependencias: cambian poco y Docker reutiliza esa capa.</td></tr>
+<tr><td><code>COPY inferencia.py modelo.joblib ./</code></td><td>Después el código y el modelo.</td></tr>
+<tr><td><code>ENTRYPOINT ["python", "inferencia.py"]</code></td><td>El contenedor ejecuta el script; lo que se pasa a <code>docker run</code> son sus argumentos.</td></tr>
+</table>
+<p><code>docker build -t nombre .</code> arma la imagen una vez. <code>docker run --rm -v "$(pwd)":/datos nombre /datos/entrada.csv /datos/salida.csv</code> la corre: <code>--rm</code> borra el contenedor al terminar y <code>-v</code> monta la carpeta actual como <code>/datos</code>, porque el contenedor está aislado de la máquina.</p>
+<p>Formatos de serialización: <b>pickle</b> (estándar de Python), <b>joblib</b> (pickle eficiente con arrays grandes), <b>skops</b> (seguro para scikit-learn, no ejecuta código al cargar) y <b>ONNX</b> (se carga desde otros lenguajes). Cargar un pickle o un joblib ejecuta código: nunca abrir uno de origen desconocido, y cargarlo con la misma versión de scikit-learn.</p>
+<p>Errores comunes (Clase 14, pág. 40): <code>fit</code> en la inferencia; guardar el modelo sin imputador ni escalador; listas de columnas escritas a mano (usar <code>pipeline.feature_names_in_</code>); el requirements del notebook en la imagen; otra versión de scikit-learn; un README que no anda al copiar y pegar.</p>
+<p>Regla de la práctica: lo que cambia en cada corrida (los datos nuevos) se pasa de afuera. Lo que está en la imagen (código y modelo) solo cambia construyendo una imagen nueva. Entrenar dentro del <code>docker build</code> es un error: mezcla entrenamiento y producción, mete los datos de train en la imagen y no deja un modelo aparte para versionar.</p>
+<h3>Cuándo se usa</h3>
+<p>Para entregar un modelo que corra igual en cualquier máquina o servidor. El PDF principal agrega orquestación con Kubernetes y APIs REST como prácticas de despliegue.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 9):</b> la carpeta <code>docker</code> empaqueta la red neuronal optimizada. Contiene:</p>
+<ul>
+  <li><code>inferencia.py</code>: lee un CSV con el formato original, aplica el mismo preprocesamiento del notebook y guarda la probabilidad y la predicción.</li>
+  <li><code>preprocesamiento.joblib</code>: escalador, medianas y modas para imputar, coordenadas de cada ciudad, orden de las 23 columnas y umbral (0,206), todo calculado con train.</li>
+  <li><code>modelo.keras</code>: la red en formato Keras.</li>
+  <li><code>Dockerfile</code> (Python 3.12), <code>requirements.txt</code> con versiones fijas y <code>entrada_ejemplo.csv</code> con 20 días de test.</li>
+</ul>
+<p>La inferencia no entrena. Si llega una ciudad desconocida, avisa cuál y termina sin predecir. Para predecir otros días alcanza con cambiar el CSV montado, sin reconstruir la imagen.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t4">
+<h2>6.4 Versionado de modelos y MLflow</h2>
+<p class="fuentes">PDF principal §10.1.1 (pág. 68); Clase 15 (págs. 6-16); notebooks <i>mlflow.ipynb</i> y <i>mlflow_ejecucion.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>El <b>versionado</b> mantiene la trazabilidad y la reproducibilidad: permite comparar versiones, revertir cambios y auditar. <b>MLflow</b> registra cada entrenamiento (<i>run</i>) y numera los modelos en un <b>registro</b>.</p>
+<h3>Intuición</h3>
+<p>En aprendizaje automático se versionan tres cosas (Clase 15, pág. 8): el <b>código</b> (Git, un commit por cambio), los <b>datos</b> (una huella del dataset: si cambia una fila, cambia la huella) y el <b>modelo</b> (un número de versión). Con las tres guardadas, reentrenar da el mismo resultado.</p>
+<h3>Fórmulas clave: qué guardar</h3>
+<ul>
+  <li>El estado completo del modelo: arquitectura, pesos, hiperparámetros y métricas.</li>
+  <li>Metadatos: fecha, autor, datos de entrenamiento y entorno de ejecución.</li>
+  <li>Un sistema de versiones para modelos o integrado con el control de código.</li>
+</ul>
+<p>En MLflow, cada run guarda parámetros (<code>log_params</code>), la huella de los datos (<code>log_input</code>), métricas (<code>log_metrics</code>) y el pipeline entero (<code>log_model</code>). Un <b>alias</b> (por ejemplo <code>@champion</code>) marca qué versión está en producción. Elegir un modelo pasa a ser comparar una tabla de runs.</p>
+<p>Herramientas citadas en el PDF: MLflow, DVC y TensorBoard.</p>
+<h3>Cuándo se usa</h3>
+<p>Desde el primer modelo que se quiera reproducir o comparar. La Clase 15 lo marca como la base sin la cual no se automatiza nada.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t5">
+<h2>6.5 Despliegue automatizado: CI y CD</h2>
+<p class="fuentes">PDF principal §10.1.2 y §10.3.1-10.3.2 (págs. 68-70); Clase 15 (págs. 18-24).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Integración continua (CI):</b> integrar el trabajo de varios desarrolladores con frecuencia en un repositorio compartido, con pruebas automáticas.</li>
+  <li><b>Entrega continua (CD):</b> desplegar cambios de forma automática y segura, con mínima intervención manual.</li>
+</ul>
+<h3>Intuición</h3>
+<p>CI prueba cada cambio en una máquina limpia, sin que nadie tenga que acordarse. CD lleva a producción todo lo que pasa el CI, sin que nadie entre al servidor. La automatización da rapidez, consistencia y menos errores humanos.</p>
+<h3>Fórmulas clave: qué implica en MLOps</h3>
+<table>
+<tr><th>CI</th><th>CD</th></tr>
+<tr><td>Versionado del código y scripts de entrenamiento. Pruebas automáticas de código y calidad de datos. Entornos reproducibles. Experimentos unitarios que verifiquen que el entrenamiento no se rompe.</td><td>Empaquetar el modelo (servicio REST o microservicio). Pipelines de despliegue con pruebas de integración. Validar los modelos nuevos antes de producción. Poder revertir un despliegue.</td></tr>
+</table>
+<p>Ejemplos de tests del modelo (Clase 15, pág. 22): el RMSE no empeora más allá de un umbral; el pipeline se carga solo con scikit-learn; la inferencia avisa qué columna falta; la API y el script por lotes dan el mismo precio.</p>
+<p>Flujo de CD de la Clase 15 (pág. 24): merge a main → CI en verde → imágenes subidas a un registro → el servidor las baja y reinicia → prueba de la API.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando hay que publicar versiones con frecuencia y sin errores manuales.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t6">
+<h2>6.6 Monitoreo, deriva de datos y reentrenamiento</h2>
+<p class="fuentes">PDF principal §10.2 (págs. 69-70); Clase 15 (págs. 26-38).</p>
+<h3>Definición</h3>
+<p>La <b>deriva de datos</b> (<i>data drift</i>) es un cambio en la distribución estadística de los datos de entrada a lo largo del tiempo. El modelo pierde precisión porque fue entrenado con datos que ya no representan el entorno.</p>
+<p>La Clase 15 distingue dos tipos:</p>
+<ul>
+  <li><b>Data drift:</b> cambia \(P(X)\), las entradas. Ejemplo: la inmobiliaria empieza a tasar en una zona más cara.</li>
+  <li><b>Concept drift:</b> cambia \(P(y\mid X)\), la relación con el target. Ejemplo: el mercado sube 30 % y la misma casa vale más.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Un modelo empeora aunque nadie toque el código. Además de vigilar el drift, se monitorea la infraestructura (disponibilidad, latencia). El drift en las entradas no alcanza para saber si el modelo se equivoca. En el ejemplo de la Clase 15, un lote con 11 de 12 variables con drift tuvo menor error que en test, y otro sin drift en las entradas duplicó el error. Las entradas se revisan apenas llega el lote; el error, recién cuando se conoce el valor real.</p>
+<h3>Fórmulas clave: causas, detección y mitigación</h3>
+<ul>
+  <li><b>Causas:</b> cambios en el comportamiento del cliente, estacionalidad, eventos, cambios en sensores, cambios del negocio, errores en el diseño del dataset.</li>
+  <li><b>Detección:</b> comparar distribuciones, métricas de distancia entre distribuciones, estadísticas en ventanas temporales, modelos no supervisados. Evidently usa una prueba por variable (Kolmogorov-Smirnov para continuas); si cambia más de un cuarto de las variables, el lote tiene drift.</li>
+  <li><b>Mitigación:</b> reentrenamiento periódico o por eventos, aprendizaje continuo, modelos adaptativos o ensembles.</li>
+</ul>
+<p><b>Alertas y reentrenamiento:</b> las alertas avisan ante drift o caída de la métrica. El reentrenamiento puede ser periódico (semanal, mensual), basado en eventos o manual. Antes de desplegar, se valida la versión nueva.</p>
+<p><b>Champion y challenger</b> (Clase 15, pág. 38): el modelo nuevo (challenger) debe ganarle al de producción (champion) en las mismas casas, por al menos 1 %, y pasar los mismos tests. Decide una persona, porque un lote con errores de carga también dispara alertas.</p>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 69) incluye "errores en el diseño del dataset" entre las causas de la deriva. La Clase 15 (pág. 28) dice que el drift aparece después de entrenar, y que si los datos no representaban a la población desde el principio, se trata de sesgo de muestreo, no de drift.</div>
+<h3>Cuándo se usa</h3>
+<p>Mientras el modelo esté en producción.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u6-t7">
+<h2>6.7 Niveles de MLOps</h2>
+<p class="fuentes">PDF principal §10.3.3-10.3.5 (págs. 71-74); Clase 15 (págs. 40-46).</p>
+<h3>Definición</h3>
+<p>Google clasifica las prácticas de MLOps en tres niveles de madurez. Cada nivel automatiza un paso más.</p>
+<h3>Intuición</h3>
+<table>
+<tr><th>Nivel</th><th>PDF principal</th><th>Clase 15</th></tr>
+<tr><td>0</td><td>Flujo manual y aislado: entrenamiento, validación y despliegue manuales; sin pipelines; monitoreo mínimo; alto riesgo de drift sin detectar. Común en prototipos.</td><td>Manual: se entrena en un notebook y alguien publica el modelo a mano. Pocas versiones al año, nadie monitorea.</td></tr>
+<tr><td>1</td><td>Automatiza entrenamiento y pruebas: pipelines reproducibles, CI/CD básico para el código de ML, seguimiento de experimentos y versionado. El despliegue puede ser manual.</td><td>Entrenamiento continuo: el pipeline de entrenamiento corre solo cuando llegan datos o el modelo empeora.</td></tr>
+<tr><td>2</td><td>Automatización completa: CI/CD sobre código, modelos y datos; pipelines de la ingesta al monitoreo; reentrenamiento automático; triggers por drift.</td><td>CI/CD del pipeline: los cambios al propio pipeline se prueban y se despliegan solos.</td></tr>
+</table>
+<div class="nota"><b>Nota.</b> El PDF principal pone "CI/CD básico" ya en el nivel 1. La Clase 15 define el nivel 1 por el entrenamiento continuo y reserva el CI/CD del pipeline para el nivel 2.</div>
+<figure>
+<img src="img/pdf_fig38_p71.png" alt="Nivel 0">
+<figcaption>Nivel 0 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 71, Figura 38.</span></figcaption>
+</figure>
+<div class="fila">
+<figure>
+<img src="img/pdf_fig39_p72.png" alt="Nivel 1">
+<figcaption>Nivel 1 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 72, Figura 39.</span></figcaption>
+</figure>
+<figure>
+<img src="img/pdf_fig40_p73.png" alt="Nivel 2">
+<figcaption>Nivel 2 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 73, Figura 40.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Para ubicar un proyecto y decidir qué automatizar después. Según la Clase 15 (pág. 46), la carpeta <code>docker</code> del TP está en el nivel 0: el modelo se exporta a mano.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> el modelo se entrenó en el notebook y se exportó a mano a la carpeta <code>docker</code>. Corresponde al nivel 0.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>
+
+<section class="extra" id="contradicciones">
+<h1>Resumen de contradicciones entre fuentes</h1>
+<p>Cada fila enlaza al tema donde está la nota completa.</p>
+<table>
+<tr><th>Tema</th><th>Fuentes</th><th>Diferencia</th></tr>
+<tr><td><a href="#u0-t4">0.4 Faltantes</a></td><td>Cap. 0 vs PRÁCTICA EDA</td><td>KNN imputer como no supervisado o como algoritmo de predicción.</td></tr>
+<tr><td><a href="#u0-t7">0.7 Codificación</a></td><td>Cap. 0 (interna)</td><td>Tabla de codificación binaria: "Amarillo" = 4 con solo dos bits.</td></tr>
+<tr><td><a href="#u2-t5">2.5 SGD</a></td><td>PDF §2.4.6 vs PDF §2.4.4 y Clase 4</td><td>SGD como lote igual al dataset o como un solo ejemplo.</td></tr>
+<tr><td><a href="#u3-t1">3.1 Fuga de datos</a></td><td>PDF vs cursada</td><td>Capítulo 1 en el PDF; Unidad 3 en la cursada.</td></tr>
+<tr><td><a href="#u3-t3">3.3 Logística</a></td><td>PDF pág. 32 vs pág. 33 y Clase 7</td><td>Regla de clasificación con "1 − umbral" o con un único umbral.</td></tr>
+<tr><td><a href="#u4-t1">4.1 Validación</a></td><td>PDF vs Clase 2</td><td>Prueba de 20 %-30 % o de 15 %-30 %.</td></tr>
+<tr><td><a href="#u4-t3">4.3 Comparación</a></td><td>PDF vs Clase 11</td><td>Métricas secundarias ignoradas o usadas como restricciones.</td></tr>
+<tr><td><a href="#u5-t8">5.8 Dropout</a></td><td>PDF texto vs Figura 36; PDF vs Clase 13</td><td>Escala por \(p\) o por \(1-p\); apagar neuronas o pesos.</td></tr>
+<tr><td><a href="#u5-t9">5.9 HP en redes</a></td><td>PDF vs Clase 13</td><td>Random y bayesiana, o solo bayesiana como la adecuada.</td></tr>
+<tr><td><a href="#u6-t6">6.6 Drift</a></td><td>PDF vs Clase 15</td><td>Errores de diseño del dataset como drift o como sesgo de muestreo.</td></tr>
+<tr><td><a href="#u6-t7">6.7 Niveles</a></td><td>PDF vs Clase 15</td><td>CI/CD básico en el nivel 1 o CI/CD del pipeline en el nivel 2.</td></tr>
+</table>
+<p class="volver"><a href="#indice">Volver al índice</a></p>
+</section>

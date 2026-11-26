@@ -1,0 +1,140 @@
+# Arma Resumen_AA1.html a partir de las partes y lo convierte a PDF con Chrome headless.
+# Uso: python fuente/build.py   (desde la carpeta Resumen)
+import json
+import os
+import re
+import subprocess
+import sys
+
+import pymupdf
+
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FUENTE = os.path.join(BASE, 'fuente')
+HTML = os.path.join(BASE, 'Resumen_AA1.html')
+PDF_TMP = os.path.join(FUENTE, '_tmp.pdf')
+PDF = os.path.join(BASE, 'Resumen_AA1.pdf')
+PAGINAS = os.path.join(FUENTE, 'paginas.json')
+CHROME = r'C:\Program Files\Google\Chrome\Application\chrome.exe'
+PARTES = ['00_inicio.html', 'u0.html', 'u1.html', 'u2.html', 'u3.html',
+          'u4.html', 'u5.html', 'u6.html', '99_fin.html']
+
+
+def leer_partes():
+    txt = ''
+    for p in PARTES:
+        ruta = os.path.join(FUENTE, p)
+        if os.path.exists(ruta):
+            txt += open(ruta, encoding='utf-8').read() + '\n'
+    return txt
+
+
+def estructura(txt):
+    unidades = []
+    for m in re.finditer(r'<section class="unidad" id="(u\d)">\s*<h1>(.*?)</h1>', txt, re.S):
+        unidades.append({'id': m.group(1), 'titulo': m.group(2), 'temas': []})
+    for m in re.finditer(r'<section class="tema" id="((u\d)-t\d+)">\s*<h2>(.*?)</h2>', txt, re.S):
+        for u in unidades:
+            if u['id'] == m.group(2):
+                u['temas'].append({'id': m.group(1), 'titulo': m.group(3)})
+    extras = []
+    for m in re.finditer(r'<section class="extra" id="([\w-]+)">\s*<h1>(.*?)</h1>', txt, re.S):
+        extras.append({'id': m.group(1), 'titulo': m.group(2)})
+    return unidades, extras
+
+
+def entrada(id_, titulo, pags, clase):
+    pg = pags.get(id_, '··')
+    return (f'<li class="{clase}"><a href="#{id_}"><span class="t">{titulo}</span>'
+            f'<span class="pg">{pg}</span></a></li>')
+
+
+def armar(txt, pags):
+    unidades, extras = estructura(txt)
+    idx = ['<ul class="indice">']
+    tope = sorted([(txt.find(f'id="{x["id"]}"'), x, 'ix-extra') for x in extras if x['id'] != 'indice'] +
+                  [(txt.find(f'id="{x["id"]}"'), x, 'ix-unidad') for x in unidades],
+                  key=lambda z: z[0])
+    for _, x, clase in tope:
+        idx.append(entrada(x['id'], x['titulo'], pags, clase))
+    idx.append('</ul>')
+    txt = txt.replace('<!--INDICE-->', '\n'.join(idx))
+    for u in unidades:
+        sub = ['<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">']
+        for t in u['temas']:
+            sub.append(entrada(t['id'], t['titulo'], pags, 'ix-tema'))
+        sub.append('</ul></nav>')
+        txt = txt.replace(f'<!--SUBINDICE:{u["id"]}-->', '\n'.join(sub))
+    # Enlace "Volver al índice" al final de cada tema
+    partes = re.split(r'(<section class="tema" id="(u\d)-t\d+">)', txt)
+    out = partes[0]
+    i = 1
+    while i < len(partes):
+        cab, uid, cuerpo = partes[i], partes[i + 1], partes[i + 2]
+        cuerpo = cuerpo.replace(
+            '<!--VOLVER-->',
+            f'<p class="volver"><a href="#indice">Volver al índice</a>'
+            f' · <a href="#{uid}">Volver al inicio de la unidad</a></p>', 1)
+        out += cab + cuerpo
+        i += 3
+    return out, unidades, extras
+
+
+def render(html_txt, destino):
+    open(HTML, 'w', encoding='utf-8').write(html_txt)
+    url = 'file:///' + HTML.replace('\\', '/')
+    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--no-pdf-header-footer',
+                    '--virtual-time-budget=30000', '--run-all-compositor-stages-before-draw',
+                    f'--print-to-pdf={destino}', url],
+                   check=True, capture_output=True)
+
+
+def paginas_de_enlaces(pdf):
+    doc = pymupdf.open(pdf)
+    pags = {}
+    for p in doc:
+        for ln in p.get_links():
+            nd = ln.get('nameddest')
+            if nd and ln.get('page', -1) >= 0:
+                pags[nd] = ln['page'] + 1
+    doc.close()
+    return pags
+
+
+def numerar(pdf_in, pdf_out):
+    doc = pymupdf.open(pdf_in)
+    n = len(doc)
+    for i, p in enumerate(doc):
+        if i == 0:
+            continue
+        r = p.rect
+        p.insert_textbox(pymupdf.Rect(0, r.height - 28, r.width, r.height - 12),
+                         f'Página {i + 1} de {n}', fontsize=8, fontname='helv',
+                         color=(0.35, 0.35, 0.35), align=1)
+    doc.save(pdf_out, garbage=3, deflate=True)
+    doc.close()
+
+
+def main():
+    txt = leer_partes()
+    pags = json.load(open(PAGINAS, encoding='utf-8')) if os.path.exists(PAGINAS) else {}
+    for vuelta in range(4):
+        html_txt, unidades, extras = armar(txt, pags)
+        render(html_txt, PDF_TMP)
+        nuevas = paginas_de_enlaces(PDF_TMP)
+        ids = [e['id'] for e in extras] + [u['id'] for u in unidades] + \
+              [t['id'] for u in unidades for t in u['temas']]
+        nuevas = {k: nuevas[k] for k in ids if k in nuevas}
+        faltan = [k for k in ids if k not in nuevas]
+        estable = nuevas == {k: pags.get(k) for k in nuevas}
+        print(f'vuelta {vuelta + 1}: {len(nuevas)} anclas con página, faltan {faltan}, estable={estable}')
+        pags = nuevas
+        json.dump(pags, open(PAGINAS, 'w', encoding='utf-8'), indent=1)
+        if estable and not faltan:
+            break
+    numerar(PDF_TMP, PDF)
+    os.remove(PDF_TMP)
+    print('PDF:', PDF, 'páginas:', len(pymupdf.open(PDF)))
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,0 +1,292 @@
+<section class="unidad" id="u0">
+<h1>Unidad 0 · Análisis exploratorio y preparación de datos</h1>
+<p class="fuentes">Fuentes: Cap. 0 (<i>ml1_cap0.pdf</i>); PDF principal §1.4.2 (pág. 10); <i>U2_PRACTICA - Analisis exploratorio, valores atípicos y faltantes.pdf</i>; <i>U2_Analisis descriptivo.pdf</i>; notebooks <i>EDA_Aprendizaje_Automatico_I.ipynb</i>, <i>correlacion.ipynb</i>, <i>scalers.ipynb</i>. El PDF principal no tiene un capítulo propio para esta unidad: solo la menciona como etapa del ciclo de vida.</p>
+<!--SUBINDICE:u0-->
+
+<section class="tema" id="u0-t1">
+<h2>0.1 Análisis exploratorio y tipos de variables</h2>
+<p class="fuentes">Cap. 0 §1 (págs. 4-6); PDF principal §1.4.2 (pág. 10); PRÁCTICA EDA (págs. 2-3).</p>
+<h3>Definición</h3>
+<p>El análisis exploratorio de datos (EDA o AED) examina, resume y visualiza un dataset. Busca entender su estructura antes de modelar.</p>
+<p>Cada variable de un dataset entra, por lo general, en uno de tres tipos:</p>
+<ul>
+  <li><b>Numéricas (cuantitativas):</b> toman un rango continuo de valores. Ejemplo: edad, peso, precio.</li>
+  <li><b>Categóricas (cualitativas):</b> toman valores no numéricos. Ejemplo: ciudad, país. Pueden escribirse con números sin ser numéricas: el código postal 2000 no es "más" que el 7167.</li>
+  <li><b>Fechas:</b> formato <code>yyyy-mm-dd hh:mm:ss</code>. De una fecha se extraen año, mes, día de la semana u hora. El mes o el día de la semana son variables <b>cíclicas</b>.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los datos crudos traen ruido: campos redundantes, formatos inútiles y valores que no pasan pruebas lógicas. El EDA permite:</p>
+<ul>
+  <li>familiarizarse con la estructura de los datos;</li>
+  <li>detectar valores atípicos, errores de carga y faltantes;</li>
+  <li>descubrir patrones y relaciones entre variables;</li>
+  <li>validar las suposiciones iniciales.</li>
+</ul>
+<p>El tipo de cada variable decide el preprocesamiento. Una categórica puede tomar valores "nunca vistos" en producción; una numérica puede tener un rango acotado (una edad no es negativa).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas propias de este tema. Las tareas de preparación son: tratar faltantes, tratar outliers, escalar, codificar categóricas y seleccionar o crear variables (Cap. 0 §1.2).</p>
+<h3>Cuándo se usa</h3>
+<p>Siempre, antes de entrenar. El PDF principal lo ubica como segunda etapa del ciclo de vida. Ahí se estima el poder predictivo de cada variable y qué tipo de algoritmo puede ajustarse. Ejemplo del apunte: un modelo lineal no capta relaciones cuadráticas sin transformar las variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1 (regresión, precios de casas):</b> 556 filas y 14 columnas numéricas basadas en Boston Housing. El target es <code>MEDV</code>, el valor mediano de las viviendas en miles de dólares. Once entradas son continuas, <code>CHAS</code> es binaria y <code>RAD</code> es un índice discreto con dominio {1,…,8, 24}. El EDA encontró 306 celdas nulas (3,93 %) y valores de <code>RAD</code> inválidos, como 10,55.</p>
+<p><b>TP2 (clasificación, lluvia en Australia):</b> 145.412 filas de 49 ciudades, de noviembre de 2007 a junio de 2017. El target es <code>RainTomorrow</code> (Yes/No). Hay numéricas continuas, dos numéricas discretas (<code>Cloud9am</code> y <code>Cloud3pm</code>, en octas de 0 a 8), categóricas (<code>Location</code>, tres direcciones del viento, <code>RainToday</code>) y una fecha. El EDA detectó tres registros con 9 octas, un valor imposible.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t2">
+<h2>0.2 Visualización de datos</h2>
+<p class="fuentes">Cap. 0 §2.1-2.4 (págs. 6-8); <i>U2_Analisis descriptivo.pdf</i> (págs. 6-9); notebook <i>EDA_Aprendizaje_Automatico_I.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Histograma:</b> agrupa los datos en intervalos y muestra cuántas observaciones caen en cada uno. Es una estimación de la función de densidad, no un gráfico de barras.</li>
+  <li><b>Boxplot (diagrama de caja):</b> muestra la distribución de una variable cuantitativa con cuartiles. Facilita comparar grupos.</li>
+  <li><b>Gráfico de violín:</b> igual objetivo que el boxplot, pero dibuja curvas de densidad en espejo.</li>
+  <li><b>Scatterplot (diagrama de dispersión):</b> estudia la relación entre dos variables cuantitativas.</li>
+  <li><b>Gráfico de distribución conjunta:</b> <span class="faltante">[no está en los apuntes]</span> (el Cap. 0 §2.6 tiene el título sin texto).</li>
+</ul>
+<h3>Intuición</h3>
+<ul>
+  <li>En el histograma, el ancho del intervalo cambia la lectura. Intervalos chicos muestran muchos picos. Intervalos grandes esconden detalles. Con frecuencias, todos los intervalos deben tener igual ancho; si no, se grafica la densidad.</li>
+  <li>En el boxplot, si una distancia cuartil-mediana es mayor que la otra, la distribución es asimétrica. Los outliers aparecen como puntos sueltos.</li>
+  <li>El violín muestra más matices que la caja. Conviene solo con muchos datos, para que la densidad sea precisa.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p>Elementos del boxplot (RI = rango intercuartil = \(Q_3 - Q_1\)):</p>
+<ul>
+  <li>Caja: de \(Q_1\) (cuantil 0,25) a \(Q_3\) (cuantil 0,75). Línea interior: mediana.</li>
+  <li>Bigotes: hasta el mínimo y el máximo, u opcionalmente hasta los valores adyacentes \(\ge Q_1 - 1{,}5\,RI\) y \(\le Q_3 + 1{,}5\,RI\).</li>
+  <li>Valores externos: observaciones más allá de los adyacentes. Se dibujan una por una.</li>
+</ul>
+<figure>
+<img src="img/nb_eda_c38_1.png" alt="Violines">
+<figcaption>Gráficos de violín del precio según variables categóricas (dataset de diamantes).<span class="origen">Origen: Teoria/Unidad 0/EDA_Aprendizaje_Automatico_I.ipynb, celda 39.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Histograma: forma de una variable. Boxplot y violín: comparar grupos y ver outliers. Scatterplot: primera exploración de la relación entre dos variables numéricas.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> histogramas con media y mediana, conteos de <code>CHAS</code> y <code>RAD</code> y boxplots. Casi todas las variables son asimétricas. <code>CHAS</code> tiene 91 % de ceros. <code>RAD</code> es bimodal, con la mayoría en 4, 5 y 24. Las pruebas de Shapiro-Wilk y D'Agostino-Pearson rechazaron la normalidad en las 12 variables continuas.</p>
+<p><b>TP2:</b> boxplots por clase de <code>RainTomorrow</code>. La variable que más separa es <code>Humidity3pm</code>: la mediana pasa de 47 % a 70 % antes de un día de lluvia. También separan <code>Humidity9am</code>, las presiones, <code>WindGustSpeed</code> y <code>Rainfall</code>.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t3">
+<h2>0.3 Correlación</h2>
+<p class="fuentes">Cap. 0 §2.5 (págs. 8-10); Clase 3 (págs. 16-19); <i>U2_Analisis descriptivo.pdf</i> (pág. 9).</p>
+<h3>Definición</h3>
+<p>La correlación mide la relación entre dos o más variables numéricas. La <b>matriz de correlación</b> muestra el coeficiente de cada par de variables. Sus valores van de −1 a 1. La correlación no implica causalidad.</p>
+<h3>Intuición</h3>
+<p>A mayor correlación, más parecida es la información que dan dos predictores. Hay tres coeficientes en los apuntes:</p>
+<ul>
+  <li><b>Pearson:</b> mide relación <i>lineal</i> entre variables continuas. Es adecuado con datos normales y relación lineal.</li>
+  <li><b>Spearman:</b> no paramétrico. Mide relación <i>monótona</i> (que sube o baja de forma consistente) usando rangos.</li>
+  <li><b>Kendall:</b> no paramétrico y más robusto a outliers. Sirve con muestras chicas.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ r = \frac{\sum (X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum (X_i-\bar X)^2 \sum (Y_i-\bar Y)^2}} \]
+<p>\(r=1\): correlación positiva perfecta. \(r=-1\): negativa perfecta. \(r=0\): no hay correlación lineal.</p>
+\[ \rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)} \qquad d_i = \text{diferencia de rangos de } X_i \text{ e } Y_i \]
+\[ \tau = \frac{C - D}{\frac{n(n-1)}{2}} \qquad C = \text{pares concordantes},\ D = \text{pares discordantes} \]
+<h3>Cuándo se usa</h3>
+<p>Para detectar variables redundantes y la relación de cada variable con el target. La elección del coeficiente depende de los datos y del algoritmo. En regresión, si \(x_2 = d\,x_1\), el modelo \(y = a x_1 + b x_2 + c\) se reduce a \(y = (a + bd)\,x_1 + c\) (Clase 3, pág. 17).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> como ninguna variable era normal, el grupo tomó Spearman como referencia. En Pearson, <code>CRIM</code> parece desconectada (CRIM-ZN = 0,01). En Spearman, <code>CRIM</code> se relaciona con <code>NOX</code> (0,80) y <code>TAX</code> (0,72): pocos barrios extremos distorsionaban el coeficiente lineal. <code>RAD</code> y <code>TAX</code> muestran multicolinealidad (0,90 Pearson). Las más asociadas a <code>MEDV</code> son <code>LSTAT</code> (−0,80 Spearman) y <code>RM</code> (0,58).</p>
+<figure>
+<img src="img/nb_tp1_c37_1.png" alt="Spearman TP1">
+<figcaption>Matriz de correlación de Spearman del TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 38.</span></figcaption>
+</figure>
+<p><b>TP2:</b> pares casi redundantes: <code>MaxTemp</code>-<code>Temp3pm</code> (0,98), <code>Pressure9am</code>-<code>Pressure3pm</code> (0,96). La relación más fuerte con el target es <code>Humidity3pm</code> (0,45). Las presiones van al revés (−0,25 y −0,23).</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t4">
+<h2>0.4 Valores faltantes e imputación</h2>
+<p class="fuentes">Cap. 0 §3 (págs. 10-14); PRÁCTICA EDA (pág. 4); notebook <i>Imputacion_de_Datos_Aprendizaje_Automatico_I.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Los valores faltantes son datos ausentes. La mayoría de los algoritmos no acepta nulos como entrada. Hay tres tipos:</p>
+<ul>
+  <li><b>MCAR</b> (<i>Missing Completely at Random</i>): la ausencia es totalmente aleatoria. No depende de ninguna variable.</li>
+  <li><b>MAR</b> (<i>Missing at Random</i>): la ausencia depende de otras variables observadas, no del valor faltante. Ejemplo: la presión arterial falta más en pacientes de mayor edad.</li>
+  <li><b>MNAR</b> (<i>Missing Not at Random</i>): la ausencia depende del propio valor faltante. Ejemplo: personas de ingresos altos no responden la pregunta de ingresos.</li>
+</ul>
+<h3>Intuición</h3>
+<p>MCAR no contiene información: conviene el método menos destructivo. MAR es el caso más común; la mayoría de los métodos de imputación lo asumen. MNAR puede parecer MCAR, así que el EDA debe buscar el patrón oculto. Una columna puede ser MCAR y otra MAR en el mismo dataset.</p>
+<p>Siempre hay que comparar la distribución antes y después de imputar.</p>
+<h3>Fórmulas clave: estrategias de imputación</h3>
+<table>
+<tr><th>Estrategia</th><th>Qué hace</th><th>Ventaja</th><th>Desventaja</th></tr>
+<tr><td>Investigar la causa</td><td>Corrige el origen del faltante (por ejemplo, un script con error).</td><td>Recupera el dato real.</td><td>Fuera del alcance de la materia: los datasets están offline.</td></tr>
+<tr><td>Imputación simple</td><td>Reemplaza por un único valor: moda (categóricas), media o mediana (numéricas).</td><td>Rápida y fácil de entender.</td><td>Reduce la varianza, ignora relaciones entre variables y distorsiona distribuciones. La media sufre con outliers.</td></tr>
+<tr><td>Basada en algoritmos</td><td>Usa un modelo con la variable faltante como target. El más usado es <b>KNN imputer</b>.</td><td>Mejores resultados probables.</td><td>Más complejo y menos interpretable.</td></tr>
+<tr><td>Por criterio u observación</td><td>Usa el contexto. Ejemplo: promedio del día anterior y posterior en una serie del Río Paraná, o agrupar por ciudad antes de imputar lluvia.</td><td>Coherente con el problema.</td><td>Requiere justificar el criterio.</td></tr>
+<tr><td>Eliminación</td><td>Descarta filas con faltantes o con más de un umbral justificado.</td><td>Simple.</td><td>Último recurso. Nunca superar el 5 % del dataset.</td></tr>
+</table>
+<p>La PRÁCTICA EDA agrega la <b>interpolación</b> para datos secuenciales o temporales.</p>
+<div class="nota"><b>Nota.</b> El Cap. 0 §3.2.3 describe al KNN imputer como un algoritmo "de aprendizaje no supervisado" que agrupa en clusters. La PRÁCTICA EDA lo lista entre los métodos "basados en algoritmos de predicción". Las dos fuentes lo clasifican distinto.</div>
+<h3>Cuándo se usa</h3>
+<p>Imputación simple: pocos faltantes y distribución unimodal. Algoritmos: hay relaciones fuertes entre variables y la simple no alcanza. Criterio: hay estructura conocida (tiempo, ciudad). Eliminación: muy pocos casos y sin sesgo.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> se eliminaron las 21 filas sin <code>MEDV</code>, porque imputar el target equivale a inventar respuestas. Los valores inválidos de <code>RAD</code> pasaron a nulo. Se descartaron 4 filas con más de la mitad de faltantes; quedaron 531. Las continuas se imputaron con <code>KNNImputer</code>. Para elegir <i>k</i> se ocultó el 5 % de las celdas de filas completas, se imputó y se midió el NRMSE (RMSE normalizado por el desvío). El NRMSE baja de 0,739 (k=1) a 0,648 (k=2) y su mínimo es 0,623 (k=5). La mayor derivada segunda está en k=2, así que se eligió <b>k = 2</b>. <code>RAD</code> y <code>CHAS</code> se imputaron con un <code>CatBoostClassifier</code> por columna, para no generar valores inválidos como CHAS = 0,3.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c71_1.png" alt="Codo KNN">
+<figcaption>Método del codo: NRMSE promedio según la cantidad de vecinos del KNNImputer.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 72.</span></figcaption>
+</figure>
+<p><b>TP2:</b> se eliminaron las columnas con 30 % o más de nulos (<code>Sunshine</code>, <code>Evaporation</code>, <code>Cloud3pm</code>, <code>Cloud9am</code>, entre 38 % y 48 %). Las numéricas restantes se imputaron con la <b>mediana por ciudad y mes</b>, calculada solo con train. Las categóricas, con la moda de la ciudad. Se probó un ARIMA(1,0,1) por ciudad y variable. La regla, fijada antes de ver números: otro método reemplaza a la mediana solo si mejora el AUC de validación en 0,001 o más. Ganó la mediana. No se usó KNN porque trata cada día como independiente y puede tomar días futuros como vecinos.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c12_1.png" alt="Nulos TP2">
+<figcaption>Porcentaje de nulos por columna en el dataset del TP2, con el corte del 30 %.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 13.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t5">
+<h2>0.5 Valores atípicos (outliers)</h2>
+<p class="fuentes">Cap. 0 §4 (págs. 14-16); PRÁCTICA EDA (págs. 5-6); <i>U2_Analisis descriptivo.pdf</i> (pág. 5).</p>
+<h3>Definición</h3>
+<p>Un outlier es un valor distinto al resto, por lo general extremo. La regla habitual marca como outlier lo que está por debajo de \(Q_1 - 1{,}5\,RI\) o por encima de \(Q_3 + 1{,}5\,RI\). No es obligatorio usar esa regla.</p>
+<p>Tipos:</p>
+<ul>
+  <li><b>Globales:</b> se alejan del resto sin importar el contexto. Ejemplo: un ingreso de 10 millones entre ingresos de 20.000 a 100.000 USD.</li>
+  <li><b>Contextuales:</b> son raros dado un contexto. Ejemplo: 30 °C en invierno.</li>
+  <li><b>Colectivos:</b> un grupo de observaciones forma un patrón anómalo. Ejemplo: una ráfaga continua de paquetes desde una IP.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los outliers influyen en el ajuste, sobre todo de modelos lineales. Los árboles se afectan menos. Primero hay que decidir si son errores (200 °C de temperatura ambiente) o valores raros pero reales (150 mm de lluvia en un día). Si se descartan valores reales, el modelo no podrá predecir esos casos.</p>
+<h3>Fórmulas clave: detección y tratamiento</h3>
+<ul>
+  <li><b>Estadísticos:</b> media, desvío o IQR. Útiles en una variable; poco efectivos en datos multivariados o no gaussianos.</li>
+  <li><b>Por distancia:</b> KNN o DBSCAN. Un punto lejos de sus vecinos es outlier.</li>
+  <li><b>Por densidad:</b> Local Outlier Factor (LOF).</li>
+  <li><b>Por modelos:</b> Isolation Forest o autoencoders (error de reconstrucción alto).</li>
+</ul>
+<p>Tratamientos: eliminar, imputar, transformar, truncar, usar modelos específicos o <b>indicar</b> con una variable booleana nueva ("llovió mucho"). Si se conservan, conviene escalar con técnicas robustas.</p>
+<figure>
+<img src="img/nb_eda_c37_1.png" alt="Remocion outliers">
+<figcaption>Distribución del precio con y sin los outliers marcados por la regla del IQR.<span class="origen">Origen: Teoria/Unidad 0/EDA_Aprendizaje_Automatico_I.ipynb, celda 38.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Siempre que se entrene un modelo sensible a extremos. Si los outliers son el objetivo (predecir temperaturas extremas), se conservan.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> el IQR marcó 86 outliers en <code>B</code>, 64 en <code>CRIM</code> y 54 en <code>ZN</code>. El grupo no los eliminó en bloque. Contrastó cada outlier con los signos esperados de la correlación: si contradecía al menos la mitad de las relaciones, era incoherente. Resultaron incoherentes 10 de 64 en <code>CRIM</code>, 6 de 54 en <code>ZN</code> y 21 de 86 en <code>B</code>. Ocho filas fueron incoherentes en dos o más variables; se eliminaron solo las 7 que cayeron en train.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c48_1.png" alt="Coherencia CRIM">
+<figcaption>Outliers de CRIM respecto de MEDV: coherentes (se conservan) e incoherentes (se revisan).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 49.</span></figcaption>
+</figure>
+<p><b>TP2:</b> los puntos fuera de los bigotes se conservaron: son lluvias, ráfagas y temperaturas extremas, pero reales.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t6">
+<h2>0.6 Escalado y transformaciones numéricas</h2>
+<p class="fuentes">Cap. 0 §5.1-5.2 (págs. 16-19); notebook <i>scalers.ipynb</i>; Clase 5 (pág. 17).</p>
+<h3>Definición</h3>
+<p>Escalar es aplicar a cada variable la transformación \(X_{scaled} = (X - a)/b\). Las transformaciones no lineales (como el logaritmo) cambian además la forma de la distribución.</p>
+<h3>Intuición</h3>
+<p>Se escala por tres motivos: asegurar y acelerar la convergencia (por ejemplo, en redes neuronales), porque el algoritmo lo necesita (KNN usa distancias; la regularización depende de la magnitud de los coeficientes) o para analizar mejor los resultados.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Método</th><th>Ecuación</th><th>Características</th></tr>
+<tr><td>Estandarización</td><td>\(\frac{X-\mu}{\sigma}\)</td><td>La más usada sin outliers fuertes. No cambia la distribución. Falla con desvío nulo y no sirve para datos dispersos.</td></tr>
+<tr><td>Min-Max</td><td>\(\frac{X-X_{min}}{X_{max}-X_{min}}\)</td><td>Rango [0, 1] en train. En test pueden aparecer valores fuera; una variante los topea en 0 y 1.</td></tr>
+<tr><td>Max-Abs</td><td>\(\frac{X}{|X_{max}|}\)</td><td>Rango [−1, 1]. Sirve con poca varianza.</td></tr>
+<tr><td>Robust</td><td>\(\frac{X-\text{mediana}}{IQR}\)</td><td>Robusto a outliers. Suele usar cuantiles 0,1-0,9 o 0,05-0,95. Ignora los datos fuera del IQR.</td></tr>
+<tr><td>Logarítmico</td><td>\(\log(X+c)\)</td><td>Para variables muy sesgadas.</td></tr>
+</table>
+<p>Transformación logarítmica general: \(y = \log_b(x_i + a)\). La base \(b\) suele ser 2, \(e\) o 10. El parámetro \(a\) evita el logaritmo de valores no positivos. Puede volver lineal una relación donde la pendiente baja a medida que crece la variable.</p>
+<div class="nota"><b>Nota.</b> El Cap. 0 dice que la estandarización "también se llama normalización", y aclara que el nombre puede confundir porque no cambia la distribución. Las transformaciones raíz cuadrada, Box-Cox, Yeo-Johnson y manuales tienen título en el Cap. 0 pero no tienen texto: <span class="faltante">[no está en los apuntes]</span>.</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_scalers_c5_1.png" alt="StandardScaler">
+<figcaption>Datos antes y después de StandardScaler.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/scalers.ipynb, celda 6 (primera salida).</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_scalers_c5_3.png" alt="RobustScaler">
+<figcaption>Datos antes y después de RobustScaler. En ambos casos cambia la escala, no la forma de la nube.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/scalers.ipynb, celda 6 (tercera salida).</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Antes de modelos sensibles a la magnitud: KNN, regularización, gradiente descendiente y redes. La Clase 5 pregunta si los datos deben escalarse antes de regularizar: la penalización depende de la magnitud de cada coeficiente. El escalador se ajusta con train y se aplica a test.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>RobustScaler</code> sobre las 11 continuas, porque se conservaron outliers. Se ajustó con train y se aplicó a test. <code>CHAS</code> y <code>RAD</code> no se escalaron. Para el descenso del gradiente se estandarizó aparte, porque las escalas mezcladas hacían diverger al algoritmo.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c56_1.png" alt="Escalado TP1">
+<figcaption>Efecto de RobustScaler sobre las distribuciones de train del TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 57.</span></figcaption>
+</figure>
+<p><b>TP2:</b> <code>StandardScaler</code> sobre las 12 numéricas, ajustado con train, porque la regresión logística funciona mejor con escalas parecidas.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t7">
+<h2>0.7 Codificación de variables categóricas</h2>
+<p class="fuentes">Cap. 0 §5.3 (págs. 19-25).</p>
+<h3>Definición</h3>
+<p>Codificar es transformar una variable categórica en números para que un algoritmo pueda usarla. Antes hay que <b>limpiarla</b>: "rosario", "Rosario" y "roasrio" son la misma ciudad.</p>
+<h3>Intuición</h3>
+<p>Cada codificación agrega o quita información. Hay que pensar si la variable puede tomar <b>valores no vistos</b> en producción (una ciudad nueva) y si tiene orden o ciclo.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Codificación</th><th>Cómo funciona</th><th>Pro y contra</th></tr>
+<tr><td>One Hot (OHE) / Dummy</td><td>Una columna 0/1 por categoría. OHE conserva todas; Dummy deja una afuera.</td><td>Simple e interpretable. Agrega columnas y datos dispersos. Nunca crear más variables que observaciones.</td></tr>
+<tr><td>Label encoding</td><td>Un número por categoría.</td><td>Ideal con dos categorías. Con más, inventa magnitudes: abril no es "el doble" de febrero.</td></tr>
+<tr><td>Ordinal</td><td>Un número que respeta el orden ("mal"=3, "bien"=6, …).</td><td>No agrega columnas. Requiere una escala coherente.</td></tr>
+<tr><td>Binaria</td><td>Asigna un entero y lo escribe en binario, un bit por columna.</td><td>Reduce dimensión (1000 categorías: 10 columnas). Poco interpretable.</td></tr>
+<tr><td>Por frecuencia</td><td>Reemplaza cada categoría por su frecuencia.</td><td>Poco usada. Pierde poder si hay frecuencias parecidas.</td></tr>
+<tr><td>Target encoding</td><td>Reemplaza por un estadístico del target (por ejemplo, la media).</td><td>No agrega columnas. Tiende al sobreajuste con pocas muestras por categoría; problema con valores no vistos.</td></tr>
+<tr><td>Cíclica</td><td>Label encoding de 1 a \(n\) y dos columnas seno/coseno.</td><td>Dos columnas para meses u horas; enero queda cerca de diciembre.</td></tr>
+</table>
+\[ X_1 = \sin\!\left(\frac{2\pi \cdot \text{valor}}{n_{categorías}}\right) \qquad X_2 = \cos\!\left(\frac{2\pi \cdot \text{valor}}{n_{categorías}}\right) \]
+<div class="nota"><b>Nota.</b> En la Tabla 6 del Cap. 0 (pág. 22), "Amarillo" = 4 = 100 en binario, pero sus columnas \(X_1, X_2\) figuran como 1 y 0. Con dos columnas solo entran tres valores no nulos; el 4 necesita tres bits. La tabla tiene un error interno.</div>
+<h3>Cuándo se usa</h3>
+<p>OHE: pocas categorías sin orden. Ordinal: categorías con orden real. Binaria: muchas categorías. Cíclica: meses, días, horas, dirección del viento. Target encoding: muchas muestras por categoría.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>CHAS</code> ya venía en 0/1. <code>RAD</code> entró como numérica, sin one-hot. El informe marca como faltante la justificación de esa decisión.</p>
+<p><b>TP2:</b> <code>RainToday</code> y <code>RainTomorrow</code> pasaron a 1/0. <code>Location</code> pasó a latitud y longitud estandarizadas: 2 columnas en lugar de 48 dummies, y el modelo sabe qué ciudades están cerca. El mes y las tres direcciones del viento (16 puntos) se codificaron con seno y coseno, así diciembre queda cerca de enero y N cerca de NNW.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u0-t8">
+<h2>0.8 Variables correlacionadas</h2>
+<p class="fuentes">Cap. 0 §5.4 (págs. 25-26); notebook <i>correlacion.ipynb</i>; Clase 5 (pág. 3).</p>
+<h3>Definición</h3>
+<p>Dos predictores muy correlacionados aportan información parecida. Tratarlos suele implicar reducir la dimensionalidad.</p>
+<h3>Intuición</h3>
+<p>Si una variable predice bien y comparte su información con otra, las dos parecen importantes. En realidad, una vuelve obsoleta a la otra, y eso confunde la interpretación. Pero eliminar una no siempre es correcto: la información <b>disjunta</b> (la que no comparten) puede ser valiosa.</p>
+<h3>Fórmulas clave: opciones</h3>
+<ul>
+  <li>PCA u otro algoritmo de reducción de dimensionalidad.</li>
+  <li>Crear una variable que combine ambas (manual o con un filtro de correlación).</li>
+  <li>Eliminar una variable, con el riesgo de perder información disjunta.</li>
+</ul>
+<p>El notebook <i>correlacion.ipynb</i> genera datos donde llueve si la diferencia <code>Temp_max − Temp_3pm</code> supera 3 °C y la humedad supera 70 %. Las dos temperaturas están muy correlacionadas. Con regresión logística: sin <code>Temp_3pm</code> el accuracy es 0,820; con ambas, 0,950; con la diferencia como variable nueva, 0,950. Con Random Forest, la variable diferencia da el mejor resultado.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_corr_c3_1.png" alt="Correlacion">
+<figcaption>Matriz de correlación y dispersión de las temperaturas, coloreada por lluvia.<span class="origen">Origen: Teoria/Unidad 0/correlacion.ipynb, celda 4.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_corr_c10_1.png" alt="Comparacion RF">
+<figcaption>Accuracy de Random Forest con cada conjunto de variables.<span class="origen">Origen: Teoria/Unidad 0/correlacion.ipynb, celda 11.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Cuando la matriz de correlación muestra pares muy altos. La conclusión del notebook: no se puede descartar una variable por alta correlación sin justificación. El feature engineering (crear la diferencia) puede ser la mejor opción.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> no se sacó ninguna variable correlacionada. El argumento: cada una tiene una parte propia de información, y la regresión logística de scikit-learn ya trae regularización L2 por defecto. Después, con SHAP, el grupo observó que el modelo da signos opuestos a <code>Pressure9am</code> y <code>Pressure3pm</code>. Su interpretación: el modelo parece usar la diferencia entre ambas, es decir, cuánto cambió la presión en el día.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>

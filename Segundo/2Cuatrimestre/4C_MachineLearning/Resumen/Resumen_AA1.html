@@ -1,0 +1,2085 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resumen de Aprendizaje Automático 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+:root { --acento: #1f4e79; --suave: #eef3f8; --borde: #c9d6e3; --nota: #fff6e0; --nota-borde: #e0b040; --tp: #eaf6ec; --tp-borde: #4f9a5e; }
+html { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.3pt; line-height: 1.42; color: #1b1b1b; }
+body { margin: 0; counter-reset: figura; }
+h1, h2, h3, h4 { color: var(--acento); line-height: 1.2; }
+h1 { font-size: 20pt; margin: 0 0 6pt; border-bottom: 2px solid var(--acento); padding-bottom: 4pt; }
+h2 { font-size: 14pt; margin: 18pt 0 6pt; border-bottom: 1px solid var(--borde); padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 11.3pt; margin: 11pt 0 3pt; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 8pt 0 2pt; break-after: avoid; }
+p { margin: 3pt 0 5pt; }
+ul, ol { margin: 3pt 0 6pt; padding-left: 18pt; }
+li { margin: 1pt 0; }
+a { color: var(--acento); }
+code { font-family: Consolas, monospace; font-size: 9.2pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; margin: 5pt 0 8pt; font-size: 9.3pt; break-inside: avoid; }
+th, td { border: 1px solid var(--borde); padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--suave); }
+td.n, th.n { text-align: right; }
+.katex { font-size: 1.05em; }
+.katex-display { margin: 5pt 0; overflow: hidden; }
+
+/* Portada */
+.portada { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.portada h1 { border: none; font-size: 30pt; margin-bottom: 4pt; }
+.portada .sub { font-size: 14pt; color: #444; }
+.portada .datos { margin-top: 30pt; font-size: 10.5pt; color: #444; }
+
+/* Secciones */
+.unidad { break-before: page; }
+.extra { break-before: page; }
+.tema { margin-top: 4pt; }
+.fuentes { font-size: 8.8pt; color: #555; border-left: 3px solid var(--borde); padding-left: 6pt; margin: 2pt 0 8pt; }
+.nota { background: var(--nota); border-left: 4px solid var(--nota-borde); padding: 4pt 8pt; margin: 6pt 0; font-size: 9.6pt; break-inside: avoid; }
+.nota b:first-child { color: #8a5a00; }
+.tp { background: var(--tp); border-left: 4px solid var(--tp-borde); padding: 2pt 9pt 5pt; margin: 9pt 0; }
+.tp h3 { color: #2f6b3b; margin-top: 6pt; }
+.faltante { color: #a33; font-style: italic; }
+.volver { text-align: right; font-size: 8.8pt; margin: 8pt 0 2pt; border-top: 1px dashed var(--borde); padding-top: 3pt; }
+
+/* Figuras */
+figure { margin: 8pt auto; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 82mm; }
+figure.chica img { max-height: 55mm; }
+figure.grande img { max-height: 115mm; }
+figcaption { font-size: 8.6pt; color: #333; margin-top: 3pt; text-align: left; padding: 0 10pt; }
+figcaption::before { counter-increment: figura; content: "Figura " counter(figura) ". "; font-weight: 600; }
+figcaption .origen { display: block; color: #666; font-style: italic; }
+.fila { display: flex; gap: 8pt; align-items: flex-start; }
+.fila figure { flex: 1; }
+
+/* Índices */
+ul.indice { list-style: none; padding-left: 0; margin: 4pt 0; }
+ul.indice li { margin: 0; }
+ul.indice a { display: flex; text-decoration: none; color: #1b1b1b; padding: 1.5pt 0; }
+ul.indice a .t { flex: 1; border-bottom: 1px dotted #999; margin-right: 6pt; }
+ul.indice a .pg { min-width: 18pt; text-align: right; color: var(--acento); font-weight: 600; }
+li.ix-unidad a { font-size: 11.5pt; font-weight: 600; padding: 4pt 0; }
+li.ix-extra a { font-size: 10.5pt; padding: 3pt 0; }
+li.ix-tema a { font-size: 10pt; }
+nav.subindice { background: var(--suave); border: 1px solid var(--borde); padding: 4pt 10pt 6pt; margin: 6pt 0 10pt; break-inside: avoid; }
+nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <h1>Aprendizaje Automático 1</h1>
+  <p class="sub">Resumen de estudio para el examen</p>
+  <p class="sub">Tecnicatura Universitaria en Inteligencia Artificial (TUIA)</p>
+  <p class="datos">Armado solo con tres fuentes: el apunte <i>aprendizaje_automatico_1.pdf</i>,<br>
+  los archivos de la carpeta <i>Teoria</i> y los trabajos prácticos del grupo en la carpeta <i>TPs</i>.</p>
+</div>
+
+<section class="extra" id="indice">
+<h1>Índice general</h1>
+<p>Cada entrada es un enlace. El número de la derecha es la página del PDF.</p>
+<ul class="indice">
+<li class="ix-extra"><a href="#como-leer"><span class="t">Cómo leer este resumen</span><span class="pg">3</span></a></li>
+<li class="ix-unidad"><a href="#u0"><span class="t">Unidad 0 · Análisis exploratorio y preparación de datos</span><span class="pg">4</span></a></li>
+<li class="ix-unidad"><a href="#u1"><span class="t">Unidad 1 · Introducción al aprendizaje automático</span><span class="pg">16</span></a></li>
+<li class="ix-unidad"><a href="#u2"><span class="t">Unidad 2 · Modelos lineales para regresión</span><span class="pg">23</span></a></li>
+<li class="ix-unidad"><a href="#u3"><span class="t">Unidad 3 · Modelos lineales para clasificación</span><span class="pg">34</span></a></li>
+<li class="ix-unidad"><a href="#u4"><span class="t">Unidad 4 · Comparación de modelos y ajuste fino</span><span class="pg">47</span></a></li>
+<li class="ix-unidad"><a href="#u5"><span class="t">Unidad 5 · Introducción a redes neuronales</span><span class="pg">55</span></a></li>
+<li class="ix-unidad"><a href="#u6"><span class="t">Unidad 6 · MLOps</span><span class="pg">66</span></a></li>
+<li class="ix-extra"><a href="#contradicciones"><span class="t">Resumen de contradicciones entre fuentes</span><span class="pg">73</span></a></li>
+</ul>
+</section>
+
+<section class="extra" id="como-leer">
+<h1>Cómo leer este resumen</h1>
+<h3>Estructura de cada tema</h3>
+<ul>
+  <li><b>Definición:</b> qué es el concepto.</li>
+  <li><b>Intuición:</b> la idea detrás, explicada desde cero.</li>
+  <li><b>Fórmulas clave:</b> las ecuaciones que hay que saber.</li>
+  <li><b>Cuándo se usa:</b> en qué situación conviene.</li>
+  <li><b>Aplicación en el TP:</b> qué hizo el grupo y qué resultado obtuvo. Aparece solo si un TP aplicó el tema.</li>
+</ul>
+<h3>Convenciones</h3>
+<ul>
+  <li><b>PDF principal:</b> <i>aprendizaje_automatico_1.pdf</i> (J. Spak, agosto 2025). Se cita con su sección y su página.</li>
+  <li><b>Clase N:</b> diapositivas de la carpeta <i>Teoria</i>. Se cita la página del PDF de la clase.</li>
+  <li><b>Cap. 0:</b> <i>ml1_cap0.pdf</i>, capítulo de fundamentos previos (Unidad 0 de la carpeta <i>Teoria</i>).</li>
+  <li><b>TP1:</b> notebook <i>TP-regresion-AA1.ipynb</i> e informe <i>Informe_TP1_AA1.docx</i>.</li>
+  <li><b>TP2:</b> notebook <i>TP-clasificacion-AA1.ipynb</i> y carpeta <i>docker</i>.</li>
+  <li><b>Celdas:</b> se numeran desde 1, en el orden del notebook, contando celdas de código y de texto.</li>
+  <li><span class="faltante">[no está en los apuntes]</span> marca un dato que ninguna fuente trae.</li>
+  <li>Un recuadro amarillo <b>Nota</b> marca una contradicción entre fuentes o dentro de una misma fuente.</li>
+  <li>Las consignas de la carpeta <i>2026 1er cuatri</i> quedaron afuera porque no tienen resolución.</li>
+</ul>
+<h3>Fuentes que no se pudieron leer o que no aportan contenido</h3>
+<ul>
+  <li>Archivos binarios de modelos: <i>policy_p1</i>, <i>policy_p2</i>, <i>mnist.h5</i>, <i>mnist_model.h5</i>, <i>modelo.keras</i>, <i>pipeline.pkl</i>, <i>wine_quality_prediction.pkl</i>, <i>preprocesamiento.joblib</i>. Son modelos guardados, no apuntes.</li>
+  <li>Muchas diapositivas son imágenes sin texto extraíble (por ejemplo, Clase 4: 17 de 25 páginas; Clase 7: 20 de 36). Su contenido coincide con el PDF principal, que sí tiene texto. Se usaron las figuras del PDF principal.</li>
+  <li>El <i>.zip</i>, los <i>.html</i> y <i>Clase 14 - MLOps.pptx</i> repiten archivos que ya están en la carpeta <i>Teoria</i>.</li>
+  <li>Las secciones 2.6, 5.2.2, 5.2.3, 5.2.4 y 5.2.5 del Cap. 0 tienen título pero no tienen texto.</li>
+</ul>
+</section>
+
+<section class="unidad" id="u0">
+<h1>Unidad 0 · Análisis exploratorio y preparación de datos</h1>
+<p class="fuentes">Fuentes: Cap. 0 (<i>ml1_cap0.pdf</i>); PDF principal §1.4.2 (pág. 10); <i>U2_PRACTICA - Analisis exploratorio, valores atípicos y faltantes.pdf</i>; <i>U2_Analisis descriptivo.pdf</i>; notebooks <i>EDA_Aprendizaje_Automatico_I.ipynb</i>, <i>correlacion.ipynb</i>, <i>scalers.ipynb</i>. El PDF principal no tiene un capítulo propio para esta unidad: solo la menciona como etapa del ciclo de vida.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u0-t1"><span class="t">0.1 Análisis exploratorio y tipos de variables</span><span class="pg">4</span></a></li>
+<li class="ix-tema"><a href="#u0-t2"><span class="t">0.2 Visualización de datos</span><span class="pg">5</span></a></li>
+<li class="ix-tema"><a href="#u0-t3"><span class="t">0.3 Correlación</span><span class="pg">6</span></a></li>
+<li class="ix-tema"><a href="#u0-t4"><span class="t">0.4 Valores faltantes e imputación</span><span class="pg">7</span></a></li>
+<li class="ix-tema"><a href="#u0-t5"><span class="t">0.5 Valores atípicos (outliers)</span><span class="pg">9</span></a></li>
+<li class="ix-tema"><a href="#u0-t6"><span class="t">0.6 Escalado y transformaciones numéricas</span><span class="pg">11</span></a></li>
+<li class="ix-tema"><a href="#u0-t7"><span class="t">0.7 Codificación de variables categóricas</span><span class="pg">12</span></a></li>
+<li class="ix-tema"><a href="#u0-t8"><span class="t">0.8 Variables correlacionadas</span><span class="pg">14</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u0-t1">
+<h2>0.1 Análisis exploratorio y tipos de variables</h2>
+<p class="fuentes">Cap. 0 §1 (págs. 4-6); PDF principal §1.4.2 (pág. 10); PRÁCTICA EDA (págs. 2-3).</p>
+<h3>Definición</h3>
+<p>El análisis exploratorio de datos (EDA o AED) examina, resume y visualiza un dataset. Busca entender su estructura antes de modelar.</p>
+<p>Cada variable de un dataset entra, por lo general, en uno de tres tipos:</p>
+<ul>
+  <li><b>Numéricas (cuantitativas):</b> toman un rango continuo de valores. Ejemplo: edad, peso, precio.</li>
+  <li><b>Categóricas (cualitativas):</b> toman valores no numéricos. Ejemplo: ciudad, país. Pueden escribirse con números sin ser numéricas: el código postal 2000 no es "más" que el 7167.</li>
+  <li><b>Fechas:</b> formato <code>yyyy-mm-dd hh:mm:ss</code>. De una fecha se extraen año, mes, día de la semana u hora. El mes o el día de la semana son variables <b>cíclicas</b>.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los datos crudos traen ruido: campos redundantes, formatos inútiles y valores que no pasan pruebas lógicas. El EDA permite:</p>
+<ul>
+  <li>familiarizarse con la estructura de los datos;</li>
+  <li>detectar valores atípicos, errores de carga y faltantes;</li>
+  <li>descubrir patrones y relaciones entre variables;</li>
+  <li>validar las suposiciones iniciales.</li>
+</ul>
+<p>El tipo de cada variable decide el preprocesamiento. Una categórica puede tomar valores "nunca vistos" en producción; una numérica puede tener un rango acotado (una edad no es negativa).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas propias de este tema. Las tareas de preparación son: tratar faltantes, tratar outliers, escalar, codificar categóricas y seleccionar o crear variables (Cap. 0 §1.2).</p>
+<h3>Cuándo se usa</h3>
+<p>Siempre, antes de entrenar. El PDF principal lo ubica como segunda etapa del ciclo de vida. Ahí se estima el poder predictivo de cada variable y qué tipo de algoritmo puede ajustarse. Ejemplo del apunte: un modelo lineal no capta relaciones cuadráticas sin transformar las variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1 (regresión, precios de casas):</b> 556 filas y 14 columnas numéricas basadas en Boston Housing. El target es <code>MEDV</code>, el valor mediano de las viviendas en miles de dólares. Once entradas son continuas, <code>CHAS</code> es binaria y <code>RAD</code> es un índice discreto con dominio {1,…,8, 24}. El EDA encontró 306 celdas nulas (3,93 %) y valores de <code>RAD</code> inválidos, como 10,55.</p>
+<p><b>TP2 (clasificación, lluvia en Australia):</b> 145.412 filas de 49 ciudades, de noviembre de 2007 a junio de 2017. El target es <code>RainTomorrow</code> (Yes/No). Hay numéricas continuas, dos numéricas discretas (<code>Cloud9am</code> y <code>Cloud3pm</code>, en octas de 0 a 8), categóricas (<code>Location</code>, tres direcciones del viento, <code>RainToday</code>) y una fecha. El EDA detectó tres registros con 9 octas, un valor imposible.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t2">
+<h2>0.2 Visualización de datos</h2>
+<p class="fuentes">Cap. 0 §2.1-2.4 (págs. 6-8); <i>U2_Analisis descriptivo.pdf</i> (págs. 6-9); notebook <i>EDA_Aprendizaje_Automatico_I.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Histograma:</b> agrupa los datos en intervalos y muestra cuántas observaciones caen en cada uno. Es una estimación de la función de densidad, no un gráfico de barras.</li>
+  <li><b>Boxplot (diagrama de caja):</b> muestra la distribución de una variable cuantitativa con cuartiles. Facilita comparar grupos.</li>
+  <li><b>Gráfico de violín:</b> igual objetivo que el boxplot, pero dibuja curvas de densidad en espejo.</li>
+  <li><b>Scatterplot (diagrama de dispersión):</b> estudia la relación entre dos variables cuantitativas.</li>
+  <li><b>Gráfico de distribución conjunta:</b> <span class="faltante">[no está en los apuntes]</span> (el Cap. 0 §2.6 tiene el título sin texto).</li>
+</ul>
+<h3>Intuición</h3>
+<ul>
+  <li>En el histograma, el ancho del intervalo cambia la lectura. Intervalos chicos muestran muchos picos. Intervalos grandes esconden detalles. Con frecuencias, todos los intervalos deben tener igual ancho; si no, se grafica la densidad.</li>
+  <li>En el boxplot, si una distancia cuartil-mediana es mayor que la otra, la distribución es asimétrica. Los outliers aparecen como puntos sueltos.</li>
+  <li>El violín muestra más matices que la caja. Conviene solo con muchos datos, para que la densidad sea precisa.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p>Elementos del boxplot (RI = rango intercuartil = \(Q_3 - Q_1\)):</p>
+<ul>
+  <li>Caja: de \(Q_1\) (cuantil 0,25) a \(Q_3\) (cuantil 0,75). Línea interior: mediana.</li>
+  <li>Bigotes: hasta el mínimo y el máximo, u opcionalmente hasta los valores adyacentes \(\ge Q_1 - 1{,}5\,RI\) y \(\le Q_3 + 1{,}5\,RI\).</li>
+  <li>Valores externos: observaciones más allá de los adyacentes. Se dibujan una por una.</li>
+</ul>
+<figure>
+<img src="img/nb_eda_c38_1.png" alt="Violines">
+<figcaption>Gráficos de violín del precio según variables categóricas (dataset de diamantes).<span class="origen">Origen: Teoria/Unidad 0/EDA_Aprendizaje_Automatico_I.ipynb, celda 39.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Histograma: forma de una variable. Boxplot y violín: comparar grupos y ver outliers. Scatterplot: primera exploración de la relación entre dos variables numéricas.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> histogramas con media y mediana, conteos de <code>CHAS</code> y <code>RAD</code> y boxplots. Casi todas las variables son asimétricas. <code>CHAS</code> tiene 91 % de ceros. <code>RAD</code> es bimodal, con la mayoría en 4, 5 y 24. Las pruebas de Shapiro-Wilk y D'Agostino-Pearson rechazaron la normalidad en las 12 variables continuas.</p>
+<p><b>TP2:</b> boxplots por clase de <code>RainTomorrow</code>. La variable que más separa es <code>Humidity3pm</code>: la mediana pasa de 47 % a 70 % antes de un día de lluvia. También separan <code>Humidity9am</code>, las presiones, <code>WindGustSpeed</code> y <code>Rainfall</code>.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t3">
+<h2>0.3 Correlación</h2>
+<p class="fuentes">Cap. 0 §2.5 (págs. 8-10); Clase 3 (págs. 16-19); <i>U2_Analisis descriptivo.pdf</i> (pág. 9).</p>
+<h3>Definición</h3>
+<p>La correlación mide la relación entre dos o más variables numéricas. La <b>matriz de correlación</b> muestra el coeficiente de cada par de variables. Sus valores van de −1 a 1. La correlación no implica causalidad.</p>
+<h3>Intuición</h3>
+<p>A mayor correlación, más parecida es la información que dan dos predictores. Hay tres coeficientes en los apuntes:</p>
+<ul>
+  <li><b>Pearson:</b> mide relación <i>lineal</i> entre variables continuas. Es adecuado con datos normales y relación lineal.</li>
+  <li><b>Spearman:</b> no paramétrico. Mide relación <i>monótona</i> (que sube o baja de forma consistente) usando rangos.</li>
+  <li><b>Kendall:</b> no paramétrico y más robusto a outliers. Sirve con muestras chicas.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ r = \frac{\sum (X_i-\bar X)(Y_i-\bar Y)}{\sqrt{\sum (X_i-\bar X)^2 \sum (Y_i-\bar Y)^2}} \]
+<p>\(r=1\): correlación positiva perfecta. \(r=-1\): negativa perfecta. \(r=0\): no hay correlación lineal.</p>
+\[ \rho = 1 - \frac{6\sum d_i^2}{n(n^2-1)} \qquad d_i = \text{diferencia de rangos de } X_i \text{ e } Y_i \]
+\[ \tau = \frac{C - D}{\frac{n(n-1)}{2}} \qquad C = \text{pares concordantes},\ D = \text{pares discordantes} \]
+<h3>Cuándo se usa</h3>
+<p>Para detectar variables redundantes y la relación de cada variable con el target. La elección del coeficiente depende de los datos y del algoritmo. En regresión, si \(x_2 = d\,x_1\), el modelo \(y = a x_1 + b x_2 + c\) se reduce a \(y = (a + bd)\,x_1 + c\) (Clase 3, pág. 17).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> como ninguna variable era normal, el grupo tomó Spearman como referencia. En Pearson, <code>CRIM</code> parece desconectada (CRIM-ZN = 0,01). En Spearman, <code>CRIM</code> se relaciona con <code>NOX</code> (0,80) y <code>TAX</code> (0,72): pocos barrios extremos distorsionaban el coeficiente lineal. <code>RAD</code> y <code>TAX</code> muestran multicolinealidad (0,90 Pearson). Las más asociadas a <code>MEDV</code> son <code>LSTAT</code> (−0,80 Spearman) y <code>RM</code> (0,58).</p>
+<figure>
+<img src="img/nb_tp1_c37_1.png" alt="Spearman TP1">
+<figcaption>Matriz de correlación de Spearman del TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 38.</span></figcaption>
+</figure>
+<p><b>TP2:</b> pares casi redundantes: <code>MaxTemp</code>-<code>Temp3pm</code> (0,98), <code>Pressure9am</code>-<code>Pressure3pm</code> (0,96). La relación más fuerte con el target es <code>Humidity3pm</code> (0,45). Las presiones van al revés (−0,25 y −0,23).</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t4">
+<h2>0.4 Valores faltantes e imputación</h2>
+<p class="fuentes">Cap. 0 §3 (págs. 10-14); PRÁCTICA EDA (pág. 4); notebook <i>Imputacion_de_Datos_Aprendizaje_Automatico_I.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Los valores faltantes son datos ausentes. La mayoría de los algoritmos no acepta nulos como entrada. Hay tres tipos:</p>
+<ul>
+  <li><b>MCAR</b> (<i>Missing Completely at Random</i>): la ausencia es totalmente aleatoria. No depende de ninguna variable.</li>
+  <li><b>MAR</b> (<i>Missing at Random</i>): la ausencia depende de otras variables observadas, no del valor faltante. Ejemplo: la presión arterial falta más en pacientes de mayor edad.</li>
+  <li><b>MNAR</b> (<i>Missing Not at Random</i>): la ausencia depende del propio valor faltante. Ejemplo: personas de ingresos altos no responden la pregunta de ingresos.</li>
+</ul>
+<h3>Intuición</h3>
+<p>MCAR no contiene información: conviene el método menos destructivo. MAR es el caso más común; la mayoría de los métodos de imputación lo asumen. MNAR puede parecer MCAR, así que el EDA debe buscar el patrón oculto. Una columna puede ser MCAR y otra MAR en el mismo dataset.</p>
+<p>Siempre hay que comparar la distribución antes y después de imputar.</p>
+<h3>Fórmulas clave: estrategias de imputación</h3>
+<table>
+<tr><th>Estrategia</th><th>Qué hace</th><th>Ventaja</th><th>Desventaja</th></tr>
+<tr><td>Investigar la causa</td><td>Corrige el origen del faltante (por ejemplo, un script con error).</td><td>Recupera el dato real.</td><td>Fuera del alcance de la materia: los datasets están offline.</td></tr>
+<tr><td>Imputación simple</td><td>Reemplaza por un único valor: moda (categóricas), media o mediana (numéricas).</td><td>Rápida y fácil de entender.</td><td>Reduce la varianza, ignora relaciones entre variables y distorsiona distribuciones. La media sufre con outliers.</td></tr>
+<tr><td>Basada en algoritmos</td><td>Usa un modelo con la variable faltante como target. El más usado es <b>KNN imputer</b>.</td><td>Mejores resultados probables.</td><td>Más complejo y menos interpretable.</td></tr>
+<tr><td>Por criterio u observación</td><td>Usa el contexto. Ejemplo: promedio del día anterior y posterior en una serie del Río Paraná, o agrupar por ciudad antes de imputar lluvia.</td><td>Coherente con el problema.</td><td>Requiere justificar el criterio.</td></tr>
+<tr><td>Eliminación</td><td>Descarta filas con faltantes o con más de un umbral justificado.</td><td>Simple.</td><td>Último recurso. Nunca superar el 5 % del dataset.</td></tr>
+</table>
+<p>La PRÁCTICA EDA agrega la <b>interpolación</b> para datos secuenciales o temporales.</p>
+<div class="nota"><b>Nota.</b> El Cap. 0 §3.2.3 describe al KNN imputer como un algoritmo "de aprendizaje no supervisado" que agrupa en clusters. La PRÁCTICA EDA lo lista entre los métodos "basados en algoritmos de predicción". Las dos fuentes lo clasifican distinto.</div>
+<h3>Cuándo se usa</h3>
+<p>Imputación simple: pocos faltantes y distribución unimodal. Algoritmos: hay relaciones fuertes entre variables y la simple no alcanza. Criterio: hay estructura conocida (tiempo, ciudad). Eliminación: muy pocos casos y sin sesgo.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> se eliminaron las 21 filas sin <code>MEDV</code>, porque imputar el target equivale a inventar respuestas. Los valores inválidos de <code>RAD</code> pasaron a nulo. Se descartaron 4 filas con más de la mitad de faltantes; quedaron 531. Las continuas se imputaron con <code>KNNImputer</code>. Para elegir <i>k</i> se ocultó el 5 % de las celdas de filas completas, se imputó y se midió el NRMSE (RMSE normalizado por el desvío). El NRMSE baja de 0,739 (k=1) a 0,648 (k=2) y su mínimo es 0,623 (k=5). La mayor derivada segunda está en k=2, así que se eligió <b>k = 2</b>. <code>RAD</code> y <code>CHAS</code> se imputaron con un <code>CatBoostClassifier</code> por columna, para no generar valores inválidos como CHAS = 0,3.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c71_1.png" alt="Codo KNN">
+<figcaption>Método del codo: NRMSE promedio según la cantidad de vecinos del KNNImputer.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 72.</span></figcaption>
+</figure>
+<p><b>TP2:</b> se eliminaron las columnas con 30 % o más de nulos (<code>Sunshine</code>, <code>Evaporation</code>, <code>Cloud3pm</code>, <code>Cloud9am</code>, entre 38 % y 48 %). Las numéricas restantes se imputaron con la <b>mediana por ciudad y mes</b>, calculada solo con train. Las categóricas, con la moda de la ciudad. Se probó un ARIMA(1,0,1) por ciudad y variable. La regla, fijada antes de ver números: otro método reemplaza a la mediana solo si mejora el AUC de validación en 0,001 o más. Ganó la mediana. No se usó KNN porque trata cada día como independiente y puede tomar días futuros como vecinos.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c12_1.png" alt="Nulos TP2">
+<figcaption>Porcentaje de nulos por columna en el dataset del TP2, con el corte del 30 %.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 13.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t5">
+<h2>0.5 Valores atípicos (outliers)</h2>
+<p class="fuentes">Cap. 0 §4 (págs. 14-16); PRÁCTICA EDA (págs. 5-6); <i>U2_Analisis descriptivo.pdf</i> (pág. 5).</p>
+<h3>Definición</h3>
+<p>Un outlier es un valor distinto al resto, por lo general extremo. La regla habitual marca como outlier lo que está por debajo de \(Q_1 - 1{,}5\,RI\) o por encima de \(Q_3 + 1{,}5\,RI\). No es obligatorio usar esa regla.</p>
+<p>Tipos:</p>
+<ul>
+  <li><b>Globales:</b> se alejan del resto sin importar el contexto. Ejemplo: un ingreso de 10 millones entre ingresos de 20.000 a 100.000 USD.</li>
+  <li><b>Contextuales:</b> son raros dado un contexto. Ejemplo: 30 °C en invierno.</li>
+  <li><b>Colectivos:</b> un grupo de observaciones forma un patrón anómalo. Ejemplo: una ráfaga continua de paquetes desde una IP.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los outliers influyen en el ajuste, sobre todo de modelos lineales. Los árboles se afectan menos. Primero hay que decidir si son errores (200 °C de temperatura ambiente) o valores raros pero reales (150 mm de lluvia en un día). Si se descartan valores reales, el modelo no podrá predecir esos casos.</p>
+<h3>Fórmulas clave: detección y tratamiento</h3>
+<ul>
+  <li><b>Estadísticos:</b> media, desvío o IQR. Útiles en una variable; poco efectivos en datos multivariados o no gaussianos.</li>
+  <li><b>Por distancia:</b> KNN o DBSCAN. Un punto lejos de sus vecinos es outlier.</li>
+  <li><b>Por densidad:</b> Local Outlier Factor (LOF).</li>
+  <li><b>Por modelos:</b> Isolation Forest o autoencoders (error de reconstrucción alto).</li>
+</ul>
+<p>Tratamientos: eliminar, imputar, transformar, truncar, usar modelos específicos o <b>indicar</b> con una variable booleana nueva ("llovió mucho"). Si se conservan, conviene escalar con técnicas robustas.</p>
+<figure>
+<img src="img/nb_eda_c37_1.png" alt="Remocion outliers">
+<figcaption>Distribución del precio con y sin los outliers marcados por la regla del IQR.<span class="origen">Origen: Teoria/Unidad 0/EDA_Aprendizaje_Automatico_I.ipynb, celda 38.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Siempre que se entrene un modelo sensible a extremos. Si los outliers son el objetivo (predecir temperaturas extremas), se conservan.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> el IQR marcó 86 outliers en <code>B</code>, 64 en <code>CRIM</code> y 54 en <code>ZN</code>. El grupo no los eliminó en bloque. Contrastó cada outlier con los signos esperados de la correlación: si contradecía al menos la mitad de las relaciones, era incoherente. Resultaron incoherentes 10 de 64 en <code>CRIM</code>, 6 de 54 en <code>ZN</code> y 21 de 86 en <code>B</code>. Ocho filas fueron incoherentes en dos o más variables; se eliminaron solo las 7 que cayeron en train.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c48_1.png" alt="Coherencia CRIM">
+<figcaption>Outliers de CRIM respecto de MEDV: coherentes (se conservan) e incoherentes (se revisan).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 49.</span></figcaption>
+</figure>
+<p><b>TP2:</b> los puntos fuera de los bigotes se conservaron: son lluvias, ráfagas y temperaturas extremas, pero reales.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t6">
+<h2>0.6 Escalado y transformaciones numéricas</h2>
+<p class="fuentes">Cap. 0 §5.1-5.2 (págs. 16-19); notebook <i>scalers.ipynb</i>; Clase 5 (pág. 17).</p>
+<h3>Definición</h3>
+<p>Escalar es aplicar a cada variable la transformación \(X_{scaled} = (X - a)/b\). Las transformaciones no lineales (como el logaritmo) cambian además la forma de la distribución.</p>
+<h3>Intuición</h3>
+<p>Se escala por tres motivos: asegurar y acelerar la convergencia (por ejemplo, en redes neuronales), porque el algoritmo lo necesita (KNN usa distancias; la regularización depende de la magnitud de los coeficientes) o para analizar mejor los resultados.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Método</th><th>Ecuación</th><th>Características</th></tr>
+<tr><td>Estandarización</td><td>\(\frac{X-\mu}{\sigma}\)</td><td>La más usada sin outliers fuertes. No cambia la distribución. Falla con desvío nulo y no sirve para datos dispersos.</td></tr>
+<tr><td>Min-Max</td><td>\(\frac{X-X_{min}}{X_{max}-X_{min}}\)</td><td>Rango [0, 1] en train. En test pueden aparecer valores fuera; una variante los topea en 0 y 1.</td></tr>
+<tr><td>Max-Abs</td><td>\(\frac{X}{|X_{max}|}\)</td><td>Rango [−1, 1]. Sirve con poca varianza.</td></tr>
+<tr><td>Robust</td><td>\(\frac{X-\text{mediana}}{IQR}\)</td><td>Robusto a outliers. Suele usar cuantiles 0,1-0,9 o 0,05-0,95. Ignora los datos fuera del IQR.</td></tr>
+<tr><td>Logarítmico</td><td>\(\log(X+c)\)</td><td>Para variables muy sesgadas.</td></tr>
+</table>
+<p>Transformación logarítmica general: \(y = \log_b(x_i + a)\). La base \(b\) suele ser 2, \(e\) o 10. El parámetro \(a\) evita el logaritmo de valores no positivos. Puede volver lineal una relación donde la pendiente baja a medida que crece la variable.</p>
+<div class="nota"><b>Nota.</b> El Cap. 0 dice que la estandarización "también se llama normalización", y aclara que el nombre puede confundir porque no cambia la distribución. Las transformaciones raíz cuadrada, Box-Cox, Yeo-Johnson y manuales tienen título en el Cap. 0 pero no tienen texto: <span class="faltante">[no está en los apuntes]</span>.</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_scalers_c5_1.png" alt="StandardScaler">
+<figcaption>Datos antes y después de StandardScaler.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/scalers.ipynb, celda 6 (primera salida).</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_scalers_c5_3.png" alt="RobustScaler">
+<figcaption>Datos antes y después de RobustScaler. En ambos casos cambia la escala, no la forma de la nube.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/scalers.ipynb, celda 6 (tercera salida).</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Antes de modelos sensibles a la magnitud: KNN, regularización, gradiente descendiente y redes. La Clase 5 pregunta si los datos deben escalarse antes de regularizar: la penalización depende de la magnitud de cada coeficiente. El escalador se ajusta con train y se aplica a test.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>RobustScaler</code> sobre las 11 continuas, porque se conservaron outliers. Se ajustó con train y se aplicó a test. <code>CHAS</code> y <code>RAD</code> no se escalaron. Para el descenso del gradiente se estandarizó aparte, porque las escalas mezcladas hacían diverger al algoritmo.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c56_1.png" alt="Escalado TP1">
+<figcaption>Efecto de RobustScaler sobre las distribuciones de train del TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 57.</span></figcaption>
+</figure>
+<p><b>TP2:</b> <code>StandardScaler</code> sobre las 12 numéricas, ajustado con train, porque la regresión logística funciona mejor con escalas parecidas.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t7">
+<h2>0.7 Codificación de variables categóricas</h2>
+<p class="fuentes">Cap. 0 §5.3 (págs. 19-25).</p>
+<h3>Definición</h3>
+<p>Codificar es transformar una variable categórica en números para que un algoritmo pueda usarla. Antes hay que <b>limpiarla</b>: "rosario", "Rosario" y "roasrio" son la misma ciudad.</p>
+<h3>Intuición</h3>
+<p>Cada codificación agrega o quita información. Hay que pensar si la variable puede tomar <b>valores no vistos</b> en producción (una ciudad nueva) y si tiene orden o ciclo.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Codificación</th><th>Cómo funciona</th><th>Pro y contra</th></tr>
+<tr><td>One Hot (OHE) / Dummy</td><td>Una columna 0/1 por categoría. OHE conserva todas; Dummy deja una afuera.</td><td>Simple e interpretable. Agrega columnas y datos dispersos. Nunca crear más variables que observaciones.</td></tr>
+<tr><td>Label encoding</td><td>Un número por categoría.</td><td>Ideal con dos categorías. Con más, inventa magnitudes: abril no es "el doble" de febrero.</td></tr>
+<tr><td>Ordinal</td><td>Un número que respeta el orden ("mal"=3, "bien"=6, …).</td><td>No agrega columnas. Requiere una escala coherente.</td></tr>
+<tr><td>Binaria</td><td>Asigna un entero y lo escribe en binario, un bit por columna.</td><td>Reduce dimensión (1000 categorías: 10 columnas). Poco interpretable.</td></tr>
+<tr><td>Por frecuencia</td><td>Reemplaza cada categoría por su frecuencia.</td><td>Poco usada. Pierde poder si hay frecuencias parecidas.</td></tr>
+<tr><td>Target encoding</td><td>Reemplaza por un estadístico del target (por ejemplo, la media).</td><td>No agrega columnas. Tiende al sobreajuste con pocas muestras por categoría; problema con valores no vistos.</td></tr>
+<tr><td>Cíclica</td><td>Label encoding de 1 a \(n\) y dos columnas seno/coseno.</td><td>Dos columnas para meses u horas; enero queda cerca de diciembre.</td></tr>
+</table>
+\[ X_1 = \sin\!\left(\frac{2\pi \cdot \text{valor}}{n_{categorías}}\right) \qquad X_2 = \cos\!\left(\frac{2\pi \cdot \text{valor}}{n_{categorías}}\right) \]
+<div class="nota"><b>Nota.</b> En la Tabla 6 del Cap. 0 (pág. 22), "Amarillo" = 4 = 100 en binario, pero sus columnas \(X_1, X_2\) figuran como 1 y 0. Con dos columnas solo entran tres valores no nulos; el 4 necesita tres bits. La tabla tiene un error interno.</div>
+<h3>Cuándo se usa</h3>
+<p>OHE: pocas categorías sin orden. Ordinal: categorías con orden real. Binaria: muchas categorías. Cíclica: meses, días, horas, dirección del viento. Target encoding: muchas muestras por categoría.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>CHAS</code> ya venía en 0/1. <code>RAD</code> entró como numérica, sin one-hot. El informe marca como faltante la justificación de esa decisión.</p>
+<p><b>TP2:</b> <code>RainToday</code> y <code>RainTomorrow</code> pasaron a 1/0. <code>Location</code> pasó a latitud y longitud estandarizadas: 2 columnas en lugar de 48 dummies, y el modelo sabe qué ciudades están cerca. El mes y las tres direcciones del viento (16 puntos) se codificaron con seno y coseno, así diciembre queda cerca de enero y N cerca de NNW.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u0-t8">
+<h2>0.8 Variables correlacionadas</h2>
+<p class="fuentes">Cap. 0 §5.4 (págs. 25-26); notebook <i>correlacion.ipynb</i>; Clase 5 (pág. 3).</p>
+<h3>Definición</h3>
+<p>Dos predictores muy correlacionados aportan información parecida. Tratarlos suele implicar reducir la dimensionalidad.</p>
+<h3>Intuición</h3>
+<p>Si una variable predice bien y comparte su información con otra, las dos parecen importantes. En realidad, una vuelve obsoleta a la otra, y eso confunde la interpretación. Pero eliminar una no siempre es correcto: la información <b>disjunta</b> (la que no comparten) puede ser valiosa.</p>
+<h3>Fórmulas clave: opciones</h3>
+<ul>
+  <li>PCA u otro algoritmo de reducción de dimensionalidad.</li>
+  <li>Crear una variable que combine ambas (manual o con un filtro de correlación).</li>
+  <li>Eliminar una variable, con el riesgo de perder información disjunta.</li>
+</ul>
+<p>El notebook <i>correlacion.ipynb</i> genera datos donde llueve si la diferencia <code>Temp_max − Temp_3pm</code> supera 3 °C y la humedad supera 70 %. Las dos temperaturas están muy correlacionadas. Con regresión logística: sin <code>Temp_3pm</code> el accuracy es 0,820; con ambas, 0,950; con la diferencia como variable nueva, 0,950. Con Random Forest, la variable diferencia da el mejor resultado.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_corr_c3_1.png" alt="Correlacion">
+<figcaption>Matriz de correlación y dispersión de las temperaturas, coloreada por lluvia.<span class="origen">Origen: Teoria/Unidad 0/correlacion.ipynb, celda 4.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_corr_c10_1.png" alt="Comparacion RF">
+<figcaption>Accuracy de Random Forest con cada conjunto de variables.<span class="origen">Origen: Teoria/Unidad 0/correlacion.ipynb, celda 11.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Cuando la matriz de correlación muestra pares muy altos. La conclusión del notebook: no se puede descartar una variable por alta correlación sin justificación. El feature engineering (crear la diferencia) puede ser la mejor opción.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> no se sacó ninguna variable correlacionada. El argumento: cada una tiene una parte propia de información, y la regresión logística de scikit-learn ya trae regularización L2 por defecto. Después, con SHAP, el grupo observó que el modelo da signos opuestos a <code>Pressure9am</code> y <code>Pressure3pm</code>. Su interpretación: el modelo parece usar la diferencia entre ambas, es decir, cuánto cambió la presión en el día.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u0">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u1">
+<h1>Unidad 1 · Introducción al aprendizaje automático</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 1 §1.1-1.6.2 (págs. 6-14); <i>U1_Clase 1 - Introducción AA1.pdf</i>; <i>U1_Clase 2 - Introducción AA1.pdf</i>; notebook <i>overfitting.ipynb</i>. La validación cruzada (§1.6.3) está en la Unidad 4 y la fuga de datos (§1.7) en la Unidad 3, como en la cursada.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u1-t1"><span class="t">1.1 Inteligencia artificial y aprendizaje automático</span><span class="pg">16</span></a></li>
+<li class="ix-tema"><a href="#u1-t2"><span class="t">1.2 Aprendizaje supervisado, no supervisado y por refuerzo</span><span class="pg">17</span></a></li>
+<li class="ix-tema"><a href="#u1-t3"><span class="t">1.3 Regresión y clasificación</span><span class="pg">18</span></a></li>
+<li class="ix-tema"><a href="#u1-t4"><span class="t">1.4 Ciclo de vida de un proyecto de aprendizaje automático</span><span class="pg">18</span></a></li>
+<li class="ix-tema"><a href="#u1-t5"><span class="t">1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</span><span class="pg">19</span></a></li>
+<li class="ix-tema"><a href="#u1-t6"><span class="t">1.6 Parámetros e hiperparámetros</span><span class="pg">20</span></a></li>
+<li class="ix-tema"><a href="#u1-t7"><span class="t">1.7 Sesgo, varianza y ajuste del modelo</span><span class="pg">21</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u1-t1">
+<h2>1.1 Inteligencia artificial y aprendizaje automático</h2>
+<p class="fuentes">PDF principal §1.1 (pág. 6); Clase 1 (págs. 8-10).</p>
+<h3>Definición</h3>
+<p>La <b>inteligencia artificial</b> busca sistemas capaces de hacer tareas que normalmente requieren inteligencia humana. Tiene varias ramas:</p>
+<ul>
+  <li><b>Procesamiento del lenguaje natural (NLP):</b> comprender y generar lenguaje humano (chatbots, traducción).</li>
+  <li><b>Visión por computadora:</b> analizar imágenes y videos (reconocimiento facial, vehículos autónomos).</li>
+  <li><b>Aprendizaje automático (ML):</b> algoritmos que aprenden patrones a partir de datos y mejoran su rendimiento sin ser programados con reglas explícitas.</li>
+</ul>
+<h3>Intuición</h3>
+<p>En el enfoque tradicional, el programador escribe las reglas y el programa produce resultados. En aprendizaje automático, se dan datos y resultados, y el algoritmo obtiene las reglas. Después esas reglas se aplican a datos nuevos (Clase 1, pág. 9).</p>
+<p>Aprender, según la RAE, es adquirir conocimiento por estudio o experiencia. De aprender surgen tres capacidades: <b>recordar</b>, <b>adaptarse</b> y <b>generalizar</b>. Un sistema aprende si su rendimiento en una tarea mejora al procesar más datos.</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando conviene obtener las reglas desde los datos en vez de escribirlas a mano: predicciones o decisiones basadas en datos.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t2">
+<h2>1.2 Aprendizaje supervisado, no supervisado y por refuerzo</h2>
+<p class="fuentes">PDF principal §1.2 (págs. 6-7); Clase 1 (págs. 12-15); ejemplo <i>TaTeTi_ Ejemplo de Reinforcement learning</i> en la carpeta de la Unidad 1.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Supervisado:</b> el modelo se entrena con datos <b>etiquetados</b>: cada entrada tiene su salida conocida. Aprende una función que mapea entradas a salidas. Ejemplo: spam o no spam.</li>
+  <li><b>No supervisado:</b> los datos <b>no tienen etiquetas</b>. El modelo busca patrones ocultos. Ejemplos: segmentar clientes (clustering), detectar anomalías, reducir dimensionalidad.</li>
+  <li><b>Por refuerzo:</b> un <b>agente</b> interactúa con un entorno y aprende por ensayo y error. Recibe recompensas o castigos. Busca una <b>política</b> que maximice la recompensa a largo plazo.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La diferencia está en qué información trae el dato. Con etiqueta, el modelo compara su predicción con la respuesta. Sin etiqueta, solo puede agrupar o detectar rarezas. En refuerzo, la respuesta llega como premio o castigo después de actuar. El ejemplo típico es un juego: el agente arranca casi al azar y mejora su estrategia.</p>
+<p>El no supervisado también ayuda en problemas supervisados: imputar faltantes, reducir dimensionalidad y crear variables nuevas.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig01_p7.png" alt="Supervisado">
+<figcaption>Clasificación binaria supervisada con frontera de decisión.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 7, Figura 1.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig02_p7.png" alt="No supervisado">
+<figcaption>No supervisado: clustering y detección de anomalías en una serie temporal.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 7, Figura 2.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Supervisado: hay una variable objetivo conocida para entrenar. No supervisado: no hay etiquetas o se quiere explorar estructura. Refuerzo: hay un agente que toma decisiones secuenciales en un entorno.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p>Los dos TP son supervisados: el TP1 predice <code>MEDV</code> y el TP2 predice <code>RainTomorrow</code>. El TP1 usó un método no supervisado como parte del preprocesamiento: <code>KNNImputer</code> para completar faltantes.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t3">
+<h2>1.3 Regresión y clasificación</h2>
+<p class="fuentes">PDF principal §1.3 (pág. 8); Clase 1 (págs. 16-19).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Regresión:</b> la variable a predecir es <b>numérica y continua</b>. Ejemplos: precio de una casa, temperatura, ventas.</li>
+  <li><b>Clasificación:</b> la variable a predecir es <b>categórica</b>, de un conjunto finito de clases. Puede ser de dos clases (binaria) o de más (multiclase). Ejemplos: spam, diagnóstico, tipo de imagen.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Clasificación responde "¿a qué categoría pertenece?". Regresión responde "¿qué valor tendrá?". Cada una usa métricas y algoritmos distintos. Árboles y redes neuronales sirven para ambas. Los modelos lineales también, pero hay que pasar de regresión lineal a regresión logística.</p>
+<p>Una clasificación puede pensarse como regresión de una probabilidad. La diferencia: no se conocen las probabilidades reales, solo las clases reales.</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema. La Clase 1 (pág. 19) los distingue así: regresión modela una curva; clasificación modela una curva de decisión o límite.</p>
+<h3>Cuándo se usa</h3>
+<p>El tipo del target decide el tipo de problema.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1</b> es de regresión: predice <code>MEDV</code> en miles de dólares. <b>TP2</b> es de clasificación binaria: predice si mañana llueve. En el TP2 se descartó <code>RainfallTomorrow</code> (milímetros de mañana): convertía el problema en leer la respuesta, porque <code>RainTomorrow</code> es exactamente <code>RainfallTomorrow &gt; 1</code>.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t4">
+<h2>1.4 Ciclo de vida de un proyecto de aprendizaje automático</h2>
+<p class="fuentes">PDF principal §1.4 (págs. 9-11); Clase 1 (págs. 22-26).</p>
+<h3>Definición</h3>
+<p>El ciclo de vida son las etapas que transforman datos en valor con modelos productivos.</p>
+<figure class="chica">
+<img src="img/pdf_fig03_p9.png" alt="Ciclo de vida">
+<figcaption>Ciclo de vida de un proyecto de Machine Learning.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 9, Figura 3.</span></figcaption>
+</figure>
+<h3>Intuición: las etapas</h3>
+<ol>
+  <li><b>Recolección de datos:</b> definir variables relevantes, empezar con un conjunto chico pero completo, verificar calidad y conseguir etiquetas. Equilibrar calidad, cantidad y costo.</li>
+  <li><b>Análisis exploratorio:</b> entender la estructura, detectar outliers y faltantes, codificar. Estimar qué algoritmo puede ajustarse (ver Unidad 0).</li>
+  <li><b>Selección y entrenamiento:</b> elegir algoritmo e hiperparámetros. Usar train para ajustar, validación para elegir hiperparámetros y test para estimar el rendimiento real.</li>
+  <li><b>Evaluación:</b> medir sobre test, con una métrica. Sumar gráficos: matriz de confusión o residuos.</li>
+  <li><b>Despliegue:</b> poner el modelo en producción (aplicación, sistema automático o API). Considerar eficiencia, latencia, mantenimiento y seguridad.</li>
+  <li><b>Monitoreo:</b> seguir el rendimiento, porque los datos cambian (drift). Reentrenar o rediseñar si se degrada.</li>
+</ol>
+<p>La Clase 1 (pág. 23) asigna roles: <i>Data Engineer</i> (obtención, bases SQL y NoSQL), <i>Data Scientist</i> (EDA, features, modelos) y <i>ML Engineer</i> (despliegue y monitoreo, MLOps).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Como guía de todo proyecto. Las etapas se repiten: el monitoreo puede llevar a volver a recolectar o a reentrenar.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p>El <b>TP2</b> recorrió el ciclo completo: EDA e imputación (ítem 1), modelos y evaluación (ítems 2 a 8) y empaquetado para producción con Docker (ítem 9). El TP1 llegó hasta la comparación de modelos.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t5">
+<h2>1.5 Componentes de un algoritmo: pérdida, optimizador y métricas</h2>
+<p class="fuentes">PDF principal §1.5.1-1.5.3 (págs. 11-12); Clase 1 (pág. 27).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Función de pérdida (o de costo):</b> cuantifica el error entre predicciones y valores reales. Entrenar es minimizarla.</li>
+  <li><b>Optimizador:</b> el mecanismo que ajusta los parámetros para minimizar la pérdida. El más común es el descenso por gradiente.</li>
+  <li><b>Métrica:</b> herramienta para evaluar e interpretar el desempeño. Puede diferir de la pérdida.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La pérdida guía el aprendizaje: a mayor error, mayor pérdida. El optimizador decide cómo moverse en el espacio de parámetros para bajarla. La métrica es lo que se reporta y se compara entre modelos. La pérdida se usa para entrenar; la métrica, para decidir.</p>
+<h3>Fórmulas clave</h3>
+<table>
+<tr><th>Tipo de problema</th><th>Pérdidas habituales</th><th>Métricas habituales</th></tr>
+<tr><td>Regresión</td><td>MSE, MAE</td><td>MAE, MSE, RMSE, \(R^2\)</td></tr>
+<tr><td>Clasificación</td><td>Entropía cruzada (BCE en binaria); <i>hinge loss</i> en SVM</td><td>Accuracy, precision, recall, F1, AUC-ROC</td></tr>
+</table>
+<p>Optimizadores mencionados: gradiente descendiente, SGD, Adam, RMSProp y Adagrad. Varios adaptan la tasa de aprendizaje, que es un hiperparámetro.</p>
+<h3>Cuándo se usa</h3>
+<p>Todo algoritmo de aprendizaje tiene los tres. La pérdida depende del tipo de problema. La métrica depende del objetivo del negocio (ver Unidades 2, 3 y 4).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> pérdida MSE. Métricas MAE, RMSE y \(R^2\) en train y test. Se descartó el MSE como métrica (es el RMSE al cuadrado) y el MAPE (se infla en viviendas baratas). Para comparar se usó el RMSE en test.</p>
+<p><b>TP2:</b> pérdida entropía cruzada binaria en la regresión logística y en la red. Métrica principal: AUC.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t6">
+<h2>1.6 Parámetros e hiperparámetros</h2>
+<p class="fuentes">PDF principal §1.5.4 (págs. 12-13); Clase 11 (pág. 8).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Parámetros:</b> valores que el modelo aprende de los datos durante el entrenamiento. Ejemplo: los coeficientes de una regresión lineal.</li>
+  <li><b>Hiperparámetros:</b> configuraciones fijadas <b>antes</b> de entrenar, que afectan cómo se entrena.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los parámetros salen del <code>fit</code>. Los hiperparámetros los elige la persona, probando con validación o con búsquedas sistemáticas (grid search, random search). Una buena elección cambia mucho el rendimiento final.</p>
+<h3>Fórmulas clave</h3>
+<p>Ejemplos de hiperparámetros: tasa de aprendizaje del optimizador, cantidad de capas y neuronas, profundidad máxima de un árbol, número de vecinos en KNN, \(\lambda\) en Ridge o Lasso.</p>
+<h3>Cuándo se usa</h3>
+<p>Al configurar cualquier modelo. La forma de elegir hiperparámetros se ve en la Unidad 4.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> hiperparámetros ajustados: tasa de aprendizaje, tamaño de lote, \(\alpha\) de Ridge y Lasso, <code>l1_ratio</code> de ElasticNet y <i>k</i> del KNNImputer. <b>TP2:</b> <code>C</code>, <code>l1_ratio</code> y <code>class_weight</code> de la regresión logística; capas, neuronas, dropout y tasa de aprendizaje de la red.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u1-t7">
+<h2>1.7 Sesgo, varianza y ajuste del modelo</h2>
+<p class="fuentes">PDF principal §1.6.1-1.6.2 (págs. 13-15); Clase 2 (págs. 11-16); notebook <i>overfitting.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Sesgo:</b> error sistemático por suposiciones incorrectas. Un modelo con sesgo alto es demasiado simple.</li>
+  <li><b>Varianza:</b> sensibilidad del modelo a pequeñas variaciones en los datos de entrenamiento. Un modelo con varianza alta se ajusta hasta al ruido.</li>
+</ul>
+<p>Tres situaciones de ajuste:</p>
+<table>
+<tr><th>Situación</th><th>Sesgo</th><th>Varianza</th><th>Train</th><th>Test</th></tr>
+<tr><td>Subajuste (<i>underfitting</i>)</td><td>alto</td><td>baja</td><td>malo</td><td>malo</td></tr>
+<tr><td>Ajuste adecuado (<i>well-balanced</i>)</td><td colspan="2">equilibrio</td><td>bueno</td><td>bueno</td></tr>
+<tr><td>Sobreajuste (<i>overfitting</i>)</td><td>bajo</td><td>alta</td><td>muy bueno</td><td>malo</td></tr>
+</table>
+<h3>Intuición</h3>
+<p>El objetivo es el equilibrio (<i>bias-variance trade-off</i>): un modelo que generalice a datos nuevos con la mejor métrica posible. A más complejidad, el sesgo baja y la varianza sube. El error total tiene un mínimo en una complejidad intermedia.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig04_p14.png" alt="Diana">
+<figcaption>Sesgo y varianza bajos y altos con la analogía de la diana.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 14, Figura 4.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig05_p15.png" alt="Trade-off">
+<figcaption>Error por sesgo y por varianza según la complejidad del modelo.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 15, Figura 5.</span></figcaption>
+</figure>
+</div>
+<p>El notebook <i>overfitting.ipynb</i> usa 5 puntos de entrenamiento. Una regresión lineal no pasa por los puntos: sesgo alto. Un árbol de decisión sin límite pasa por todos: memoriza y falla en los puntos de prueba.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_overfit_c3_1.png" alt="Lineal">
+<figcaption>Regresión lineal sobre 5 puntos: no capta el patrón (subajuste).<span class="origen">Origen: Teoria/Unidad 1/notebooks/overfitting.ipynb, celda 4.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_overfit_c12_1.png" alt="Arbol">
+<figcaption>Árbol de decisión sobre los mismos puntos: pasa por todos (sobreajuste).<span class="origen">Origen: Teoria/Unidad 1/notebooks/overfitting.ipynb, celda 13.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay una fórmula en los apuntes. El diagnóstico se hace comparando la métrica en train y en test (o validación).</p>
+<h3>Cuándo se usa</h3>
+<p>Después de entrenar, para decidir qué hacer. Sobreajuste: regularizar, simplificar el modelo o conseguir más datos (Unidades 2 y 5). Subajuste: modelo más flexible o mejores variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> la regresión lineal dio \(R^2\) = 0,611 en train y 0,617 en test. Train y test parecidos descartan el sobreajuste. El grupo concluyó que hay algo de <b>subajuste</b>: el modelo deja sin explicar cerca del 40 % de la variabilidad. Por eso la regularización no mejoró nada.</p>
+<p><b>TP2:</b> la brecha de AUC entre train y test creció con la flexibilidad: 0,009 en la logística, 0,017 en la red y 0,037 en CatBoost. Ninguna brecha se consideró grande.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u1">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u2">
+<h1>Unidad 2 · Modelos lineales para regresión</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 2 (págs. 19-29); <i>U2_Clase 3 - Regresión Lineal.pdf</i>; <i>U2_Clase 4 - Gradiente Descendiente.pdf</i>; <i>U2_Clase 5 - Regularización.pdf</i>; notebooks <i>RegresionLinealSimple.ipynb</i>, <i>GradienteDescendiente.ipynb</i>, <i>Regularizacion2.ipynb</i>. TP1 completo.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u2-t1"><span class="t">2.1 Regresión lineal simple y mínimos cuadrados</span><span class="pg">23</span></a></li>
+<li class="ix-tema"><a href="#u2-t2"><span class="t">2.2 Regresión lineal múltiple</span><span class="pg">24</span></a></li>
+<li class="ix-tema"><a href="#u2-t3"><span class="t">2.3 Métricas para regresión</span><span class="pg">25</span></a></li>
+<li class="ix-tema"><a href="#u2-t4"><span class="t">2.4 Gradiente descendiente</span><span class="pg">26</span></a></li>
+<li class="ix-tema"><a href="#u2-t5"><span class="t">2.5 Gradiente estocástico (SGD) y mini-batch</span><span class="pg">27</span></a></li>
+<li class="ix-tema"><a href="#u2-t6"><span class="t">2.6 Regularización y Ridge (L2)</span><span class="pg">29</span></a></li>
+<li class="ix-tema"><a href="#u2-t7"><span class="t">2.7 Lasso (L1) y comparación L1 vs L2</span><span class="pg">30</span></a></li>
+<li class="ix-tema"><a href="#u2-t8"><span class="t">2.8 Normas Lp y ElasticNet</span><span class="pg">32</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u2-t1">
+<h2>2.1 Regresión lineal simple y mínimos cuadrados</h2>
+<p class="fuentes">PDF principal intro cap. 2 y §2.1 (págs. 19-20); Clase 3 (págs. 2-11).</p>
+<h3>Definición</h3>
+<p>Un <b>modelo lineal</b> usa una función lineal entre \(n\) variables independientes \(x_i\) y una variable dependiente \(y\). Tiene \(n+1\) coeficientes. Es muy interpretable.</p>
+<p>La <b>regresión lineal simple</b> tiene una sola variable \(x\): el modelo es una recta.</p>
+<h3>Intuición</h3>
+<p>"Buscar la mejor recta" exige definir qué se minimiza. Se toma la distancia entre el valor real y el predicho de cada punto, se la eleva al cuadrado y se suma. La mejor recta es la de menor suma: el método de <b>mínimos cuadrados ordinarios (OLS)</b>.</p>
+<p>¿Por qué al cuadrado? Con la resta simple, errores de −10 y +10 se anulan. El cuadrado castiga más los errores grandes. Además es diferenciable y convexo: tiene solución analítica cerrada. El error absoluto requiere métodos más complejos y puede dar soluciones no únicas.</p>
+<h3>Fórmulas clave</h3>
+\[ y = \beta_0 + \beta_1 x + \varepsilon \]
+<p>\(\beta_0\): intercepto (ordenada al origen). \(\beta_1\): pendiente. \(\varepsilon\): error aleatorio.</p>
+\[ RSS = \sum_{i=1}^{n}(y_i - \hat y_i)^2 = \sum_{i=1}^{n}(y_i - \beta_0 - \beta_1 x_i)^2 \]
+<p>Igualando a cero las derivadas parciales respecto de \(\beta_0\) y \(\beta_1\):</p>
+\[ \beta_0 = \bar y - \beta_1 \bar x \qquad\qquad \beta_1 = \frac{\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y)}{\sum_{i=1}^{n}(x_i-\bar x)^2} \]
+<p>El punto \((\bar x, \bar y)\) pertenece a la recta. Por eso los outliers, que mueven la media, generan varianza en los coeficientes.</p>
+<p>Ejemplo de la Clase 3 (pág. 11): con \(x = [1,2,3,4,5]\) e \(y = [2,3,4,2,6]\), NumPy y scikit-learn dan pendiente 0,7 e intercepto 1,3.</p>
+<figure class="chica">
+<img src="img/nb_rls_c30_1.png" alt="Con y sin ordenada">
+<figcaption>Recta con intercepto, recta sin intercepto y la media como predicción, sobre datos de ingreso y felicidad.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/RegresionLinealSimple.ipynb, celda 31.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Para describir relaciones simples entre una variable y el target, con alta interpretabilidad.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t2">
+<h2>2.2 Regresión lineal múltiple</h2>
+<p class="fuentes">PDF principal §2.2 (págs. 20-21); Clase 3 (págs. 3-4 y 10).</p>
+<h3>Definición</h3>
+<p>Extiende la regresión simple a varias variables independientes \(x_1, \dots, x_p\). Con dos variables el modelo es un plano; con \(p\), una figura de \(p\) dimensiones con \(p+1\) parámetros.</p>
+<h3>Intuición</h3>
+<p>Permite analizar el efecto conjunto de varias variables sobre \(y\). Es más flexible que la simple, pero más sensible a la <b>multicolinealidad</b> (variables muy correlacionadas entre sí).</p>
+<figure class="chica">
+<img src="img/pdf_fig08_p19.png" alt="Modelos lineales">
+<figcaption>Regresión simple (una variable) y múltiple (dos variables).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 19, Figura 8.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p + \varepsilon \qquad\Longleftrightarrow\qquad y = X\beta + \varepsilon \]
+<p>\(X\) es la matriz de diseño. Su primera columna suele ser de unos, para el intercepto. La solución de OLS es:</p>
+\[ \hat\beta = (X^T X)^{-1} X^T y \]
+<h3>Cuándo se usa</h3>
+<p>Cuando el target depende de varias variables y se busca un modelo interpretable.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>LinearRegression</code> de scikit-learn sobre los 13 predictores imputados. Resultado: \(R^2\) = 0,611 en train y 0,617 en test, intercepto 22,20. Coeficientes de mayor magnitud: <code>CHAS</code> (4,93), <code>LSTAT</code> (−4,36), <code>DIS</code> (−3,52), <code>AGE</code> (−2,80), <code>PTRATIO</code> (−2,68), <code>RM</code> (2,66) y <code>TAX</code> (−2,28).</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t3">
+<h2>2.3 Métricas para regresión</h2>
+<p class="fuentes">PDF principal §2.3 (págs. 21-22); Clase 3 (págs. 12-15).</p>
+<h3>Definición</h3>
+<p>Las métricas de regresión resumen la distancia entre los valores reales \(y_i\) y las predicciones \(\hat y_i\).</p>
+<h3>Intuición</h3>
+<ul>
+  <li><b>MSE:</b> la más usada, porque se relaciona directo con el RSS. Castiga fuerte los errores grandes.</li>
+  <li><b>RMSE:</b> raíz del MSE. Está en las unidades del target: fácil de comunicar.</li>
+  <li><b>MAE:</b> promedio de errores absolutos. Más robusto a outliers. No es derivable en cero.</li>
+  <li><b>MAPE:</b> error relativo en porcentaje. Permite comparar escalas distintas. Falla si \(y_i\) puede estar cerca de cero.</li>
+  <li><b>\(R^2\):</b> proporción de la varianza explicada por el modelo.</li>
+  <li><b>\(R^2\) ajustado:</b> corrige el \(R^2\) por la cantidad de predictores.</li>
+</ul>
+<p>El \(R^2\) compara el modelo con predecir siempre la media. TSS mide la variabilidad de los datos; RSS, la que el modelo no explica. Si \(R^2 = 0\), el modelo es tan bueno como el promedio. Puede ser negativo si el modelo es peor que la media (Clase 3, págs. 13-15).</p>
+<h3>Fórmulas clave</h3>
+\[ MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2 \qquad RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2} \]
+\[ MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i| \qquad MAPE = \frac{100\%}{n}\sum_{i=1}^{n}\left|\frac{y_i-\hat y_i}{y_i}\right| \]
+\[ R^2 = 1 - \frac{RSS}{TSS} = 1 - \frac{\sum_{i}(y_i-\hat y_i)^2}{\sum_{i}(y_i-\bar y)^2} \qquad R^2 \in (-\infty, 1] \]
+\[ R^2_{adj} = 1 - (1-R^2)\cdot\frac{n-1}{n-p-1} \]
+<p>\(n\): observaciones. \(p\): predictores sin contar el intercepto. El \(R^2\) ajustado solo sube si el predictor nuevo mejora más de lo esperable por azar.</p>
+<h3>Cuándo se usa</h3>
+<p>MSE o RMSE: castigar errores grandes. MAE: hay outliers. MAPE: comparar entre escalas, sin valores cercanos a cero. \(R^2\) ajustado: comparar modelos con distinta cantidad de variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> MAE, RMSE y \(R^2\) en train y test. Modelo elegido, <code>LinearRegression</code>: MAE 4,20, RMSE 6,43 (miles de dólares) y \(R^2\) 0,62 en test.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t4">
+<h2>2.4 Gradiente descendiente</h2>
+<p class="fuentes">PDF principal §2.4.1-2.4.3 (págs. 22-25); Clase 4 (págs. 3-15); notebooks <i>GradienteDescendiente.ipynb</i>, <i>Implementaciones_Descenso_del_Gradiente.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Algoritmo de optimización <b>iterativo</b>. Busca los parámetros que minimizan la función de costo dando pasos en la dirección opuesta al gradiente.</p>
+<h3>Intuición</h3>
+<p>OLS tiene solución cerrada, pero con muchos datos invertir matrices es caro. Iterar suele ser más barato. El <b>gradiente</b> apunta hacia donde la función crece más rápido. En el mínimo vale cero. Moverse en contra del gradiente acerca al mínimo, que puede ser global o local.</p>
+<p>Pasos: elegir un vector inicial de parámetros, calcular el gradiente, multiplicarlo por la tasa de aprendizaje, restarlo y repetir. Se corta por cantidad máxima de iteraciones o por tolerancia en el error.</p>
+<figure class="chica">
+<img src="img/pdf_fig09_p23.png" alt="GD">
+<figcaption>Pasos del gradiente descendente hacia el mínimo de \(J(\beta)\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 23, Figura 9.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \theta_j := \theta_j - \alpha\,\frac{\partial J(\theta)}{\partial \theta_j} \]
+<p>\(\alpha\): tasa de aprendizaje (<i>learning rate</i>, <code>lr</code>). \(J\): función de costo, típicamente el MSE.</p>
+\[ MSE(\beta) = \frac{1}{m}\lVert y - X\beta \rVert^2 \qquad \nabla_\beta MSE = -\frac{2}{m}X^T(y - X\beta) \qquad \beta^{(t+1)} = \beta^{(t)} - \alpha\,\nabla_\beta MSE \]
+<h3>Tasa de aprendizaje</h3>
+<p>Los pesos se inicializan al azar, así que \(\alpha\) es el único hiperparámetro de las ecuaciones. Controla el tamaño del paso:</p>
+<ul>
+  <li>\(\alpha\) muy grande: el algoritmo puede <b>diverger</b>.</li>
+  <li>\(\alpha\) muy chico: tarda mucho en converger o queda atrapado en mínimos locales.</li>
+</ul>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig10_p24.png" alt="LR">
+<figcaption>Tasa de aprendizaje muy chica, adecuada y muy grande.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 24, Figura 10.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig11_p25.png" alt="LR perdida">
+<figcaption>Pérdida según iteraciones para las tres tasas.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 25, Figura 11.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Con datasets grandes o funciones de costo sin solución cerrada (regresión logística, redes neuronales).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> el grupo programó el gradiente batch (lr = 0,1, hasta 3000 épocas, tolerancia \(10^{-9}\)). Estandarizó las variables solo para el gradiente, porque las escalas mezcladas lo hacían diverger, y después devolvió los pesos a la escala original. Se detuvo a las 461 épocas y coincidió con <code>LinearRegression</code> hasta el cuarto decimal: el costo es convexo y tiene un único mínimo.</p>
+<p>Para la tasa calcularon el límite teórico \(lr_{max} = 2/\lambda_{max}\), con \(\lambda_{max}\) el mayor autovalor de \((2/n)X^TX\): dio 0,176. Con 0,001 el MSE seguía en 195,56 a las 300 épocas; con 0,1 y 0,167 llegó a 32,67; con 0,185, apenas sobre el límite, divergió. Conclusión del grupo: la mejor tasa es la más grande que todavía converge.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c124_1.png" alt="lr TP1">
+<figcaption>MSE de train por época para cinco tasas de aprendizaje; 0,185 diverge.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 125.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t5">
+<h2>2.5 Gradiente estocástico (SGD) y mini-batch</h2>
+<p class="fuentes">PDF principal §2.4.4-2.4.6 (págs. 25-26); Clase 4 (págs. 16-25).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>GD (batch):</b> usa todo el dataset en cada actualización.</li>
+  <li><b>SGD (estocástico):</b> actualiza con un solo ejemplo por vez. Los datos se ordenan al azar; recorrer todas las muestras es una <b>época</b>.</li>
+  <li><b>Mini-batch:</b> divide el dataset en lotes y actualiza con cada lote. Al terminar una época se vuelven a armar los lotes.</li>
+</ul>
+<h3>Intuición</h3>
+<p>SGD es mucho más barato por paso y empieza a mejorar desde el primer dato. Pero la dirección es ruidosa: zigzaguea alrededor del mínimo, y eso puede ayudar a escapar de mínimos locales. Mini-batch es el punto medio: aprovecha paralelismo y da un gradiente más estable. El tamaño del lote es un hiperparámetro: muy grande se parece a GD, muy chico a SGD.</p>
+<h3>Fórmulas clave</h3>
+\[ \text{SGD:}\quad \theta_j := \theta_j - \alpha\,\frac{\partial J(\theta; x^{(i)}, y^{(i)})}{\partial\theta_j} \qquad \text{Mini-batch:}\quad \theta_j := \theta_j - \alpha\,\frac{1}{m}\sum_{i\in batch}\frac{\partial J(\theta; x^{(i)}, y^{(i)})}{\partial\theta_j} \]
+<table>
+<tr><th>Variante</th><th>Datos por actualización</th><th>A favor</th><th>En contra</th></tr>
+<tr><td>GD</td><td>todos</td><td>preciso</td><td>costoso con muchos datos; todo en memoria</td></tr>
+<tr><td>SGD</td><td>1</td><td>barato, explora</td><td>inestable y ruidoso; en la práctica termina siendo lento</td></tr>
+<tr><td>Mini-batch</td><td>un lote</td><td>paralelismo, menos ruido; la opción más común</td><td>hay que elegir el tamaño del lote</td></tr>
+</table>
+<div class="nota"><b>Nota.</b> El PDF principal §2.4.6 (pág. 26) dice que SGD es un caso extremo de mini-batch "con batch size = largo del dataset". El mismo PDF (§2.4.4) y la Clase 4 (pág. 17) definen SGD con <b>un solo</b> ejemplo por actualización. Con tamaño igual al dataset se obtiene GD batch, no SGD. Hay una contradicción interna en el PDF.</div>
+<figure class="chica">
+<img src="img/pdf_fig12_p26.png" alt="GD SGD MB">
+<figcaption>Pérdida según iteraciones para GD, SGD y mini-batch.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 26, Figura 12.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Mini-batch es la opción práctica habitual. SGD sirve cuando cada paso debe ser muy barato. GD sirve con datasets chicos.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> tres variantes propias. Estocástico con lr = 0,0005 y 100 épocas (MSE de train 32,686). Mini-batch con lr = 0,01, 300 épocas y lotes de 64 (32,672). Batch, 32,666. Las tres llegaron a la misma solución. Lección del grupo: cuantas más actualizaciones por época hace una variante, más chica debe ser la tasa.</p>
+<p>Efecto del tamaño de lote (lr = 0,01, 100 épocas):</p>
+<table>
+<tr><th>Lote</th><th class="n">1</th><th class="n">8</th><th class="n">32</th><th class="n">128</th><th class="n">417</th></tr>
+<tr><td>MSE train</td><td class="n">36,93</td><td class="n">32,98</td><td class="n">32,91</td><td class="n">32,82</td><td class="n">43,37</td></tr>
+<tr><td>MSE test</td><td class="n">43,45</td><td class="n">41,92</td><td class="n">42,18</td><td class="n">42,55</td><td class="n">56,44</td></tr>
+</table>
+<p>El lote de 417 (todo train) no llegó a converger. El de 1 quedó rebotando. Los intermedios dieron los menores errores.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c127_1.png" alt="Lotes TP1">
+<figcaption>MSE de test por época según el tamaño de lote (lr = 0,01).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 128.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_tp1_c101_1.png" alt="3 variantes">
+<figcaption>MSE de test por época para las tres variantes del TP1 (escala logarítmica).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 102.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t6">
+<h2>2.6 Regularización y Ridge (L2)</h2>
+<p class="fuentes">PDF principal §2.5.1-2.5.2 (págs. 26-27); Clase 5 (págs. 3-10).</p>
+<h3>Definición</h3>
+<p>La <b>regularización</b> agrega una penalización al costo que impide que los coeficientes crezcan demasiado. <b>Ridge</b> (o regularización de Tikhonov) penaliza el cuadrado de la norma L2 de los coeficientes.</p>
+<h3>Intuición</h3>
+<p>Con muchas variables o colinealidad, la regresión lineal es muy flexible: varianza alta y sobreajuste. Un mínimo cambio en los datos mueve mucho la pendiente. La penalización quita flexibilidad y estabiliza los coeficientes. El costo: el modelo rinde algo peor en train.</p>
+<p>La Clase 5 (pág. 3) ubica la regularización entre tres métodos de ajuste del modelo: selección de características, regularización y reducción de dimensionalidad.</p>
+<h3>Fórmulas clave</h3>
+\[ RSS_{Ridge} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda\sum_{j=1}^{p}\beta_j^2 \qquad \hat\beta_{Ridge} = \left(X^\top X + \lambda I\right)^{-1}X^\top y \]
+<ul>
+  <li>\(\lambda = 0\): regresión lineal clásica.</li>
+  <li>\(\lambda\to\infty\): los coeficientes tienden a cero y el modelo predice la media de train.</li>
+  <li>\(\lambda\) no se aplica al intercepto \(\beta_0\) (Clase 5, pág. 8). La suma empieza en \(j=1\).</li>
+  <li>\(\lambda\) se elige, por lo general, con validación cruzada.</li>
+</ul>
+<p>Desventaja (Clase 5, pág. 10): usa todos los predictores. No lleva ningún coeficiente exactamente a cero.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando el modelo tiene varianza alta y todas las variables aportan algo. Conviene escalar antes, porque la penalización depende de la magnitud de cada coeficiente.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> pipeline con <code>StandardScaler</code> y <code>RidgeCV</code> (\(\alpha\) entre \(10^{-4}\) y \(10^{6}\)). La validación cruzada eligió \(\alpha\) = 67,48. RMSE en test 6,51, peor que la regresión lineal (6,43). Sin varianza que corregir, regularizar solo agregó sesgo.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t7">
+<h2>2.7 Lasso (L1) y comparación L1 vs L2</h2>
+<p class="fuentes">PDF principal §2.5.3-2.5.4 (págs. 27-28); Clase 5 (págs. 11-15); notebook <i>Regularizacion2.ipynb</i>.</p>
+<h3>Definición</h3>
+<p><b>Lasso</b> (<i>Least Absolute Shrinkage and Selection Operator</i>) penaliza la suma de los valores absolutos de los coeficientes: la norma L1.</p>
+<h3>Intuición</h3>
+<p>Lasso fuerza algunos coeficientes a <b>exactamente cero</b>: hace selección de variables automática. Ridge achica todos pero no anula ninguno.</p>
+<p>La explicación es geométrica. Minimizar el error con una restricción sobre los coeficientes equivale a buscar dónde las curvas de nivel del RSS (elipses) tocan la región permitida. En Ridge la región es un círculo, sin puntas: el contacto rara vez cae en un eje. En Lasso es un rombo con vértices sobre los ejes: el contacto suele caer en un vértice, y ahí algún \(\beta_j = 0\).</p>
+<figure class="chica">
+<img src="img/pdf_fig13_p28.png" alt="L1 L2">
+<figcaption>Curvas de nivel de la pérdida y regiones de restricción de Lasso (rombo) y Ridge (círculo).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 28, Figura 13.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ RSS_{Lasso} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda\sum_{j=1}^{p}|\beta_j| \]
+<p>Lasso no tiene solución cerrada. Se resuelve con el método del subgradiente o <i>coordinate descent</i>.</p>
+\[ \text{Ridge: } \sum_{j=1}^{p}\beta_j^2 \le t \ (\text{círculo}) \qquad \text{Lasso: } \sum_{j=1}^{p}|\beta_j| \le t \ (\text{rombo}) \]
+<figure class="chica">
+<img src="img/nb_reg2_c48_1.png" alt="Coef vs alpha">
+<figcaption>Coeficientes de un modelo en función de la regularización: todos tienden a cero al crecer \(\alpha\).<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/Regularizacion2.ipynb, celda 49.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Lasso: se sospecha que pocas variables son relevantes, o se quiere seleccionar variables. Ridge: todas las variables influyen algo y se quiere reducir varianza.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>LassoCV</code> (\(\alpha\) entre \(10^{-4}\) y \(10^{2}\), 5 particiones) eligió \(\alpha\) = 0,111. Anuló los coeficientes de <code>CRIM</code>, <code>NOX</code> y <code>RAD</code>; <code>RAD</code> estaba muy correlacionada con <code>TAX</code> (0,90). RMSE en test 6,48. Al barrer \(\alpha\), Ridge achicó todos los coeficientes sin anular ninguno, mientras Lasso los llevó a cero hasta predecir solo el promedio. El RMSE de test nunca bajó: no apareció la curva en U de un modelo sobreajustado.</p>
+<figure>
+<img src="img/nb_tp1_c130_1.png" alt="Ridge Lasso TP1">
+<figcaption>Coeficientes y RMSE de train y test según \(\alpha\) para Ridge y Lasso en el TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 131.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u2-t8">
+<h2>2.8 Normas Lp y ElasticNet</h2>
+<p class="fuentes">PDF principal §2.5.5-2.5.6 (págs. 28-30); Clase 5 (págs. 13 y 16).</p>
+<h3>Definición</h3>
+<p>Ridge y Lasso son casos particulares de la regularización con <b>norma Lp</b>. <b>ElasticNet</b> combina las penalizaciones L1 y L2.</p>
+<h3>Intuición</h3>
+<p>Cada \(p\) define una "bola" distinta en el espacio de parámetros. A medida que sube el exponente, la figura pasa de rombo a círculo y tiende a un cuadrado.</p>
+<ul>
+  <li>\(p=2\): Ridge (círculo).</li>
+  <li>\(p=1\): Lasso (rombo con esquinas en los ejes).</li>
+  <li>\(0&lt;p&lt;1\): puntas más afiladas, más esparsidad, problema no convexo.</li>
+  <li>\(p&gt;2\): castiga más los coeficientes grandes, sin esparsidad.</li>
+</ul>
+<p>ElasticNet hace selección de variables como Lasso y evita uno de sus problemas: la selección al azar entre variables correlacionadas.</p>
+<figure class="chica">
+<img src="img/pdf_fig14_p30.png" alt="Bolas p">
+<figcaption>Bolas de la norma Lp para distintos valores de \(p\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 30, Figura 14.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \lVert\beta\rVert_p = \left(\sum_{j=1}^{p}|\beta_j|^p\right)^{1/p} \qquad \min_\beta\left\{\sum_{i=1}^{n}(y_i - x_i^\top\beta)^2 + \lambda\lVert\beta\rVert_p^p\right\} \]
+\[ RSS_{ElasticNet} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda_1\sum_{j=1}^{p}|\beta_j| + \lambda_2\sum_{j=1}^{p}\beta_j^2 \]
+<p>Forma de scikit-learn (Clase 5, pág. 16), con <code>l1_ratio</code> como la proporción de Lasso:</p>
+\[ \frac{1}{2\,n_{samples}}\lVert y - Xw\rVert_2^2 + \alpha\cdot l1\_ratio\cdot\lVert w\rVert_1 + 0{,}5\cdot\alpha\,(1 - l1\_ratio)\,\lVert w\rVert_2^2 \]
+<h3>Cuándo se usa</h3>
+<p>ElasticNet: se quiere selección de variables y hay predictores correlacionados.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>ElasticNetCV</code> con \(\alpha\) entre \(10^{-3}\) y \(10^{6}\) y <code>l1_ratio</code> en {0,1; 0,5; 0,7; 0,9; 0,95; 0,99}, 10 particiones. Quedó afuera <code>l1_ratio</code> = 0 porque equivale a Ridge y daba problemas de convergencia. Eligió \(\alpha\) = 0,148 y <code>l1_ratio</code> = 0,5, anuló <code>NOX</code> y <code>RAD</code>. RMSE en test 6,48.</p>
+<p>Comparación final del TP1, ordenada por RMSE en test:</p>
+<table>
+<tr><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">\(R^2\)</th></tr>
+<tr><td>LinearRegression</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD batch</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD estocástico</td><td class="n">4,1891</td><td class="n">6,4359</td><td class="n">0,6163</td></tr>
+<tr><td>GD mini-batch</td><td class="n">4,2114</td><td class="n">6,4559</td><td class="n">0,6140</td></tr>
+<tr><td>ElasticNet</td><td class="n">4,2167</td><td class="n">6,4774</td><td class="n">0,6114</td></tr>
+<tr><td>Lasso</td><td class="n">4,2354</td><td class="n">6,4793</td><td class="n">0,6112</td></tr>
+<tr><td>Ridge</td><td class="n">4,2078</td><td class="n">6,5089</td><td class="n">0,6076</td></tr>
+</table>
+<p>Se eligió <code>LinearRegression</code>: menor RMSE, solución exacta y sin hiperparámetros. Entre el mejor y el peor hay 0,08 de RMSE (unos 80 dólares sobre un error típico de 6400). Con diferencias así, otra partición podría cambiar el orden.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u2">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u3">
+<h1>Unidad 3 · Modelos lineales para clasificación</h1>
+<p class="fuentes">Fuentes: PDF principal §1.7 y caps. 3 a 6 (págs. 17-18 y 30-47); <i>U3_Clase 6 - Data Leakage.pdf</i>; <i>U3_Clase 7 - Modelos lineales para Clasificación.pdf</i>; <i>U3_Clase 8 - Metricas de Clasificación.pdf</i>; <i>U3_Clase 9 - Balanceo de Clases.pdf</i>; <i>U3_Clase 10 - Explicabilidad de Modelos.pdf</i>; notebooks <i>RegresionLogistica.ipynb</i>, <i>Balance.ipynb</i>, <i>SHAP completo.ipynb</i>. TP2, ítems 1, 2, 3 y 5.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u3-t1"><span class="t">3.1 Fuga de datos (data leakage)</span><span class="pg">34</span></a></li>
+<li class="ix-tema"><a href="#u3-t2"><span class="t">3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</span><span class="pg">35</span></a></li>
+<li class="ix-tema"><a href="#u3-t3"><span class="t">3.3 Regresión logística: sigmoide, odds y logit</span><span class="pg">36</span></a></li>
+<li class="ix-tema"><a href="#u3-t4"><span class="t">3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</span><span class="pg">37</span></a></li>
+<li class="ix-tema"><a href="#u3-t5"><span class="t">3.5 Problemas multiclase: OvA, OvO y softmax</span><span class="pg">38</span></a></li>
+<li class="ix-tema"><a href="#u3-t6"><span class="t">3.6 Matriz de confusión, accuracy, recall, precision y F1</span><span class="pg">39</span></a></li>
+<li class="ix-tema"><a href="#u3-t7"><span class="t">3.7 Promedios micro, macro y ponderado; métricas personalizadas</span><span class="pg">41</span></a></li>
+<li class="ix-tema"><a href="#u3-t8"><span class="t">3.8 Curva ROC y AUC</span><span class="pg">42</span></a></li>
+<li class="ix-tema"><a href="#u3-t9"><span class="t">3.9 Balanceo de clases</span><span class="pg">43</span></a></li>
+<li class="ix-tema"><a href="#u3-t10"><span class="t">3.10 Explicabilidad de modelos y SHAP</span><span class="pg">45</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u3-t1">
+<h2>3.1 Fuga de datos (data leakage)</h2>
+<p class="fuentes">PDF principal §1.7 (págs. 17-18); Clase 6 (págs. 3-15).</p>
+<div class="nota"><b>Nota.</b> El PDF principal ubica la fuga de datos en el capítulo 1. La cursada la da en la Unidad 3 (Clase 6). El contenido coincide.</div>
+<h3>Definición</h3>
+<p>Hay fuga de datos cuando el entrenamiento usa información que no estará disponible al predecir en producción. Otra forma: se introduce información sobre la etiqueta que no sería accesible en el uso real.</p>
+<h3>Intuición</h3>
+<p>El modelo parece excelente en train, y a veces también en validación o test. En producción rinde mal o no se puede usar. Ejemplos de las fuentes:</p>
+<ul>
+  <li>La etiqueta incluida como variable: la predicción es perfecta, pero en producción esa variable no existe.</li>
+  <li>Consumo eléctrico entrenado con temperatura real, cuando en producción solo hay pronósticos de temperatura.</li>
+  <li>Duración total de la sesión para predecir si un usuario se va: contiene información del futuro. Se reemplaza por "páginas vistas hasta ahora".</li>
+  <li>Número de cuenta bancaria, que solo se llena después de abrir la cuenta (Clase 6, pág. 9).</li>
+  <li>Variable "se operó de esa enfermedad" para diagnosticar la enfermedad (Clase 6, pág. 10).</li>
+  <li>Radiografías guardadas en carpetas por diagnóstico, cuyo nombre se filtra como variable (PDF, pág. 17).</li>
+</ul>
+<h3>Contaminación train-test</h3>
+<p>Otro tipo de fuga: el preprocesamiento usa datos de validación o test. Ejemplo: ajustar un imputador antes de <code>train_test_split</code>. Se excluyen los datos de validación de todo ajuste, incluido el del preprocesamiento.</p>
+<h3>Fórmulas clave: prevención</h3>
+<ul>
+  <li>Dividir bien train y test. Usar <i>pipelines</i> de scikit-learn para los <code>fit</code>.</li>
+  <li>Verificar que cada variable esté disponible en tiempo real; si no, quitarla.</li>
+  <li>Si una variable con fuga no se puede quitar (la temperatura), comparar el error de predicción con el error del pronóstico.</li>
+  <li>Añadir ruido a las variables puede volver al modelo más robusto.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>En cada decisión de preparación y en cada variable. La Clase 11 agrega que AutoML no protege de la fuga: si hay una columna con información del futuro, la va a explotar.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> train y test (80/20) se separaron antes de escalar o imputar. El escalador, el KNNImputer y los CatBoost de imputación se ajustaron solo con train.</p>
+<p><b>TP2:</b> se quitó <code>RainfallTomorrow</code>: a las 23:59 no se conoce y <code>RainTomorrow</code> es exactamente <code>RainfallTomorrow &gt; 1</code>. El corte fue por fecha (70 % train, 15 % validación, 15 % test), porque el <code>RainToday</code> de un día es el <code>RainTomorrow</code> del anterior: un corte al azar le daría a train respuestas del test. No se interpoló entre días vecinos, porque usaría el valor del día siguiente.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t2">
+<h2>3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</h2>
+<p class="fuentes">PDF principal cap. 3 intro, §3.1-3.2 (págs. 30-31); Clase 7 (págs. 2-14).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Binaria:</b> dos clases posibles ([0, 1] o [Sí, No]). La variable "es o no es".</li>
+  <li><b>Multiclase:</b> más de dos categorías. Ejemplo: tipo de flor (setosa, versicolor, virginica).</li>
+</ul>
+<p>El objetivo primario de un clasificador es estimar la <b>probabilidad</b> de pertenencia a cada clase. Después se aplica una función que la convierte en clase.</p>
+<h3>Intuición: por qué no alcanza la regresión lineal</h3>
+<p>Con \(y\in\{0,1\}\) se puede ajustar una recta y clasificar con un umbral (\(\hat y \ge 0{,}5\)). Problemas:</p>
+<ul>
+  <li><b>Interpretabilidad:</b> \(\hat y\) va de \(-\infty\) a \(\infty\); no es una probabilidad.</li>
+  <li><b>Robustez:</b> un outlier mueve mucho la recta y el umbral (Clase 7, pág. 12).</li>
+  <li><b>Mal ajuste:</b> el MSE no está pensado para clasificar.</li>
+  <li><b>Solo binario:</b> con tres o más clases, asignar 0, 1, 2 inventa un orden (el mismo problema de la codificación ordinal).</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ \hat y = x^\top\beta \qquad \text{clase} = \begin{cases}1 & \hat y \ge 0{,}5\\ 0 & \hat y &lt; 0{,}5\end{cases} \]
+<h3>Cuándo se usa</h3>
+<p>La regresión lineal como clasificador solo sirve para motivar la regresión logística. La salida necesita una función que la restrinja a [0, 1].</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t3">
+<h2>3.3 Regresión logística: sigmoide, odds y logit</h2>
+<p class="fuentes">PDF principal §3.2-3.6 (págs. 31-34); Clase 7 (págs. 15-21); notebook <i>RegresionLogistica.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>regresión logística</b> modela la probabilidad de la clase 1 como una sigmoide aplicada a una combinación lineal de las variables.</p>
+<h3>Intuición</h3>
+<p>El proceso tiene tres pasos (Clase 7, pág. 16): una combinación lineal \(z = X\beta\) en los reales, una sigmoide que la lleva a [0, 1] y una función de decisión con un umbral, que no tiene por qué ser 0,5.</p>
+<p>Las <b>chances (odds)</b> llevan la probabilidad de [0, 1] a \([0, \infty)\). El <b>logaritmo de las chances (logit)</b> las lleva a todos los reales. Por eso el logit se puede igualar a una combinación lineal. Se llama "regresión" porque es una regresión lineal múltiple sobre el logit. Diferencia con la lineal: el logit real de cada dato no se conoce, así que el RSS no sirve para ajustar.</p>
+<figure class="chica">
+<img src="img/pdf_fig15_p32.png" alt="Sigmoide">
+<figcaption>Función sigmoidea.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 32, Figura 15.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \sigma(z) = \frac{1}{1+e^{-z}} \qquad P(y=1\mid x) = \sigma(x^\top\beta) = \frac{1}{1+e^{-x^\top\beta}} \]
+\[ \text{Odds} = \frac{P(y=1\mid x)}{1-P(y=1\mid x)} \qquad \text{logit}(p) = \log\frac{p}{1-p} = x^\top\beta \]
+<p>Ejemplos: \(p = 0{,}8\) da odds de 4 ("4 a 1 a favor"). \(p = 0{,}9\) da 9; \(p = 0{,}5\) da 1 (Clase 7, pág. 20).</p>
+<p><b>Frontera de decisión:</b> con umbral 0,5, \(\sigma(x^\top\beta) = 0{,}5 \Rightarrow x^\top\beta = 0\). Ese hiperplano separa las clases: si \(x^\top\beta &gt; 0\), \(\hat y = 1\). La decisión es lineal aunque el modelo prediga probabilidades. Para cualquier otro umbral la frontera también es un hiperplano, con otro término independiente (Clase 7, pág. 21).</p>
+<div class="nota"><b>Nota.</b> En la pág. 32 el PDF principal escribe la regla como "1 si \(\hat y \ge\) umbral; 0 si \(\hat y &lt; 1-\) umbral". Con un umbral distinto de 0,5 quedaría un hueco sin clase. En la pág. 33 el mismo PDF usa la forma simétrica: 1 si \(P \ge 0{,}5\) y 0 si \(P &lt; 0{,}5\). La Clase 7 (pág. 18) usa un único umbral.</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig16_p34.png" alt="Frontera">
+<figcaption>Frontera de decisión lineal \(x^\top\beta = 0\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 34, Figura 16.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_logreg_c37_1.png" alt="Sigmoide ajustada">
+<figcaption>Sigmoide ajustada a una variable binaria (<i>household</i> según <i>al</i>).<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/RegresionLogistica.ipynb, celda 38.</span></figcaption>
+</figure>
+</div>
+<figure class="chica">
+<img src="img/nb_logreg_c13_1.png" alt="Probabilidades y recta">
+<figcaption>Probabilidad de clase 1 en el plano y recta de decisión de una regresión logística.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/RegresionLogistica.ipynb, celda 14.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Clasificación binaria con un modelo simple e interpretable, que además entrega probabilidades. Su límite es la frontera lineal.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 2):</b> dos regresiones logísticas: una por defecto y otra con <code>class_weight='balanced'</code>. Con la proporción de clases del TP, equivocarse en un día de lluvia pesa unas 3,4 veces más que en uno seco. El grupo concluyó que optimizar no mejora la logística porque su límite es separar las clases con un hiperplano.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t4">
+<h2>3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</h2>
+<p class="fuentes">PDF principal §3.7 (págs. 34-37); Clase 7 (págs. 23-29).</p>
+<h3>Definición</h3>
+<p>Los coeficientes de la regresión logística se estiman por <b>máxima verosimilitud</b>: se buscan los \(\beta\) que hacen más probable observar los datos. Equivale a minimizar la <b>entropía cruzada binaria</b> (<i>log loss</i>, BCE).</p>
+<h3>Intuición</h3>
+<p>Cada observación es un ensayo de Bernoulli. La verosimilitud total es el producto de las probabilidades de cada dato. El logaritmo convierte el producto en suma. Como minimizar es más simple, se minimiza el opuesto.</p>
+<p>La BCE castiga la seguridad equivocada. Si \(y=1\) y el modelo predice \(\hat y\to 0\), la pérdida \(-\log\hat y\) se dispara. Si \(y=0\) y \(\hat y\to 1\), se dispara \(-\log(1-\hat y)\).</p>
+<figure class="chica">
+<img src="img/pdf_fig17_p36.png" alt="BCE">
+<figcaption>Entropía cruzada binaria para \(y = 1\) y \(y = 0\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 36, Figura 17.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ L(\beta) = \prod_{i=1}^{n}\sigma(\beta^T x^{(i)})^{y^{(i)}}\left(1-\sigma(\beta^T x^{(i)})\right)^{1-y^{(i)}} \]
+\[ J(\beta) = -\frac{1}{n}\sum_{i=1}^{n}\left[y^{(i)}\log\hat y^{(i)} + (1-y^{(i)})\log(1-\hat y^{(i)})\right] \]
+<p>Regularización: \(J_{reg}(\beta) = J(\beta) + \lambda R(\beta)\), con \(R = \lVert\beta\rVert_2^2\) (Ridge) o \(\lVert\beta\rVert_1\) (Lasso).</p>
+<p>No hay solución cerrada: se usa gradiente descendiente. Usando \(g'(z) = g(z)(1-g(z))\), el gradiente queda:</p>
+\[ \frac{\partial J(\theta)}{\partial\theta_j} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right)x_j^{(i)} \qquad \beta^{(t+1)} = \beta^{(t)} - \alpha\,\nabla J(\beta^{(t)}) \]
+<h3>Cuándo se usa</h3>
+<p>Al entrenar cualquier clasificador binario probabilístico. La BCE es también la pérdida habitual de las redes neuronales para clasificación binaria.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 4):</b> en scikit-learn la regularización se controla con <code>C</code>, la <b>inversa</b> de la fuerza del castigo: con <code>C</code> chico los coeficientes se achican mucho. <code>l1_ratio</code> elige el tipo: 0 es L2, 1 es L1. Con <code>C</code> = 0,001 el AUC de validación cae a 0,853 con L2 y a 0,846 con L1. Desde <code>C</code> = 1 todas las combinaciones balanceadas dan 0,85639: no había sobreajuste que frenar.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t5">
+<h2>3.5 Problemas multiclase: OvA, OvO y softmax</h2>
+<p class="fuentes">PDF principal §3.1 y §3.8 (págs. 31 y 37-39); Clase 7 (págs. 34-36).</p>
+<h3>Definición</h3>
+<p>En multiclase se asigna cada observación a una de \(K &gt; 2\) clases y se estima la probabilidad de cada una. Estrategias:</p>
+<ul>
+  <li><b>One-vs-All (OvA, One-vs-Rest):</b> un clasificador por clase contra el resto.</li>
+  <li><b>One-vs-One (OvO):</b> un clasificador por cada par de clases.</li>
+  <li><b>Multinomial:</b> se adapta la función de activación y de costo. Es la regresión logística <b>softmax</b>.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La softmax generaliza la sigmoide. Recibe un puntaje (logit) por clase y devuelve una distribución de probabilidad: valores entre 0 y 1 que suman 1. El target se codifica como vector <i>one-hot</i>.</p>
+<figure class="chica">
+<img src="img/pdf_fig18_p38.png" alt="Softmax OvR">
+<figcaption>Clasificación multiclase: softmax (izquierda) y One-vs-Rest con tres fronteras (derecha).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 38, Figura 18.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \text{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}} \qquad 0\le\text{softmax}(z)_k\le 1,\quad \sum_{k=1}^{K}\text{softmax}(z)_k = 1 \]
+\[ J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\sum_{k=1}^{K}y_k^{(i)}\log\hat y_k^{(i)} \qquad (\text{entropía cruzada categórica}) \]
+<h3>Cuándo se usa</h3>
+<p>Cuando el target tiene más de dos clases: señales de tránsito, cepas de vino, detección de objetos, análisis de sentimiento (Clase 7, pág. 13).</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t6">
+<h2>3.6 Matriz de confusión, accuracy, recall, precision y F1</h2>
+<p class="fuentes">PDF principal §4.1-4.5 (págs. 39-42); Clase 8 (págs. 2-13).</p>
+<h3>Definición</h3>
+<p>La <b>matriz de confusión</b> cruza la clase real con la predicha. En binaria tiene cuatro celdas:</p>
+<ul>
+  <li><b>TP</b> (verdadero positivo): predijo lluvia y llovió.</li>
+  <li><b>FP</b> (falso positivo, error tipo 1): predijo lluvia y no llovió.</li>
+  <li><b>FN</b> (falso negativo, error tipo 2): predijo que no llovía y llovió.</li>
+  <li><b>TN</b> (verdadero negativo): predijo que no llovía y no llovió.</li>
+</ul>
+<p>En multiclase la matriz es de \(K\times K\).</p>
+<figure class="chica">
+<img src="img/pdf_fig19_p39.png" alt="Matriz confusion">
+<figcaption>Matriz de confusión binaria.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 39, Figura 19.</span></figcaption>
+</figure>
+<h3>Intuición</h3>
+<p>La matriz muestra cuánto acierta el modelo y <b>cómo</b> se equivoca. El costo de un FP o un FN depende del contexto. En medicina, un FN (no detectar una enfermedad) suele ser más grave. En un filtro de spam, un FP (mandar a spam un correo legítimo) molesta más.</p>
+<ul>
+  <li><b>Accuracy:</b> aciertos sobre el total. Engaña con clases desbalanceadas: con 95 % de negativos, predecir siempre "negativo" da 95 %.</li>
+  <li><b>Recall</b> (sensibilidad, TPR): de los positivos reales, cuántos detectó. Predecir siempre positivo da recall 1.</li>
+  <li><b>Precision:</b> de los predichos positivos, cuántos lo son. Un modelo conservador tiene precisión alta y recall bajo.</li>
+  <li><b>F1:</b> media armónica de precision y recall. Castiga que cualquiera de las dos sea baja.</li>
+</ul>
+<p>Recall, precision y F1 se calculan <b>por clase</b>: hay dos recalls, uno por clase. Accuracy es una sola para todo el conjunto (Clase 8, pág. 12).</p>
+<h3>Fórmulas clave</h3>
+\[ Accuracy = \frac{TP+TN}{TP+TN+FP+FN} \qquad Recall = \frac{TP}{TP+FN} \qquad Precision = \frac{TP}{TP+FP} \]
+\[ F1 = 2\cdot\frac{Precision\cdot Recall}{Precision+Recall} = \frac{2TP}{2TP+FP+FN} \]
+<h3>Cuándo se usa</h3>
+<table>
+<tr><th>Situación</th><th>Métrica</th></tr>
+<tr><td>Dataset balanceado; importan TP y TN</td><td>Accuracy</td></tr>
+<tr><td>Los FP son mucho más costosos</td><td>Precision</td></tr>
+<tr><td>Los FN son mucho más costosos</td><td>Recall</td></tr>
+<tr><td>Importan FP y FN; datos desbalanceados</td><td>F1</td></tr>
+</table>
+<p>F1 y accuracy dan el mismo peso a FP y FN.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> clase positiva "llueve mañana". Además se calculó la especificidad (recall de la clase 0). Con umbral 0,5, en test:</p>
+<table>
+<tr><th>Modelo</th><th class="n">Accuracy</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">FN</th></tr>
+<tr><td>Logística sin balancear</td><td class="n">0,832</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td><td class="n">2.563</td></tr>
+<tr><td>Logística balanceada</td><td class="n">0,772</td><td class="n">0,765</td><td class="n">—</td><td class="n">0,614</td><td class="n">1.182</td></tr>
+</table>
+<p>El accuracy del modelo sin balancear es alto porque acierta casi todos los días secos, que son mayoría. Se le escapa más de la mitad de las lluvias. Un FN significa salir sin paraguas un día que llueve.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c87_1.png" alt="Matrices TP2">
+<figcaption>Matrices de confusión en test de las dos regresiones logísticas del TP2 (umbral 0,5).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 88.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t7">
+<h2>3.7 Promedios micro, macro y ponderado; métricas personalizadas</h2>
+<p class="fuentes">PDF principal §4.6-4.7 (págs. 42-43); Clase 8 (págs. 14-16).</p>
+<h3>Definición</h3>
+<p>Como precision, recall y F1 salen por clase, se resumen con un promedio. También se pueden diseñar métricas propias a partir de TP, FP, FN y TN.</p>
+<h3>Intuición</h3>
+<ul>
+  <li><b>Micro:</b> suma TP, FP y FN de todas las clases y calcula una vez. Pesa más las clases grandes.</li>
+  <li><b>Macro:</b> calcula por clase y promedia. Todas pesan igual: útil para ver las clases minoritarias.</li>
+  <li><b>Ponderado:</b> promedia por clase con peso proporcional a su cantidad de muestras.</li>
+</ul>
+<p>Una métrica personalizada alinea la optimización con el objetivo del negocio: costos asimétricos, desbalance fuerte o requisitos regulatorios.</p>
+<h3>Fórmulas clave</h3>
+\[ Precision_{micro} = \frac{\sum_i TP_i}{\sum_i (TP_i+FP_i)} \qquad Recall_{micro} = \frac{\sum_i TP_i}{\sum_i (TP_i+FN_i)} \]
+\[ Precision_{macro} = \frac{1}{N}\sum_i Precision_i \qquad Precision_{weighted} = \sum_i w_i\,Precision_i,\quad w_i = \frac{n_i}{\sum_j n_j} \]
+<p>Lo mismo vale para recall y F1. Ejemplos de métricas personalizadas:</p>
+\[ \text{Métrica} = \frac{TP - \alpha\,FP - \beta\,FN}{TP+FP+FN} \qquad Precision_{ext} = \frac{TP+\gamma\,TN}{TP+FP+\gamma\,TN} \qquad \text{Métrica}_{custom} = f(TP, FP, FN, TN) \]
+<h3>Cuándo se usa</h3>
+<p>Macro: importan las clases chicas. Micro: importa el total de aciertos. Ponderado: balance entre ambos. Personalizadas: los costos de los errores no son simétricos.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t8">
+<h2>3.8 Curva ROC y AUC</h2>
+<p class="fuentes">PDF principal §4.8 (págs. 43-45); Clase 8 (págs. 17-23); notebook <i>Curva ROC - AUC.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>curva ROC</b> grafica la tasa de verdaderos positivos (TPR) contra la de falsos positivos (FPR) al variar el umbral de decisión entre 0 y 1. El <b>AUC</b> es el área bajo esa curva.</p>
+<h3>Intuición</h3>
+<p>El modelo de probabilidad es el mismo, pero cada umbral es un clasificador distinto: un punto de la curva. Umbral 0: todo positivo, punto (1, 1). Umbral 1: todo negativo, punto (0, 0). El clasificador perfecto está en (0, 1): sin FP ni FN. La diagonal equivale a tirar una moneda. El punto (1, 0) es un clasificador totalmente erróneo.</p>
+<p>Pasos (Clase 8, pág. 18): entrenar, obtener probabilidades en validación y, para cada umbral, calcular TPR y FPR.</p>
+<figure class="chica">
+<img src="img/pdf_fig20_p44.png" alt="ROC">
+<figcaption>Ejemplo de curva ROC: buena, mala y azar.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 44, Figura 20.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ TPR = \frac{TP}{TP+FN} \qquad FPR = \frac{FP}{FP+TN} \]
+<ul>
+  <li>AUC = 1: clasificación perfecta.</li>
+  <li>AUC = 0,5: igual que el azar.</li>
+  <li>AUC &lt; 0,5: peor que el azar.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Para comparar modelos sin depender del umbral y para elegir el umbral. Un AUC alto debe acompañarse con la optimización del umbral, que suele venir fijado en 0,5.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> las dos logísticas tienen casi el mismo AUC en test (0,850 sin balancear y 0,851 balanceada): ordenan los días igual y solo cambia dónde cae el corte. El umbral se trató como hiperparámetro: se eligió en validación, como el punto de la curva más cercano a (0, 1). Dio 0,193 sin balancear y 0,458 balanceado.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c91_1.png" alt="ROC umbral">
+<figcaption>Curvas ROC en validación con el umbral elegido marcado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 92.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t9">
+<h2>3.9 Balanceo de clases</h2>
+<p class="fuentes">PDF principal cap. 5 (págs. 45-46); Clase 9 (págs. 2-8); notebook <i>Balance.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Hay <b>desbalance</b> cuando una clase tiene muchos más datos que otra. Es común en fraude ("no fraude" domina) y diagnóstico médico.</p>
+<h3>Intuición</h3>
+<p>El modelo reduce el costo global. Le conviene reducir el error de la clase grande y descuidar la chica: queda sesgado hacia la mayoritaria. Con 95 % de clase 0, predecir siempre 0 da 95 % de exactitud sin aprender nada.</p>
+<h3>Fórmulas clave: técnicas</h3>
+<ul>
+  <li><b>Undersampling:</b> descartar observaciones de la clase mayoritaria en train. Puede perder información.</li>
+  <li><b>Oversampling:</b> replicar o sintetizar observaciones de la minoritaria (Random Oversampling, SMOTE).</li>
+  <li><b>Ponderación de clases:</b> pesos mayores a los errores de la minoritaria en la función de costo (<code>class_weight</code> en scikit-learn).</li>
+  <li><b>Datos sintéticos:</b> SMOTE, ADASYN, Borderline-SMOTE.</li>
+  <li><b>Ajuste del umbral:</b> por ejemplo, clase 1 si \(p &gt; 0{,}3\) en vez de \(p &gt; 0{,}5\).</li>
+</ul>
+<p><b>SMOTE</b> (Clase 9, pág. 5): toma puntos al azar de la clase minoritaria, busca sus \(k\) vecinos más cercanos y genera muestras nuevas en algún punto entre cada par. Repite hasta llegar a la cantidad deseada.</p>
+<p>Métricas: accuracy no sirve. Conviene recall, precision, F1 o una métrica personalizada.</p>
+<figure class="chica">
+<img src="img/pdf_fig21_p46.png" alt="Antes y despues de balancear">
+<figcaption>Conjunto de entrenamiento antes y después de balancear por oversampling de la clase B.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 46, Figura 21.</span></figcaption>
+</figure>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_balance_c25_1.png" alt="Sin resampleo">
+<figcaption>Frontera de la logística sin resampleo.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/Balance.ipynb, celda 26.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_balance_c30_1.png" alt="Con SMOTE">
+<figcaption>Frontera de la logística después de SMOTE.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/Balance.ipynb, celda 31.</span></figcaption>
+</figure>
+</div>
+<p>En ese notebook, la clase minoritaria (25 de 200 casos de test) pasa de recall 0,40 y precision 0,83 sin resampleo a recall 0,80 y precision 0,41 con SMOTE. El F1 queda en 0,54 en ambos casos.</p>
+<h3>Cuándo se usa</h3>
+<p>Siempre que una clase sea mucho más chica, y solo sobre el conjunto de entrenamiento.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> llueve el 22,5 % de los días: predecir siempre "no llueve" acierta el 77,5 %. Por eso se compararon modelos con AUC, recall y F1. Se usó <code>class_weight='balanced'</code> en la logística. La red neuronal no usó pesos por clase: compensó el desbalance con el umbral elegido en validación.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c43_1.png" alt="Clases TP2">
+<figcaption>Cantidad de días de cada clase de <code>RainTomorrow</code> en train.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 44.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u3-t10">
+<h2>3.10 Explicabilidad de modelos y SHAP</h2>
+<p class="fuentes">PDF principal cap. 6 (pág. 47); Clase 10 (págs. 2-21); notebook <i>SHAP completo.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>explicabilidad</b> es la capacidad de describir, entender y justificar las decisiones de un modelo. Regresión lineal y árboles son <i>white-box</i>. Redes profundas y ensambles suelen ser <i>black-box</i>.</p>
+<p><b>SHAP</b> (<i>SHapley Additive exPlanations</i>) se basa en teoría de juegos: asigna a cada variable una contribución a cada predicción.</p>
+<h3>Intuición</h3>
+<p>Un modelo que no se puede interpretar es difícil de auditar y puede perpetuar sesgos. En algunos dominios hay regulaciones que exigen justificar decisiones automáticas.</p>
+<p>SHAP parte de un <b>valor base</b> y suma la contribución de cada variable. En regresión el valor base es la media del target. En clasificación es la media del logaritmo de las chances de la clase positiva (Clase 10, pág. 6). Sirve para chequear que el modelo use variables razonables y para detectar relaciones sospechosas, por ejemplo una fuga. SHAP describe lo que hace el modelo, no la relación causal real.</p>
+<ul>
+  <li><b>Interpretabilidad local:</b> explica una predicción puntual (gráficos <i>force</i> y <i>waterfall</i>).</li>
+  <li><b>Interpretabilidad global:</b> resume todo el conjunto de test (barras de importancia media y <i>beeswarm</i>).</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ p(\text{casa}_1) = b + \text{shapley}_A(\text{casa}_1) + \text{shapley}_B(\text{casa}_1) + \text{shapley}_C(\text{casa}_1) \]
+<p>Otros métodos que nombra el PDF: importancia de características (reducción de impureza en árboles), LIME, gráficos de dependencia parcial (PDP) y contrafactuales. En la materia se usa SHAP.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_shapc_c36_1.png" alt="Waterfall">
+<figcaption>Gráfico waterfall: cómo cada variable mueve una predicción desde el valor base.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/SHAP completo.ipynb, celda 37.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_shapc_c45_1.png" alt="Beeswarm">
+<figcaption>Gráfico beeswarm: cada punto es una observación; el color es el valor de la variable.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/SHAP completo.ipynb, celda 46.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Después de entrenar, para justificar decisiones, auditar el modelo y comunicar resultados.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 5):</b> SHAP sobre la logística balanceada. El valor base fue −0,42 en log-odds (probabilidad 0,40).</p>
+<p><b>Local:</b> en Albury el 29/04/2016 el modelo acertó con probabilidad 0,913. De los 2,77 que sube la predicción, 2,39 vienen de <code>Humidity3pm</code>. En Albury el 17/04/2016 llovió y el modelo dio 0,109: humedad, ráfagas y presión de la tarde no mostraban señales de lluvia.</p>
+<p><b>Global:</b> las cuatro variables más importantes son <code>Humidity3pm</code> (0,998), <code>Pressure3pm</code> (0,926), <code>Pressure9am</code> (0,597) y <code>WindGustSpeed</code> (0,581). Suman cerca del 60 % de la importancia total.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_tp2_c128_1.png" alt="Waterfall TP2">
+<figcaption>Waterfall del día acertado (Albury, 29/04/2016).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 129.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_tp2_c135_1.png" alt="Beeswarm TP2">
+<figcaption>Beeswarm de la logística sobre test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 136.</span></figcaption>
+</figure>
+</div>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u3">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u4">
+<h1>Unidad 4 · Comparación de modelos y ajuste fino</h1>
+<p class="fuentes">Fuentes: PDF principal §1.6.3 y caps. 7-8 (págs. 14-16 y 48-52); <i>U1_Clase 2 - Introducción AA1.pdf</i>; <i>U4_Clase 11 - Selección y validación de modelos.pdf</i>; notebooks de <i>U4_notebooks</i>. TP1 (optimización y comparación) y TP2, ítems 3, 4, 6 y 8.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u4-t1"><span class="t">4.1 Validación cruzada: train-test split, k-folds y LOO</span><span class="pg">47</span></a></li>
+<li class="ix-tema"><a href="#u4-t2"><span class="t">4.2 Modelos baseline</span><span class="pg">48</span></a></li>
+<li class="ix-tema"><a href="#u4-t3"><span class="t">4.3 Criterios para comparar modelos</span><span class="pg">49</span></a></li>
+<li class="ix-tema"><a href="#u4-t4"><span class="t">4.4 Ajuste fino y optimización de hiperparámetros</span><span class="pg">51</span></a></li>
+<li class="ix-tema"><a href="#u4-t5"><span class="t">4.5 Métodos de búsqueda: grid, random y bayesiana</span><span class="pg">52</span></a></li>
+<li class="ix-tema"><a href="#u4-t6"><span class="t">4.6 AutoML</span><span class="pg">53</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u4-t1">
+<h2>4.1 Validación cruzada: train-test split, k-folds y LOO</h2>
+<p class="fuentes">PDF principal §1.6.3 (págs. 14-16); Clase 2 (págs. 2-10); notebook <i>Validacion Cruzada.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>validación cruzada</b> estima el desempeño de un modelo sobre datos no vistos, para detectar sobreajuste y subajuste. Evaluar un modelo con los mismos datos con que se entrenó es un error metodológico: repetir las etiquetas daría un puntaje perfecto.</p>
+<ul>
+  <li><b>Train-test split:</b> se divide el dataset en entrenamiento y prueba. Se entrena con el primero y se evalúa con el segundo.</li>
+  <li><b>k-folds:</b> se divide en \(k\) partes iguales. Se entrena \(k\) veces con \(k-1\) partes y se valida con la restante. Se promedian las \(k\) métricas.</li>
+  <li><b>Leave-one-out (LOO):</b> caso extremo con \(k\) igual al número de observaciones.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Con un único split, el resultado depende de cómo cayó la partición. k-folds usa todos los datos para entrenar y para validar, y da un resultado más robusto. El desvío de las \(k\) métricas mide la estabilidad del ajuste. Si las métricas de cada fold son muy distintas, hay que preguntarse por qué (Clase 2, pág. 10).</p>
+<p>La división suele ser aleatoria. Con datos temporales se respeta el orden: los primeros datos entrenan y los últimos prueban. Además puede apartarse un conjunto de <b>validación</b> para elegir hiperparámetros.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig06_p15.png" alt="Split">
+<figcaption>Train-test split.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 15, Figura 6.</span></figcaption>
+</figure>
+<figure>
+<img src="img/pdf_fig07_p16.png" alt="k-folds">
+<figcaption>Validación cruzada k-folds para \(k = 5\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 16, Figura 7.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<ul>
+  <li>Proporción de entrenamiento en cada iteración de k-folds: \((k-1)/k\).</li>
+  <li>\(k\) suele valer entre 5 y 10: se entrena con 80 % a 90 % de los datos.</li>
+  <li>LOO entrena tantos modelos como datos. Es costoso, sus resultados son ruidosos (se valida con un solo dato) y los modelos son casi iguales entre sí.</li>
+</ul>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 14) propone usar entre 70 % y 80 % para entrenamiento, es decir, 20 % a 30 % para prueba. La Clase 2 (pág. 6) dice que la prueba suele llevar entre 15 % y 30 %. Los rangos no coinciden en el extremo inferior.</div>
+<h3>Cuándo se usa</h3>
+<p>Train-test: siempre, para la evaluación final. k-folds: para estimar el rendimiento de forma robusta y para ajustar hiperparámetros, con el fold sobrante como validación. Con series temporales, el split respeta el orden.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> split 80/20 con <code>random_state = 42</code>. <code>RidgeCV</code>, <code>LassoCV</code> (5 particiones) y <code>ElasticNetCV</code> (10 particiones) eligieron \(\alpha\) con validación cruzada dentro de train.</p>
+<p><b>TP2 (ítem 4):</b> el grupo decidió que k-folds <b>no corresponde</b>: con partes al azar, el modelo aprende de días futuros para predecir el pasado. Lo probó igual: k-folds con 5 partes dio AUC 0,8581 (desvío 0,0019) y el corte por fecha 0,8549. La diferencia es chica, pero va en el sentido esperado: k-folds al azar da una medida más optimista que la de producción.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u4-t2">
+<h2>4.2 Modelos baseline</h2>
+<p class="fuentes">PDF principal §7.1 (pág. 48); Clase 11 (págs. 3-6).</p>
+<h3>Definición</h3>
+<p>Un <b>modelo baseline</b> (de referencia o base) es un punto de partida simple. No busca el mejor rendimiento: fija un piso que cualquier modelo debe superar para justificar su complejidad.</p>
+<h3>Intuición</h3>
+<p>Sirve para dos cosas: saber si el problema es fácil o difícil y detectar errores. Si el baseline gana, algo está mal. Es barato y se hace antes de invertir tiempo en algo complejo.</p>
+<h3>Fórmulas clave: tipos</h3>
+<table>
+<tr><th>Problema</th><th>Baselines de las fuentes</th></tr>
+<tr><td>Clasificación</td><td>Clase mayoritaria (útil con desbalance); clasificador aleatorio; criterio ingenuo (contar palabras positivas y negativas); benchmarks publicados.</td></tr>
+<tr><td>Regresión</td><td>Media o mediana (más robusta) del target; regresión lineal con una sola variable.</td></tr>
+<tr><td>Series de tiempo</td><td>Último valor observado (<i>naive forecast</i>, difícil de ganar); valor del mismo período del año anterior.</td></tr>
+<tr><td>Procesos no automatizados</td><td>Precisión de un médico; reglas de un equipo de analistas; juicio humano (PDF, pág. 48).</td></tr>
+</table>
+<h3>Cuándo se usa</h3>
+<p>Al empezar cualquier proyecto, antes de los modelos complejos. Superarlo justifica automatizar y muestra mejora real.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 3):</b> pronóstico ingenuo, "mañana llueve si hoy llovió": la columna <code>RainToday</code> ya es la predicción. En test: accuracy 0,741, recall 0,449, F1 0,451 y AUC 0,640, con 2.777 FN y 2.727 FP. El AUC supera 0,5 porque saber si hoy llovió informa sobre mañana. La logística balanceada lo superó: F1 0,614 y AUC 0,851.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c102_1.png" alt="Baseline TP2">
+<figcaption>Matriz de confusión del modelo base del TP2 en test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 103.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u4-t3">
+<h2>4.3 Criterios para comparar modelos</h2>
+<p class="fuentes">PDF principal §7.1.2-7.2 (págs. 48-49); Clase 11 (págs. 19-22).</p>
+<h3>Definición</h3>
+<p>Comparar modelos exige una metodología coherente y criterios definidos de antemano.</p>
+<h3>Intuición: los criterios</h3>
+<ul>
+  <li><b>Mismos datos:</b> mismo train, mismo test y mismos folds (mismo objeto de CV y misma semilla). Si dos modelos difieren menos que el desvío entre folds, la diferencia probablemente no sea real.</li>
+  <li><b>Métrica:</b> una métrica principal que represente el problema, definida <b>antes</b> de ver resultados. Elegirla después es justificar el modelo que se quería.</li>
+  <li><b>Complejidad y varianza:</b> los modelos complejos suelen dar mejor métrica con más varianza. "¿Vale un modelo 1 % peor si tiene 10 % menos de varianza?"</li>
+  <li><b>Interpretabilidad:</b> con métricas iguales, conviene el más interpretable (salud, finanzas).</li>
+  <li><b>Costo computacional y latencia:</b> entrenar, reentrenar y predecir. Si la respuesta se necesita en milisegundos, algunos modelos quedan descartados.</li>
+</ul>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 49) dice que observar otras métricas no es un error, "pero no deben tenerse en cuenta para la decisión". La Clase 11 (pág. 21) propone usar las otras métricas como <b>restricciones</b>, por ejemplo "maximizar recall con precisión por encima de 0,6". Las dos fuentes difieren en el papel de las métricas secundarias.</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. El modelo adecuado debe superar al baseline en métrica principal, costo computacional (si importa) y generalización.</p>
+<h3>Cuándo se usa</h3>
+<p>Al elegir el modelo final entre varios candidatos.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> siete modelos ordenados por RMSE en test (ver 2.8). Ganó <code>LinearRegression</code>; la diferencia con el peor fue de 0,08.</p>
+<p><b>TP2 (ítem 8):</b> cuatro modelos con el mismo train y el mismo test. Métrica: AUC en test, definida en ítems anteriores.</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Brecha train-test</th></tr>
+<tr><td>CatBoost (AutoML)</td><td class="n">0,887</td><td class="n">0,037</td></tr>
+<tr><td>Red neuronal optimizada</td><td class="n">0,882</td><td class="n">0,017</td></tr>
+<tr><td>Regresión logística balanceada</td><td class="n">0,851</td><td class="n">0,009</td></tr>
+<tr><td>Modelo base</td><td class="n">0,640</td><td class="n">0,015</td></tr>
+</table>
+<p>Se eligió la <b>red neuronal</b>: casi empata con CatBoost y tiene menor brecha entre train y test. El grupo aclaró que la diferencia de 0,005 puede ser ruido de un solo entrenamiento y un solo test.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c179_1.png" alt="ROC comparadas">
+<figcaption>Curvas ROC en test de los cuatro modelos comparados en el TP2.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 180.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u4-t4">
+<h2>4.4 Ajuste fino y optimización de hiperparámetros</h2>
+<p class="fuentes">PDF principal cap. 8 y §8.1 (pág. 50); Clase 11 (págs. 7-11).</p>
+<h3>Definición</h3>
+<p>El <b>ajuste fino</b> (<i>fine-tuning</i>) optimiza hiperparámetros o ajusta parámetros para mejorar el rendimiento en una tarea. Tiene dos contextos:</p>
+<ul>
+  <li><b>Optimización de hiperparámetros:</b> encontrar la mejor combinación (tasa de aprendizaje, profundidad, regularización).</li>
+  <li><b>Ajuste de modelos preentrenados:</b> en redes profundas, especializar un modelo general en una tarea.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Se entrena con train y ciertos hiperparámetros, se mide en validación, se cambia la combinación y se repite. Se elige la de mejor métrica en validación. Recién al final se mide en test. Objetivo: mejor métrica, y después modelos más robustos y consistentes.</p>
+<h3>Fórmulas clave: los cinco elementos</h3>
+<ol>
+  <li>Un estimador de \(\hat y\) (mejor si es el pipeline completo).</li>
+  <li>Una métrica a mejorar.</li>
+  <li>Un esquema de validación cruzada.</li>
+  <li>Un espacio de valores para los hiperparámetros.</li>
+  <li>Un método de búsqueda para muestrear ese espacio.</li>
+</ol>
+<h3>Cuándo se usa</h3>
+<p>Después de elegir el tipo de modelo, para exprimir su rendimiento.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> se varió un hiperparámetro por vez: tasa de aprendizaje, tamaño de lote y \(\alpha\) de Ridge y Lasso (ver 2.4, 2.5 y 2.7).</p>
+<p><b>TP2:</b> en el modelo optimizado, el umbral también se eligió en validación. En test dio lo mismo que la logística balanceada: AUC 0,850 contra 0,851. Conclusión del grupo: el límite está en el modelo lineal, no en la regularización.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u4-t5">
+<h2>4.5 Métodos de búsqueda: grid, random y bayesiana</h2>
+<p class="fuentes">PDF principal §8.2 (págs. 50-52); Clase 11 (págs. 12-18); notebooks <i>OptimizacionHP.ipynb</i> y <i>Tuning de hiperparametros.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Grid search:</b> evalúa todas las combinaciones de una grilla de valores.</li>
+  <li><b>Random search:</b> evalúa una cantidad fija de combinaciones al azar, tomadas de distribuciones.</li>
+  <li><b>Optimización bayesiana:</b> arma un modelo probabilístico del rendimiento (comúnmente un proceso de Gauss) y lo usa para elegir la próxima combinación.</li>
+</ul>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig22_p51.png" alt="Grid">
+<figcaption>Grid search: grilla regular.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 51, Figura 22.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig23_p52.png" alt="Random">
+<figcaption>Random search: puntos al azar.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 52, Figura 23.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig24_p52.png" alt="Bayes">
+<figcaption>Bayesiana: explora y se concentra en una región prometedora.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 52, Figura 24.</span></figcaption>
+</figure>
+</div>
+<h3>Intuición</h3>
+<p>Grid y random son "ciegas": cada prueba es independiente. La bayesiana aprende de las anteriores y equilibra <b>exploración</b> (zonas desconocidas) y <b>explotación</b> (zonas que ya dieron bien).</p>
+<table>
+<tr><th>Método</th><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>Grid</td><td>Simple, exhaustivo y reproducible.</td><td>Crece exponencialmente con los hiperparámetros. Evalúa combinaciones que no aportan.</td></tr>
+<tr><td>Random</td><td>Cubre más terreno; eficaz si pocos hiperparámetros importan; admite distribuciones continuas; se puede cortar en cualquier momento.</td><td>No garantiza el óptimo; varía entre ejecuciones.</td></tr>
+<tr><td>Bayesiana</td><td>Pocas evaluaciones; ideal si entrenar es caro.</td><td>Más cómputo por iteración y más complejidad; supone una función suave y continua.</td></tr>
+</table>
+<h3>Fórmulas clave</h3>
+<p>Ejemplo de la Clase 11 (pág. 15): 4 hiperparámetros con 5 valores son \(5^4 = 625\) combinaciones; con 5 folds, 3125 entrenamientos. Regla práctica: con 1 o 2 hiperparámetros, grilla completa; con 3 o más, al azar. Librerías bayesianas: Hyperopt, Optuna y scikit-optimize. La más usada hoy es Optuna.</p>
+<h3>Cuándo se usa</h3>
+<p>Grid: pocos hiperparámetros y recursos suficientes. Random: espacio amplio o presupuesto limitado. Bayesiana: cada entrenamiento es caro (por ejemplo, redes).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 4):</b> grid search con 36 combinaciones de <code>C</code> (0,001 a 100), <code>l1_ratio</code> (0; 0,5; 1) y <code>class_weight</code>. Mejor: <code>C</code> = 10, <code>l1_ratio</code> = 1, balanceado, AUC de validación 0,85639. No hubo un ganador claro: desde <code>C</code> = 1 todo daba 0,85639. Optuna, con 50 pruebas y rangos continuos, llegó al mismo AUC con otra combinación (<code>C</code> ≈ 3,5, <code>l1_ratio</code> ≈ 0,79). Dos búsquedas distintas en la misma "zona plana" confirman que ninguna combinación es mejor. En un espacio chico, Optuna no ahorró entrenamientos.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c111_1.png" alt="Grid TP2">
+<figcaption>AUC en validación de la grilla según <code>C</code>, sin balancear y balanceado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 112.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u4-t6">
+<h2>4.6 AutoML</h2>
+<p class="fuentes">Clase 11 (págs. 23-30); notebook <i>AutoML_PyCaret.ipynb</i>. El PDF principal no trata AutoML: <span class="faltante">[no está en los apuntes]</span> del PDF principal.</p>
+<h3>Definición</h3>
+<p><b>AutoML</b> (aprendizaje de máquina automático) toma la definición del problema y los datos de entrenamiento, y devuelve un modelo entrenado listo para implementar.</p>
+<h3>Intuición</h3>
+<p>Hace lo mismo que esta unidad (probar modelos, ajustar hiperparámetros, validar), pero automáticamente y con muchas más combinaciones. Busca cerrar la brecha entre los modelos sofisticados y los problemas reales con soluciones de punta a punta.</p>
+<h3>Fórmulas clave: límites</h3>
+<ul>
+  <li>No protege de la fuga de datos; la explota mejor que una persona.</li>
+  <li>Es caro: horas de cómputo.</li>
+  <li>Suele dar modelos poco interpretables (ensambles).</li>
+  <li>No reemplaza el criterio: hay que saber qué medir.</li>
+  <li>Sirve como referencia fuerte: si un modelo propio no le gana, hay que preguntarse por qué.</li>
+</ul>
+<p>Herramientas citadas: Auto-sklearn, TabPFN y PyCaret.</p>
+<h3>Cuándo se usa</h3>
+<p>Como punto de referencia o para explorar rápido qué familia de modelos rinde mejor.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 6):</b> PyCaret 4.0 (la 3.3.2 fallaba con la versión de scikit-learn del TP), con las mismas 23 columnas preparadas y el AUC como métrica para ordenar. En validación cruzada dentro de train:</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC</th></tr>
+<tr><td>CatBoost</td><td class="n">0,8960</td></tr>
+<tr><td>Extra Trees</td><td class="n">0,8872</td></tr>
+<tr><td>Random Forest</td><td class="n">0,8853</td></tr>
+<tr><td>Gradient Boosting</td><td class="n">0,8727</td></tr>
+<tr><td>Regresión logística</td><td class="n">0,8585</td></tr>
+<tr><td>Árbol de decisión</td><td class="n">0,7025</td></tr>
+<tr><td>Dummy (clase mayoritaria)</td><td class="n">0,5</td></tr>
+</table>
+<p>En test, CatBoost dio AUC 0,887 contra 0,851 de la logística, y F1 0,646 contra 0,614. El grupo lo atribuye, como explicación probable, a que los ensambles de árboles captan relaciones no lineales.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u4">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u5">
+<h1>Unidad 5 · Introducción a redes neuronales</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 9 (págs. 53-66); <i>U5_Clase 12 - Introducción a Aprendizaje Profundo.pdf</i>; <i>U5_Clase 13 - Introducción a Aprendizaje Profundo.pdf</i>; notebooks <i>XOR.ipynb</i>, <i>NN.ipynb</i>, <i>MNIST.ipynb</i>, <i>HP_Tuning.ipynb</i>. TP2, ítem 7.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u5-t1"><span class="t">5.1 Del aprendizaje automático al profundo: el problema XOR</span><span class="pg">55</span></a></li>
+<li class="ix-tema"><a href="#u5-t2"><span class="t">5.2 La neurona artificial, las capas y los parámetros</span><span class="pg">56</span></a></li>
+<li class="ix-tema"><a href="#u5-t3"><span class="t">5.3 Entrenamiento: funciones de pérdida y optimizadores</span><span class="pg">57</span></a></li>
+<li class="ix-tema"><a href="#u5-t4"><span class="t">5.4 Arquitecturas de modelos</span><span class="pg">59</span></a></li>
+<li class="ix-tema"><a href="#u5-t5"><span class="t">5.5 Ecuaciones feed-forward</span><span class="pg">59</span></a></li>
+<li class="ix-tema"><a href="#u5-t6"><span class="t">5.6 Ecuaciones de backpropagation</span><span class="pg">60</span></a></li>
+<li class="ix-tema"><a href="#u5-t7"><span class="t">5.7 Funciones de activación</span><span class="pg">61</span></a></li>
+<li class="ix-tema"><a href="#u5-t8"><span class="t">5.8 Regularización en redes neuronales</span><span class="pg">62</span></a></li>
+<li class="ix-tema"><a href="#u5-t9"><span class="t">5.9 Ajuste de hiperparámetros en redes</span><span class="pg">64</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u5-t1">
+<h2>5.1 Del aprendizaje automático al profundo: el problema XOR</h2>
+<p class="fuentes">PDF principal §9.1-9.2 (pág. 53); Clase 12 (págs. 3-4); notebook <i>XOR.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>El <b>aprendizaje profundo</b> (<i>deep learning</i>) es una familia de métodos basados en redes neuronales profundas. Aprenden representaciones jerárquicas directamente de los datos.</p>
+<h3>Intuición</h3>
+<p>En el aprendizaje automático clásico, las variables se diseñan a mano y tienen significado directo: EDA, feature engineering, selección de variables. En problemas de alta dimensión (imágenes, texto, audio) eso no alcanza. Una imagen de 28 × 28 píxeles son 784 variables (Clase 12, pág. 4). La red aprende las características junto con el modelo (<i>feature learning</i>): es una solución de punta a punta. El costo es que el modelo se vuelve más <i>black-box</i>.</p>
+<p><b>XOR:</b> los puntos (0,0) y (1,1) son de una clase; (0,1) y (1,0), de la otra. No son linealmente separables. Un modelo lineal entrenado con MSE encuentra \(w = 0\) y \(b = 0{,}5\): predice 0,5 para todo.</p>
+<figure class="chica">
+<img src="img/pdf_fig25_p53.png" alt="XOR">
+<figcaption>Dataset XOR: ninguna recta separa las clases.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 53, Figura 25.</span></figcaption>
+</figure>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_xor_c16_1.png" alt="Loss XOR">
+<figcaption>Pérdida de la red (NN) contra la del modelo lineal, que queda fija en 0,25.<span class="origen">Origen: Teoria/Unidad 5/U5_notebooks/XOR.ipynb, celda 17.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_xor_c19_1.png" alt="Mapa XOR">
+<figcaption>Mapa de predicciones de la red: separa las dos clases del XOR.<span class="origen">Origen: Teoria/Unidad 5/U5_notebooks/XOR.ipynb, celda 20.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>Solución lineal óptima para XOR con MSE: \(w = 0,\ b = 0{,}5 \Rightarrow f(x) = 0{,}5\).</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando la relación entre variables y target no es lineal, o cuando los datos son crudos (píxeles, palabras) y no conviene diseñar variables a mano.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t2">
+<h2>5.2 La neurona artificial, las capas y los parámetros</h2>
+<p class="fuentes">PDF principal §9.3-9.4 (pág. 54); Clase 12 (págs. 5-18); Clase 13 (pág. 6).</p>
+<h3>Definición</h3>
+<p>La <b>neurona artificial</b> (perceptrón) combina linealmente sus entradas con pesos, suma un sesgo (<i>bias</i>) y aplica una función de activación no lineal. Las neuronas se organizan en <b>capas</b>:</p>
+<ul>
+  <li><b>Capa de entrada:</b> recibe los datos originales.</li>
+  <li><b>Capas ocultas:</b> transforman la información con funciones no lineales.</li>
+  <li><b>Capa de salida:</b> da el resultado final (una probabilidad o un valor continuo).</li>
+</ul>
+<p>En una red <b>fully connected</b> (densa), cada neurona se conecta con todas las de la capa siguiente.</p>
+<h3>Intuición</h3>
+<p>La neurona imita a una biológica que se activa o no según las señales que recibe. Sin función de activación, apilar capas equivale a una regresión lineal múltiple (Clase 13, pág. 6). La no linealidad es lo que da poder a la red.</p>
+<figure class="chica">
+<img src="img/pdf_fig27_p58.png" alt="Red">
+<figcaption>Red feed-forward con una capa oculta y una salida \(\hat y\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 58, Figura 27.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ z = w^\top x + b \qquad a = f(z) \]
+<p>Una capa de \(n\) entradas y \(m\) salidas tiene \(n\times m\) pesos y \(m\) sesgos. Ejemplos de la Clase 12:</p>
+<table>
+<tr><th>Red</th><th>Cuenta</th><th class="n">Parámetros</th></tr>
+<tr><td>4 entradas, una oculta de 2, 1 salida</td><td>\((4\cdot 2 + 2) + (2\cdot 1 + 1)\)</td><td class="n">13</td></tr>
+<tr><td>784 entradas, 10 salidas</td><td>\(784\cdot 10 + 10\)</td><td class="n">7850</td></tr>
+<tr><td>784 entradas, dos ocultas de 16, 10 salidas</td><td>\((784\cdot 16+16)+(16\cdot 16+16)+(16\cdot 10+10)\)</td><td class="n">13002</td></tr>
+</table>
+<h3>Cuándo se usa</h3>
+<p>Para diseñar la arquitectura y estimar su tamaño. La cantidad de capas y de neuronas son hiperparámetros.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 7):</b> red base con dos capas ocultas de 32 y 16 neuronas con ReLU y una salida con sigmoide, que da la probabilidad de lluvia. Entrada: las mismas 23 columnas escaladas que la logística.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t3">
+<h2>5.3 Entrenamiento: funciones de pérdida y optimizadores</h2>
+<p class="fuentes">PDF principal §9.5-9.7 (págs. 54-56); Clase 12 (págs. 19-23 y 29-30); Clase 13 (pág. 3).</p>
+<h3>Definición</h3>
+<p>Entrenar una red es ajustar pesos y sesgos para que la salida se acerque a la deseada. Se usan dos sistemas de ecuaciones: <b>feed-forward</b> (de la entrada a la predicción) y <b>backpropagation</b> (cálculo de gradientes). Un <b>optimizador</b> usa esos gradientes para actualizar los pesos.</p>
+<h3>Intuición</h3>
+<p>Las activaciones no lineales vuelven <b>no convexa</b> la función de pérdida. No hay solución cerrada ni garantía de convergencia, y el resultado depende de los valores iniciales. Por eso se inicializan los pesos con valores pequeños y aleatorios; los sesgos, en cero o pequeños positivos.</p>
+<p>Ciclo (Clase 12, págs. 29-30): inicializar al azar; para cada fila (SGD) o lote (mini-batch), predecir con feed-forward, comparar con el valor real, calcular la pérdida y el gradiente, y actualizar.</p>
+<figure class="chica">
+<img src="img/pdf_fig26_p55.png" alt="Entrenamiento red">
+<figcaption>Proceso de entrenamiento de una red neuronal.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 55, Figura 26.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p><b>Pérdidas:</b> MSE en regresión y entropía cruzada en clasificación (<code>binary_crossentropy</code> o <code>categorical_crossentropy</code>). La Clase 13 agrega la <b>Huber loss</b>, una combinación de MSE y MAE menos sensible a outliers.</p>
+<p><b>Optimizadores</b> (\(\eta\): tasa de aprendizaje):</p>
+\[ \text{SGD:}\quad \theta \leftarrow \theta - \eta\,\nabla_\theta L \]
+\[ \text{Momentum:}\quad v_t = \gamma v_{t-1} + \eta\,\nabla_\theta L,\qquad \theta \leftarrow \theta - v_t \]
+\[ \text{Adagrad:}\quad G_t = G_{t-1} + (\nabla_\theta L)^2,\qquad \theta \leftarrow \theta - \frac{\eta}{\sqrt{G_t+\epsilon}}\,\nabla_\theta L \]
+\[ \text{Adam:}\quad m_t = \beta_1 m_{t-1} + (1-\beta_1)\nabla_\theta L,\qquad v_t = \beta_2 v_{t-1} + (1-\beta_2)(\nabla_\theta L)^2 \]
+<ul>
+  <li><b>Momentum:</b> acumula velocidad; acelera en direcciones relevantes. \(\gamma\in[0,1]\).</li>
+  <li><b>Adagrad:</b> adapta la tasa de cada parámetro según la historia de gradientes.</li>
+  <li><b>RMSProp:</b> como Adagrad, pero con media móvil exponencial de los gradientes al cuadrado. Estabiliza en problemas ruidosos.</li>
+  <li><b>Adam:</b> combina Momentum y RMSProp. \(m_t\): primer momento (media); \(v_t\): segundo momento (varianza).</li>
+</ul>
+<p>La actualización completa de Adam con \(m_t\) y \(v_t\) <span class="faltante">[no está en los apuntes]</span>: el PDF solo da las dos medias móviles.</p>
+<h3>Cuándo se usa</h3>
+<p>Por lo general, gradiente descendiente mini-batch o alguna de sus variantes adaptativas (Clase 12, pág. 23).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> pérdida entropía cruzada binaria, optimizador Adam con learning rate 0,001, 30 épocas y lotes de 256 días. La pérdida de train bajó de 0,39 a 0,32. La de validación se aplanó cerca de la época 11, en 0,328. Desde ahí la red mejora en train sin mejorar en validación: empieza a memorizar. Por eso la búsqueda de hiperparámetros usó 10 épocas.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c150_1.png" alt="Perdida red">
+<figcaption>Pérdida de la red base en train y validación según la época.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 151.</span></figcaption>
+</figure>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t4">
+<h2>5.4 Arquitecturas de modelos</h2>
+<p class="fuentes">PDF principal §9.8 (pág. 56); Clase 12 (pág. 22).</p>
+<h3>Definición</h3>
+<p>La arquitectura es el tipo y la disposición de las capas. Keras ofrece varias:</p>
+<ul>
+  <li><b>Densa (fully connected):</b> cada neurona se conecta con todas las de la capa siguiente.</li>
+  <li><b>Convolucional (CNN):</b> extrae características espaciales. Común en imágenes.</li>
+  <li><b>Recurrente (RNN):</b> modela secuencias (texto, series de tiempo).</li>
+  <li><b>LSTM:</b> una RNN con puertas de entrada, olvido y salida. Aprende dependencias largas y evita el desvanecimiento del gradiente.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Cada arquitectura aprovecha una estructura del dato: la vecindad de los píxeles (CNN) o el orden temporal (RNN, LSTM).</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en los apuntes para CNN, RNN ni LSTM: <span class="faltante">[no está en los apuntes]</span>.</p>
+<h3>Cuándo se usa</h3>
+<p>Densa: datos tabulares. CNN: imágenes. RNN y LSTM: secuencias.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> red densa sobre datos tabulares.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t5">
+<h2>5.5 Ecuaciones feed-forward</h2>
+<p class="fuentes">PDF principal §9.9 (pág. 57); Clase 12 (págs. 10 y 24-28).</p>
+<h3>Definición</h3>
+<p><b>Feed-forward</b> (propagación hacia adelante) calcula las activaciones de cada capa a partir de las de la capa anterior, hasta la salida.</p>
+<h3>Intuición</h3>
+<p>Cada neurona hace una combinación lineal de las salidas de la capa previa (pre-activación) y aplica su activación. Al final queda una ecuación de salida que depende de todos los parámetros de la red.</p>
+<h3>Fórmulas clave</h3>
+<p>Para una red de \(L\) capas, con \(n_l\) neuronas en la capa \(l\), y para \(l = 2,\dots,L\):</p>
+\[ z_j^{(l)} = \sum_{i=1}^{n_{l-1}} w_{ji}^{(l)}\,a_i^{(l-1)} + b_j^{(l)} \qquad a_j^{(l)} = g_l\!\left(z_j^{(l)}\right) \]
+<p>\(w_{ji}^{(l)}\) conecta la neurona \(i\) de la capa \(l-1\) con la neurona \(j\) de la capa \(l\). En forma matricial:</p>
+\[ z^{(l)} = W^{(l)}a^{(l-1)} + b^{(l)} \qquad a^{(l)} = g_l\!\left(z^{(l)}\right) \qquad W^{(l)}\in\mathbb{R}^{n_l\times n_{l-1}} \]
+<h3>Cuándo se usa</h3>
+<p>En cada predicción y en cada paso de entrenamiento, antes de calcular la pérdida.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t6">
+<h2>5.6 Ecuaciones de backpropagation</h2>
+<p class="fuentes">PDF principal §9.10 (págs. 57-59); Clase 12 (págs. 26 y 31-32).</p>
+<h3>Definición</h3>
+<p><b>Backpropagation</b> calcula el gradiente de la pérdida respecto de cada peso y sesgo. Propaga el error desde la salida hacia la entrada, aplicando la regla de la cadena.</p>
+<h3>Intuición</h3>
+<p>El gradiente es un vector con una componente por parámetro, que pueden ser millones. Primero se calcula el error de la capa de salida. Después se reparte hacia atrás, capa por capa, ponderado por los pesos. Con esos gradientes el optimizador mueve cada parámetro en contra de su derivada. Los cálculos deben ser eficientes.</p>
+<figure class="chica">
+<img src="img/pdf_fig28_p59.png" alt="FF y BP">
+<figcaption>Feed-forward (negro) y back-propagation del error (rojo).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 59, Figura 28.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p>\(C\): función de pérdida. Error en la capa de salida \(L\):</p>
+\[ \delta_j^{(L)} = \frac{\partial C}{\partial a_j^{(L)}}\cdot g_L'\!\left(z_j^{(L)}\right) \]
+<p>Propagación hacia capas anteriores, para \(l = L-1,\dots,2\):</p>
+\[ \delta_j^{(l)} = \left(\sum_{k=1}^{n_{l+1}} w_{kj}^{(l+1)}\,\delta_k^{(l+1)}\right)\cdot g_l'\!\left(z_j^{(l)}\right) \]
+<p>Gradientes:</p>
+\[ \frac{\partial C}{\partial w_{ji}^{(l)}} = a_i^{(l-1)}\,\delta_j^{(l)} \qquad \frac{\partial C}{\partial b_j^{(l)}} = \delta_j^{(l)} \]
+<p>Forma matricial (\(\odot\): producto elemento a elemento):</p>
+\[ \delta^{(L)} = \nabla_{a^{(L)}}C\odot g_L'(z^{(L)}) \qquad \delta^{(l)} = \left(W^{(l+1)T}\delta^{(l+1)}\right)\odot g_l'(z^{(l)}) \qquad \frac{\partial C}{\partial W^{(l)}} = \delta^{(l)}a^{(l-1)T} \]
+<h3>Cuándo se usa</h3>
+<p>En cada paso de entrenamiento, después de feed-forward y del cálculo de la pérdida.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> Keras calculó el gradiente con backpropagation después de cada lote de 256 días.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t7">
+<h2>5.7 Funciones de activación</h2>
+<p class="fuentes">PDF principal §9.11 (págs. 59-62); Clase 13 (págs. 4-12).</p>
+<h3>Definición</h3>
+<p>La función de activación \(g\) transforma la pre-activación \(z\) de cada neurona. Las más comunes: escalón, sigmoide, tangente hiperbólica, ReLU, Leaky ReLU y softmax.</p>
+<h3>Intuición</h3>
+<p>El entrenamiento usa la <b>derivada</b> de la activación. Si la derivada es nula o muy chica, el gradiente no fluye y la red no aprende o aprende lento.</p>
+<table>
+<tr><th>Función</th><th>Fórmula</th><th>Comportamiento</th></tr>
+<tr><td>Escalón</td><td>\(g(x)=\begin{cases}1 & x\ge 0\\0 & x&lt;0\end{cases}\)</td><td>No diferenciable; derivada cero casi en todos lados. Corta el entrenamiento.</td></tr>
+<tr><td>Sigmoide</td><td>\(g(x)=\frac{1}{1+e^{-x}}\)</td><td>Suave, salida en (0, 1). Gradientes saturados (<i>vanishing gradients</i>): aprende lento. Activación típica de salida en clasificación binaria.</td></tr>
+<tr><td>Tanh</td><td>\(g(x)=\frac{e^x-e^{-x}}{e^x+e^{-x}}\)</td><td>Salida centrada en cero, gradientes mayores que la sigmoide. También satura en los extremos.</td></tr>
+<tr><td>ReLU</td><td>\(g(x)=\max(0,x)\)</td><td>Eficiente y rápida; evita la saturación. Para entradas negativas el gradiente es nulo: neuronas "muertas".</td></tr>
+<tr><td>Leaky ReLU</td><td>\(g(x)=\begin{cases}x & x\ge 0\\ \alpha x & x&lt;0\end{cases}\)</td><td>\(\alpha\) pequeño (usualmente 0,01). Mitiga las neuronas muertas; sigue entrenando con negativos, más lento.</td></tr>
+<tr><td>Softmax</td><td>ver 3.5</td><td>Generalización de la sigmoide para multiclase.</td></tr>
+</table>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig29_p60.png" alt="Escalon">
+<figcaption>Función escalón y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 60, Figura 29.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig30_p60.png" alt="Sigmoide">
+<figcaption>Función sigmoide y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 60, Figura 30.</span></figcaption>
+</figure>
+</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig31_p61.png" alt="Tanh">
+<figcaption>Tangente hiperbólica y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 61, Figura 31.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig32_p62.png" alt="ReLU">
+<figcaption>ReLU y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 62, Figura 32.</span></figcaption>
+</figure>
+</div>
+<figure class="chica">
+<img src="img/pdf_fig33_p62.png" alt="Leaky ReLU">
+<figcaption>Leaky ReLU y su derivada.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 62, Figura 33.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>ReLU o Leaky ReLU en capas ocultas. Sigmoide en la salida binaria. Softmax en la salida multiclase. Ninguna activación (lineal) equivale a una regresión.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> ReLU en las capas ocultas y sigmoide en la salida. Según el grupo, con ReLU la red puede armar fronteras que no son un hiperplano, que era el límite de la regresión logística.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t8">
+<h2>5.8 Regularización en redes neuronales</h2>
+<p class="fuentes">PDF principal §9.12 (págs. 63-66); Clase 13 (págs. 13-16).</p>
+<h3>Definición</h3>
+<p>Técnicas para reducir la varianza y el sobreajuste, un problema más serio en redes que en modelos lineales porque son más complejas.</p>
+<h3>Intuición y fórmulas: las técnicas</h3>
+<ul>
+  <li><b>Penalización de norma:</b> L1, L2 o ElasticNet sobre los parámetros, como en 2.6-2.8.</li>
+  <li><b>Detención temprana (early stopping):</b> se monitorea la métrica en validación y se detiene el entrenamiento cuando empeora mientras train sigue mejorando.</li>
+  <li><b>Aumento de datos:</b> nuevas muestras por rotaciones, desplazamientos o cambios de escala.</li>
+  <li><b>Ruido:</b> en entradas o activaciones, para aprender representaciones robustas. Cuidado: puede sobreajustar más.</li>
+  <li><b>Ensamblado:</b> <i>bagging</i> (modelos en subconjuntos, se promedia), <i>boosting</i> (cada modelo corrige al anterior) y <i>stacking</i> (un modelo combina a los otros).</li>
+  <li><b>Dropout:</b> apaga neuronas al azar en cada paso de entrenamiento.</li>
+  <li><b>Ejemplos adversariales:</b> entradas modificadas para engañar al modelo; entrenar con ellas mejora la generalización.</li>
+</ul>
+<p>Otra opción es bajar la complejidad de la arquitectura, aunque probar muchas arquitecturas consume tiempo (Clase 13, pág. 14).</p>
+<figure class="chica">
+<img src="img/pdf_fig34_p63.png" alt="Early stopping">
+<figcaption>Curvas de entrenamiento y validación con detención temprana cerca de la iteración 300.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 63, Figura 34.</span></figcaption>
+</figure>
+<h3>Dropout en detalle</h3>
+\[ r_i \sim \text{Bernoulli}(1-p) \qquad \tilde h = r\odot h \]
+<p>Cada neurona se mantiene con probabilidad \(1-p\) y se apaga con probabilidad \(p\), junto con sus conexiones. Impide que la red dependa de neuronas específicas. Actúa como un ensamble implícito. En inferencia no se apaga nada: se escalan las activaciones para mantener el valor esperado. Según Srivastava et al., el dropout óptimo en la entrada es cercano a 0 y en capas ocultas puede llegar a 0,5.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig35_p65.png" alt="Dropout">
+<figcaption>Red estándar y red con dropout.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 65, Figura 35.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig36_p65.png" alt="Dropout inferencia">
+<figcaption>Dropout en entrenamiento (presente con probabilidad \(p\)) y en inferencia (pesos escalados por \(p\)).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 65, Figura 36.</span></figcaption>
+</figure>
+</div>
+<div class="nota"><b>Nota 1.</b> El texto del PDF (pág. 64) usa \(p\) como probabilidad de <b>apagar</b> la neurona, pero dice que en inferencia se escala "por el factor \(p\)". La Figura 36 (pág. 65) usa \(p\) como probabilidad de <b>estar presente</b>. Con la definición del texto, el factor consistente sería \(1-p\). El PDF mezcla las dos convenciones.</div>
+<div class="nota"><b>Nota 2.</b> La Clase 13 (pág. 16) dice que dropout asigna a <b>cada peso</b> una probabilidad \(p\) de ser nulo. El PDF principal habla de apagar <b>neuronas</b> con todas sus conexiones.</div>
+<h3>Cuándo se usa</h3>
+<p>Cuando la red sobreajusta: la pérdida de validación se estanca o sube mientras la de train sigue bajando.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> la red base no usó dropout. En la búsqueda se probó entre 0 y 0,5; la mejor red quedó con 0,19. No se usó parada temprana: se fijaron 10 épocas a partir de la curva de pérdida. El grupo lo menciona como una posible causa de que la red no superara a CatBoost.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u5-t9">
+<h2>5.9 Ajuste de hiperparámetros en redes</h2>
+<p class="fuentes">PDF principal §9.13 (pág. 66); Clase 13 (págs. 17-18); notebook <i>HP_Tuning.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Hiperparámetros de una red: tasa de aprendizaje, tamaño de lote, cantidad de capas ocultas, neuronas por capa, activación de cada capa y regularización de cada capa (\(p\) en dropout, \(\alpha\) en L2).</p>
+<h3>Intuición</h3>
+<p>Cada red tarda en entrenarse y hay muchos hiperparámetros. La búsqueda exhaustiva se vuelve demasiado cara.</p>
+<div class="nota"><b>Nota.</b> El PDF principal dice que los métodos más usados en redes son random search y optimización bayesiana. La Clase 13 (pág. 18) dice que grid y random search ahora son más costosos y que el enfoque bayesiano es el más adecuado.</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. Se aplican los cinco elementos y los métodos de búsqueda de 4.4 y 4.5.</p>
+<h3>Cuándo se usa</h3>
+<p>Después de tener una red base que funcione, para mejorarla.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> k-folds no correspondía (ver 4.1), así que se entrenó con train y se midió el AUC en validación. Se usó Optuna con 20 pruebas: 1 a 3 capas, 4 a 128 neuronas, dropout de 0 a 0,5 y learning rate de 0,0001 a 0,01 en escala logarítmica. Mejor: dos capas de 114 y 115 neuronas, dropout 0,19 y learning rate 0,0024 (AUC de validación 0,885). Las peores pruebas, con una primera capa muy chica y learning rate bajo, quedaron cerca de la logística (0,857).</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Umbral</th><th class="n">Recall</th><th class="n">Precision</th><th class="n">F1</th></tr>
+<tr><td>Red base</td><td class="n">0,879</td><td class="n">0,176</td><td class="n">—</td><td class="n">—</td><td class="n">0,627</td></tr>
+<tr><td>Red optimizada</td><td class="n">0,882</td><td class="n">0,206</td><td class="n">0,833</td><td class="n">0,515</td><td class="n">0,637</td></tr>
+<tr><td>Logística balanceada</td><td class="n">0,851</td><td class="n">0,458</td><td class="n">0,798</td><td class="n">0,482</td><td class="n">0,601</td></tr>
+</table>
+<p>La mejora grande vino de pasar a un modelo no lineal; optimizar le sumó solo 0,003 de AUC a la red. Con SHAP, la red usó las mismas cinco variables principales que la logística, pero les dio más peso a las temperaturas y a la longitud.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u5">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="unidad" id="u6">
+<h1>Unidad 6 · MLOps</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 10 (págs. 67-74); <i>Clase_14_-_MLOps.pdf</i>; <i>Clase_15_-_MLOps.pdf</i>; <i>Practica-mlops.pdf</i> y <i>resoluciones_solo.pdf</i>; <i>Implementación en Docker.pptx</i>; carpetas <i>mlflow</i>, <i>mlops-docker-example</i> y <i>wine-app</i>. TP2, ítem 9.</p>
+<nav class="subindice"><p class="subt">Temas de esta unidad</p><ul class="indice">
+<li class="ix-tema"><a href="#u6-t1"><span class="t">6.1 Qué es MLOps</span><span class="pg">66</span></a></li>
+<li class="ix-tema"><a href="#u6-t2"><span class="t">6.2 Entornos de desarrollo y producción</span><span class="pg">67</span></a></li>
+<li class="ix-tema"><a href="#u6-t3"><span class="t">6.3 Serialización, inferencia y Docker</span><span class="pg">67</span></a></li>
+<li class="ix-tema"><a href="#u6-t4"><span class="t">6.4 Versionado de modelos y MLflow</span><span class="pg">69</span></a></li>
+<li class="ix-tema"><a href="#u6-t5"><span class="t">6.5 Despliegue automatizado: CI y CD</span><span class="pg">69</span></a></li>
+<li class="ix-tema"><a href="#u6-t6"><span class="t">6.6 Monitoreo, deriva de datos y reentrenamiento</span><span class="pg">70</span></a></li>
+<li class="ix-tema"><a href="#u6-t7"><span class="t">6.7 Niveles de MLOps</span><span class="pg">71</span></a></li>
+</ul></nav>
+
+<section class="tema" id="u6-t1">
+<h2>6.1 Qué es MLOps</h2>
+<p class="fuentes">PDF principal cap. 10 intro (pág. 67); Clase 14 (págs. 6-9 y 42).</p>
+<h3>Definición</h3>
+<p><b>MLOps</b> (<i>Machine Learning Operations</i>) son las prácticas y herramientas para desplegar y operar modelos en un entorno productivo de forma eficiente. Combina ingeniería de software, desarrollo ágil y operaciones. El concepto se introdujo en 2015.</p>
+<h3>Intuición</h3>
+<p>Entrenar un buen modelo no alcanza para que le sirva a alguien. El código del modelo es la parte más chica de un sistema real. Todo lo demás (juntar y verificar datos, configurar, servir, monitorear) es MLOps. Es una extensión de DevOps: además del código, gestiona datos, reproducibilidad de experimentos, versiones de modelos y monitoreo en producción. Su objetivo es cerrar la brecha entre el equipo de Data Science y el de ingeniería u operaciones.</p>
+<figure>
+<img src="img/pdf_fig37_p67.png" alt="Sculley">
+<figcaption>Solo una pequeña fracción de un sistema real de ML es el código del modelo (caja "ML Code").<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 67, Figura 37.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. Idea central de la Clase 14 (pág. 42): MLOps es lo que hace falta para que un modelo llegue a producción y siga siendo útil.</p>
+<h3>Cuándo se usa</h3>
+<p>En cuanto un modelo debe usarse de forma continua, fuera del notebook.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t2">
+<h2>6.2 Entornos de desarrollo y producción</h2>
+<p class="fuentes">PDF principal §10.1 (págs. 67-68); Clase 14 (págs. 10-17).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Desarrollo:</b> donde se experimenta, diseña y entrena. Prioriza flexibilidad, experimentación rápida e iteración.</li>
+  <li><b>Producción:</b> donde el modelo se consume por aplicaciones, usuarios o sistemas. Prioriza estabilidad, escalabilidad, seguridad y eficiencia.</li>
+</ul>
+<h3>Intuición</h3>
+<p>"En desarrollo se explora. En producción se responde" (Clase 14). En desarrollo se puede romper todo porque nadie depende del código. En producción el sistema debe ser:</p>
+<ol>
+  <li><b>Confiable:</b> responde siempre y rápido, con baja latencia y cargas variables.</li>
+  <li><b>Automatizado:</b> nadie ejecuta celdas a mano.</li>
+  <li><b>Seguro:</b> acceso restringido y permisos.</li>
+  <li><b>Monitoreado:</b> los datos que llegan cambian con el tiempo.</li>
+</ol>
+<p>Solo los modelos productivos aportan valor real. Por eso el desarrollo debe simular lo más fiel posible las condiciones de producción.</p>
+<p><b>Del notebook al script</b> (Clase 14, pág. 16): en un notebook las celdas se corren en cualquier orden y el estado vive en la memoria. Un script corre de arriba abajo, siempre igual, recibe sus decisiones como argumentos y se puede versionar en Git. "El notebook es para explorar y el script es para formalizar."</p>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Al pasar un modelo validado a uso real.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t3">
+<h2>6.3 Serialización, inferencia y Docker</h2>
+<p class="fuentes">Clase 14 (págs. 18-41); <i>Practica-mlops.pdf</i>; <i>resoluciones_solo.pdf</i>; PDF principal §10.1.2 (págs. 68-69).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Serializar:</b> guardar en un archivo un objeto que vive en memoria (<code>joblib.dump</code>). <b>Deserializar:</b> reconstruirlo en otro programa (<code>joblib.load</code>).</li>
+  <li><b>Inferencia:</b> el programa que carga el modelo y predice. Nunca entrena.</li>
+  <li><b>Docker:</b> empaqueta el código con todo lo que necesita (sistema base, versión de Python, librerías) en una <b>imagen</b>. Un <b>contenedor</b> es esa imagen en ejecución.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Entrenar y predecir son dos programas distintos. Entre ellos pasa un solo archivo: el modelo. Ese archivo guarda el <b>pipeline entero</b>, con todo lo aprendido en el <code>fit</code>: la media y el desvío del escalador, las filas de train del KNNImputer y los coeficientes del modelo. Si la inferencia vuelve a hacer <code>fit</code>, aprende de los datos que tiene que predecir: es una fuga de datos.</p>
+<p>Docker resuelve el "en mi máquina anda": con otra versión de Python o de scikit-learn, el mismo código puede fallar o predecir distinto.</p>
+<h3>Fórmulas clave: el Dockerfile y los comandos</h3>
+<table>
+<tr><th>Línea</th><th>Qué hace</th></tr>
+<tr><td><code>FROM python:3.14-slim</code></td><td>Parte de una imagen que ya trae Python.</td></tr>
+<tr><td><code>WORKDIR /app</code></td><td>Lo que sigue ocurre dentro de <code>/app</code>.</td></tr>
+<tr><td><code>COPY requirements.txt .</code> y <code>RUN pip install ...</code></td><td>Primero las dependencias: cambian poco y Docker reutiliza esa capa.</td></tr>
+<tr><td><code>COPY inferencia.py modelo.joblib ./</code></td><td>Después el código y el modelo.</td></tr>
+<tr><td><code>ENTRYPOINT ["python", "inferencia.py"]</code></td><td>El contenedor ejecuta el script; lo que se pasa a <code>docker run</code> son sus argumentos.</td></tr>
+</table>
+<p><code>docker build -t nombre .</code> arma la imagen una vez. <code>docker run --rm -v "$(pwd)":/datos nombre /datos/entrada.csv /datos/salida.csv</code> la corre: <code>--rm</code> borra el contenedor al terminar y <code>-v</code> monta la carpeta actual como <code>/datos</code>, porque el contenedor está aislado de la máquina.</p>
+<p>Formatos de serialización: <b>pickle</b> (estándar de Python), <b>joblib</b> (pickle eficiente con arrays grandes), <b>skops</b> (seguro para scikit-learn, no ejecuta código al cargar) y <b>ONNX</b> (se carga desde otros lenguajes). Cargar un pickle o un joblib ejecuta código: nunca abrir uno de origen desconocido, y cargarlo con la misma versión de scikit-learn.</p>
+<p>Errores comunes (Clase 14, pág. 40): <code>fit</code> en la inferencia; guardar el modelo sin imputador ni escalador; listas de columnas escritas a mano (usar <code>pipeline.feature_names_in_</code>); el requirements del notebook en la imagen; otra versión de scikit-learn; un README que no anda al copiar y pegar.</p>
+<p>Regla de la práctica: lo que cambia en cada corrida (los datos nuevos) se pasa de afuera. Lo que está en la imagen (código y modelo) solo cambia construyendo una imagen nueva. Entrenar dentro del <code>docker build</code> es un error: mezcla entrenamiento y producción, mete los datos de train en la imagen y no deja un modelo aparte para versionar.</p>
+<h3>Cuándo se usa</h3>
+<p>Para entregar un modelo que corra igual en cualquier máquina o servidor. El PDF principal agrega orquestación con Kubernetes y APIs REST como prácticas de despliegue.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 9):</b> la carpeta <code>docker</code> empaqueta la red neuronal optimizada. Contiene:</p>
+<ul>
+  <li><code>inferencia.py</code>: lee un CSV con el formato original, aplica el mismo preprocesamiento del notebook y guarda la probabilidad y la predicción.</li>
+  <li><code>preprocesamiento.joblib</code>: escalador, medianas y modas para imputar, coordenadas de cada ciudad, orden de las 23 columnas y umbral (0,206), todo calculado con train.</li>
+  <li><code>modelo.keras</code>: la red en formato Keras.</li>
+  <li><code>Dockerfile</code> (Python 3.12), <code>requirements.txt</code> con versiones fijas y <code>entrada_ejemplo.csv</code> con 20 días de test.</li>
+</ul>
+<p>La inferencia no entrena. Si llega una ciudad desconocida, avisa cuál y termina sin predecir. Para predecir otros días alcanza con cambiar el CSV montado, sin reconstruir la imagen.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t4">
+<h2>6.4 Versionado de modelos y MLflow</h2>
+<p class="fuentes">PDF principal §10.1.1 (pág. 68); Clase 15 (págs. 6-16); notebooks <i>mlflow.ipynb</i> y <i>mlflow_ejecucion.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>El <b>versionado</b> mantiene la trazabilidad y la reproducibilidad: permite comparar versiones, revertir cambios y auditar. <b>MLflow</b> registra cada entrenamiento (<i>run</i>) y numera los modelos en un <b>registro</b>.</p>
+<h3>Intuición</h3>
+<p>En aprendizaje automático se versionan tres cosas (Clase 15, pág. 8): el <b>código</b> (Git, un commit por cambio), los <b>datos</b> (una huella del dataset: si cambia una fila, cambia la huella) y el <b>modelo</b> (un número de versión). Con las tres guardadas, reentrenar da el mismo resultado.</p>
+<h3>Fórmulas clave: qué guardar</h3>
+<ul>
+  <li>El estado completo del modelo: arquitectura, pesos, hiperparámetros y métricas.</li>
+  <li>Metadatos: fecha, autor, datos de entrenamiento y entorno de ejecución.</li>
+  <li>Un sistema de versiones para modelos o integrado con el control de código.</li>
+</ul>
+<p>En MLflow, cada run guarda parámetros (<code>log_params</code>), la huella de los datos (<code>log_input</code>), métricas (<code>log_metrics</code>) y el pipeline entero (<code>log_model</code>). Un <b>alias</b> (por ejemplo <code>@champion</code>) marca qué versión está en producción. Elegir un modelo pasa a ser comparar una tabla de runs.</p>
+<p>Herramientas citadas en el PDF: MLflow, DVC y TensorBoard.</p>
+<h3>Cuándo se usa</h3>
+<p>Desde el primer modelo que se quiera reproducir o comparar. La Clase 15 lo marca como la base sin la cual no se automatiza nada.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t5">
+<h2>6.5 Despliegue automatizado: CI y CD</h2>
+<p class="fuentes">PDF principal §10.1.2 y §10.3.1-10.3.2 (págs. 68-70); Clase 15 (págs. 18-24).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Integración continua (CI):</b> integrar el trabajo de varios desarrolladores con frecuencia en un repositorio compartido, con pruebas automáticas.</li>
+  <li><b>Entrega continua (CD):</b> desplegar cambios de forma automática y segura, con mínima intervención manual.</li>
+</ul>
+<h3>Intuición</h3>
+<p>CI prueba cada cambio en una máquina limpia, sin que nadie tenga que acordarse. CD lleva a producción todo lo que pasa el CI, sin que nadie entre al servidor. La automatización da rapidez, consistencia y menos errores humanos.</p>
+<h3>Fórmulas clave: qué implica en MLOps</h3>
+<table>
+<tr><th>CI</th><th>CD</th></tr>
+<tr><td>Versionado del código y scripts de entrenamiento. Pruebas automáticas de código y calidad de datos. Entornos reproducibles. Experimentos unitarios que verifiquen que el entrenamiento no se rompe.</td><td>Empaquetar el modelo (servicio REST o microservicio). Pipelines de despliegue con pruebas de integración. Validar los modelos nuevos antes de producción. Poder revertir un despliegue.</td></tr>
+</table>
+<p>Ejemplos de tests del modelo (Clase 15, pág. 22): el RMSE no empeora más allá de un umbral; el pipeline se carga solo con scikit-learn; la inferencia avisa qué columna falta; la API y el script por lotes dan el mismo precio.</p>
+<p>Flujo de CD de la Clase 15 (pág. 24): merge a main → CI en verde → imágenes subidas a un registro → el servidor las baja y reinicia → prueba de la API.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando hay que publicar versiones con frecuencia y sin errores manuales.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t6">
+<h2>6.6 Monitoreo, deriva de datos y reentrenamiento</h2>
+<p class="fuentes">PDF principal §10.2 (págs. 69-70); Clase 15 (págs. 26-38).</p>
+<h3>Definición</h3>
+<p>La <b>deriva de datos</b> (<i>data drift</i>) es un cambio en la distribución estadística de los datos de entrada a lo largo del tiempo. El modelo pierde precisión porque fue entrenado con datos que ya no representan el entorno.</p>
+<p>La Clase 15 distingue dos tipos:</p>
+<ul>
+  <li><b>Data drift:</b> cambia \(P(X)\), las entradas. Ejemplo: la inmobiliaria empieza a tasar en una zona más cara.</li>
+  <li><b>Concept drift:</b> cambia \(P(y\mid X)\), la relación con el target. Ejemplo: el mercado sube 30 % y la misma casa vale más.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Un modelo empeora aunque nadie toque el código. Además de vigilar el drift, se monitorea la infraestructura (disponibilidad, latencia). El drift en las entradas no alcanza para saber si el modelo se equivoca. En el ejemplo de la Clase 15, un lote con 11 de 12 variables con drift tuvo menor error que en test, y otro sin drift en las entradas duplicó el error. Las entradas se revisan apenas llega el lote; el error, recién cuando se conoce el valor real.</p>
+<h3>Fórmulas clave: causas, detección y mitigación</h3>
+<ul>
+  <li><b>Causas:</b> cambios en el comportamiento del cliente, estacionalidad, eventos, cambios en sensores, cambios del negocio, errores en el diseño del dataset.</li>
+  <li><b>Detección:</b> comparar distribuciones, métricas de distancia entre distribuciones, estadísticas en ventanas temporales, modelos no supervisados. Evidently usa una prueba por variable (Kolmogorov-Smirnov para continuas); si cambia más de un cuarto de las variables, el lote tiene drift.</li>
+  <li><b>Mitigación:</b> reentrenamiento periódico o por eventos, aprendizaje continuo, modelos adaptativos o ensembles.</li>
+</ul>
+<p><b>Alertas y reentrenamiento:</b> las alertas avisan ante drift o caída de la métrica. El reentrenamiento puede ser periódico (semanal, mensual), basado en eventos o manual. Antes de desplegar, se valida la versión nueva.</p>
+<p><b>Champion y challenger</b> (Clase 15, pág. 38): el modelo nuevo (challenger) debe ganarle al de producción (champion) en las mismas casas, por al menos 1 %, y pasar los mismos tests. Decide una persona, porque un lote con errores de carga también dispara alertas.</p>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 69) incluye "errores en el diseño del dataset" entre las causas de la deriva. La Clase 15 (pág. 28) dice que el drift aparece después de entrenar, y que si los datos no representaban a la población desde el principio, se trata de sesgo de muestreo, no de drift.</div>
+<h3>Cuándo se usa</h3>
+<p>Mientras el modelo esté en producción.</p>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+
+<section class="tema" id="u6-t7">
+<h2>6.7 Niveles de MLOps</h2>
+<p class="fuentes">PDF principal §10.3.3-10.3.5 (págs. 71-74); Clase 15 (págs. 40-46).</p>
+<h3>Definición</h3>
+<p>Google clasifica las prácticas de MLOps en tres niveles de madurez. Cada nivel automatiza un paso más.</p>
+<h3>Intuición</h3>
+<table>
+<tr><th>Nivel</th><th>PDF principal</th><th>Clase 15</th></tr>
+<tr><td>0</td><td>Flujo manual y aislado: entrenamiento, validación y despliegue manuales; sin pipelines; monitoreo mínimo; alto riesgo de drift sin detectar. Común en prototipos.</td><td>Manual: se entrena en un notebook y alguien publica el modelo a mano. Pocas versiones al año, nadie monitorea.</td></tr>
+<tr><td>1</td><td>Automatiza entrenamiento y pruebas: pipelines reproducibles, CI/CD básico para el código de ML, seguimiento de experimentos y versionado. El despliegue puede ser manual.</td><td>Entrenamiento continuo: el pipeline de entrenamiento corre solo cuando llegan datos o el modelo empeora.</td></tr>
+<tr><td>2</td><td>Automatización completa: CI/CD sobre código, modelos y datos; pipelines de la ingesta al monitoreo; reentrenamiento automático; triggers por drift.</td><td>CI/CD del pipeline: los cambios al propio pipeline se prueban y se despliegan solos.</td></tr>
+</table>
+<div class="nota"><b>Nota.</b> El PDF principal pone "CI/CD básico" ya en el nivel 1. La Clase 15 define el nivel 1 por el entrenamiento continuo y reserva el CI/CD del pipeline para el nivel 2.</div>
+<figure>
+<img src="img/pdf_fig38_p71.png" alt="Nivel 0">
+<figcaption>Nivel 0 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 71, Figura 38.</span></figcaption>
+</figure>
+<div class="fila">
+<figure>
+<img src="img/pdf_fig39_p72.png" alt="Nivel 1">
+<figcaption>Nivel 1 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 72, Figura 39.</span></figcaption>
+</figure>
+<figure>
+<img src="img/pdf_fig40_p73.png" alt="Nivel 2">
+<figcaption>Nivel 2 de MLOps.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 73, Figura 40.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas en este tema.</p>
+<h3>Cuándo se usa</h3>
+<p>Para ubicar un proyecto y decidir qué automatizar después. Según la Clase 15 (pág. 46), la carpeta <code>docker</code> del TP está en el nivel 0: el modelo se exporta a mano.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> el modelo se entrenó en el notebook y se exportó a mano a la carpeta <code>docker</code>. Corresponde al nivel 0.</p>
+</div>
+<p class="volver"><a href="#indice">Volver al índice</a> · <a href="#u6">Volver al inicio de la unidad</a></p>
+</section>
+</section>
+
+<section class="extra" id="contradicciones">
+<h1>Resumen de contradicciones entre fuentes</h1>
+<p>Cada fila enlaza al tema donde está la nota completa.</p>
+<table>
+<tr><th>Tema</th><th>Fuentes</th><th>Diferencia</th></tr>
+<tr><td><a href="#u0-t4">0.4 Faltantes</a></td><td>Cap. 0 vs PRÁCTICA EDA</td><td>KNN imputer como no supervisado o como algoritmo de predicción.</td></tr>
+<tr><td><a href="#u0-t7">0.7 Codificación</a></td><td>Cap. 0 (interna)</td><td>Tabla de codificación binaria: "Amarillo" = 4 con solo dos bits.</td></tr>
+<tr><td><a href="#u2-t5">2.5 SGD</a></td><td>PDF §2.4.6 vs PDF §2.4.4 y Clase 4</td><td>SGD como lote igual al dataset o como un solo ejemplo.</td></tr>
+<tr><td><a href="#u3-t1">3.1 Fuga de datos</a></td><td>PDF vs cursada</td><td>Capítulo 1 en el PDF; Unidad 3 en la cursada.</td></tr>
+<tr><td><a href="#u3-t3">3.3 Logística</a></td><td>PDF pág. 32 vs pág. 33 y Clase 7</td><td>Regla de clasificación con "1 − umbral" o con un único umbral.</td></tr>
+<tr><td><a href="#u4-t1">4.1 Validación</a></td><td>PDF vs Clase 2</td><td>Prueba de 20 %-30 % o de 15 %-30 %.</td></tr>
+<tr><td><a href="#u4-t3">4.3 Comparación</a></td><td>PDF vs Clase 11</td><td>Métricas secundarias ignoradas o usadas como restricciones.</td></tr>
+<tr><td><a href="#u5-t8">5.8 Dropout</a></td><td>PDF texto vs Figura 36; PDF vs Clase 13</td><td>Escala por \(p\) o por \(1-p\); apagar neuronas o pesos.</td></tr>
+<tr><td><a href="#u5-t9">5.9 HP en redes</a></td><td>PDF vs Clase 13</td><td>Random y bayesiana, o solo bayesiana como la adecuada.</td></tr>
+<tr><td><a href="#u6-t6">6.6 Drift</a></td><td>PDF vs Clase 15</td><td>Errores de diseño del dataset como drift o como sesgo de muestreo.</td></tr>
+<tr><td><a href="#u6-t7">6.7 Niveles</a></td><td>PDF vs Clase 15</td><td>CI/CD básico en el nivel 1 o CI/CD del pipeline en el nivel 2.</td></tr>
+</table>
+<p class="volver"><a href="#indice">Volver al índice</a></p>
+</section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  renderMathInElement(document.body, {
+    delimiters: [
+      {left: '\\[', right: '\\]', display: true},
+      {left: '\\(', right: '\\)', display: false}
+    ],
+    throwOnError: false
+  });
+});
+</script>
+</body>
+</html>
+

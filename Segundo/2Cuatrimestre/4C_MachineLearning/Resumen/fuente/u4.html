@@ -1,0 +1,222 @@
+<section class="unidad" id="u4">
+<h1>Unidad 4 · Comparación de modelos y ajuste fino</h1>
+<p class="fuentes">Fuentes: PDF principal §1.6.3 y caps. 7-8 (págs. 14-16 y 48-52); <i>U1_Clase 2 - Introducción AA1.pdf</i>; <i>U4_Clase 11 - Selección y validación de modelos.pdf</i>; notebooks de <i>U4_notebooks</i>. TP1 (optimización y comparación) y TP2, ítems 3, 4, 6 y 8.</p>
+<!--SUBINDICE:u4-->
+
+<section class="tema" id="u4-t1">
+<h2>4.1 Validación cruzada: train-test split, k-folds y LOO</h2>
+<p class="fuentes">PDF principal §1.6.3 (págs. 14-16); Clase 2 (págs. 2-10); notebook <i>Validacion Cruzada.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>validación cruzada</b> estima el desempeño de un modelo sobre datos no vistos, para detectar sobreajuste y subajuste. Evaluar un modelo con los mismos datos con que se entrenó es un error metodológico: repetir las etiquetas daría un puntaje perfecto.</p>
+<ul>
+  <li><b>Train-test split:</b> se divide el dataset en entrenamiento y prueba. Se entrena con el primero y se evalúa con el segundo.</li>
+  <li><b>k-folds:</b> se divide en \(k\) partes iguales. Se entrena \(k\) veces con \(k-1\) partes y se valida con la restante. Se promedian las \(k\) métricas.</li>
+  <li><b>Leave-one-out (LOO):</b> caso extremo con \(k\) igual al número de observaciones.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Con un único split, el resultado depende de cómo cayó la partición. k-folds usa todos los datos para entrenar y para validar, y da un resultado más robusto. El desvío de las \(k\) métricas mide la estabilidad del ajuste. Si las métricas de cada fold son muy distintas, hay que preguntarse por qué (Clase 2, pág. 10).</p>
+<p>La división suele ser aleatoria. Con datos temporales se respeta el orden: los primeros datos entrenan y los últimos prueban. Además puede apartarse un conjunto de <b>validación</b> para elegir hiperparámetros.</p>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig06_p15.png" alt="Split">
+<figcaption>Train-test split.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 15, Figura 6.</span></figcaption>
+</figure>
+<figure>
+<img src="img/pdf_fig07_p16.png" alt="k-folds">
+<figcaption>Validación cruzada k-folds para \(k = 5\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 16, Figura 7.</span></figcaption>
+</figure>
+</div>
+<h3>Fórmulas clave</h3>
+<ul>
+  <li>Proporción de entrenamiento en cada iteración de k-folds: \((k-1)/k\).</li>
+  <li>\(k\) suele valer entre 5 y 10: se entrena con 80 % a 90 % de los datos.</li>
+  <li>LOO entrena tantos modelos como datos. Es costoso, sus resultados son ruidosos (se valida con un solo dato) y los modelos son casi iguales entre sí.</li>
+</ul>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 14) propone usar entre 70 % y 80 % para entrenamiento, es decir, 20 % a 30 % para prueba. La Clase 2 (pág. 6) dice que la prueba suele llevar entre 15 % y 30 %. Los rangos no coinciden en el extremo inferior.</div>
+<h3>Cuándo se usa</h3>
+<p>Train-test: siempre, para la evaluación final. k-folds: para estimar el rendimiento de forma robusta y para ajustar hiperparámetros, con el fold sobrante como validación. Con series temporales, el split respeta el orden.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> split 80/20 con <code>random_state = 42</code>. <code>RidgeCV</code>, <code>LassoCV</code> (5 particiones) y <code>ElasticNetCV</code> (10 particiones) eligieron \(\alpha\) con validación cruzada dentro de train.</p>
+<p><b>TP2 (ítem 4):</b> el grupo decidió que k-folds <b>no corresponde</b>: con partes al azar, el modelo aprende de días futuros para predecir el pasado. Lo probó igual: k-folds con 5 partes dio AUC 0,8581 (desvío 0,0019) y el corte por fecha 0,8549. La diferencia es chica, pero va en el sentido esperado: k-folds al azar da una medida más optimista que la de producción.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u4-t2">
+<h2>4.2 Modelos baseline</h2>
+<p class="fuentes">PDF principal §7.1 (pág. 48); Clase 11 (págs. 3-6).</p>
+<h3>Definición</h3>
+<p>Un <b>modelo baseline</b> (de referencia o base) es un punto de partida simple. No busca el mejor rendimiento: fija un piso que cualquier modelo debe superar para justificar su complejidad.</p>
+<h3>Intuición</h3>
+<p>Sirve para dos cosas: saber si el problema es fácil o difícil y detectar errores. Si el baseline gana, algo está mal. Es barato y se hace antes de invertir tiempo en algo complejo.</p>
+<h3>Fórmulas clave: tipos</h3>
+<table>
+<tr><th>Problema</th><th>Baselines de las fuentes</th></tr>
+<tr><td>Clasificación</td><td>Clase mayoritaria (útil con desbalance); clasificador aleatorio; criterio ingenuo (contar palabras positivas y negativas); benchmarks publicados.</td></tr>
+<tr><td>Regresión</td><td>Media o mediana (más robusta) del target; regresión lineal con una sola variable.</td></tr>
+<tr><td>Series de tiempo</td><td>Último valor observado (<i>naive forecast</i>, difícil de ganar); valor del mismo período del año anterior.</td></tr>
+<tr><td>Procesos no automatizados</td><td>Precisión de un médico; reglas de un equipo de analistas; juicio humano (PDF, pág. 48).</td></tr>
+</table>
+<h3>Cuándo se usa</h3>
+<p>Al empezar cualquier proyecto, antes de los modelos complejos. Superarlo justifica automatizar y muestra mejora real.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 3):</b> pronóstico ingenuo, "mañana llueve si hoy llovió": la columna <code>RainToday</code> ya es la predicción. En test: accuracy 0,741, recall 0,449, F1 0,451 y AUC 0,640, con 2.777 FN y 2.727 FP. El AUC supera 0,5 porque saber si hoy llovió informa sobre mañana. La logística balanceada lo superó: F1 0,614 y AUC 0,851.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c102_1.png" alt="Baseline TP2">
+<figcaption>Matriz de confusión del modelo base del TP2 en test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 103.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u4-t3">
+<h2>4.3 Criterios para comparar modelos</h2>
+<p class="fuentes">PDF principal §7.1.2-7.2 (págs. 48-49); Clase 11 (págs. 19-22).</p>
+<h3>Definición</h3>
+<p>Comparar modelos exige una metodología coherente y criterios definidos de antemano.</p>
+<h3>Intuición: los criterios</h3>
+<ul>
+  <li><b>Mismos datos:</b> mismo train, mismo test y mismos folds (mismo objeto de CV y misma semilla). Si dos modelos difieren menos que el desvío entre folds, la diferencia probablemente no sea real.</li>
+  <li><b>Métrica:</b> una métrica principal que represente el problema, definida <b>antes</b> de ver resultados. Elegirla después es justificar el modelo que se quería.</li>
+  <li><b>Complejidad y varianza:</b> los modelos complejos suelen dar mejor métrica con más varianza. "¿Vale un modelo 1 % peor si tiene 10 % menos de varianza?"</li>
+  <li><b>Interpretabilidad:</b> con métricas iguales, conviene el más interpretable (salud, finanzas).</li>
+  <li><b>Costo computacional y latencia:</b> entrenar, reentrenar y predecir. Si la respuesta se necesita en milisegundos, algunos modelos quedan descartados.</li>
+</ul>
+<div class="nota"><b>Nota.</b> El PDF principal (pág. 49) dice que observar otras métricas no es un error, "pero no deben tenerse en cuenta para la decisión". La Clase 11 (pág. 21) propone usar las otras métricas como <b>restricciones</b>, por ejemplo "maximizar recall con precisión por encima de 0,6". Las dos fuentes difieren en el papel de las métricas secundarias.</div>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas. El modelo adecuado debe superar al baseline en métrica principal, costo computacional (si importa) y generalización.</p>
+<h3>Cuándo se usa</h3>
+<p>Al elegir el modelo final entre varios candidatos.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> siete modelos ordenados por RMSE en test (ver 2.8). Ganó <code>LinearRegression</code>; la diferencia con el peor fue de 0,08.</p>
+<p><b>TP2 (ítem 8):</b> cuatro modelos con el mismo train y el mismo test. Métrica: AUC en test, definida en ítems anteriores.</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Brecha train-test</th></tr>
+<tr><td>CatBoost (AutoML)</td><td class="n">0,887</td><td class="n">0,037</td></tr>
+<tr><td>Red neuronal optimizada</td><td class="n">0,882</td><td class="n">0,017</td></tr>
+<tr><td>Regresión logística balanceada</td><td class="n">0,851</td><td class="n">0,009</td></tr>
+<tr><td>Modelo base</td><td class="n">0,640</td><td class="n">0,015</td></tr>
+</table>
+<p>Se eligió la <b>red neuronal</b>: casi empata con CatBoost y tiene menor brecha entre train y test. El grupo aclaró que la diferencia de 0,005 puede ser ruido de un solo entrenamiento y un solo test.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c179_1.png" alt="ROC comparadas">
+<figcaption>Curvas ROC en test de los cuatro modelos comparados en el TP2.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 180.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u4-t4">
+<h2>4.4 Ajuste fino y optimización de hiperparámetros</h2>
+<p class="fuentes">PDF principal cap. 8 y §8.1 (pág. 50); Clase 11 (págs. 7-11).</p>
+<h3>Definición</h3>
+<p>El <b>ajuste fino</b> (<i>fine-tuning</i>) optimiza hiperparámetros o ajusta parámetros para mejorar el rendimiento en una tarea. Tiene dos contextos:</p>
+<ul>
+  <li><b>Optimización de hiperparámetros:</b> encontrar la mejor combinación (tasa de aprendizaje, profundidad, regularización).</li>
+  <li><b>Ajuste de modelos preentrenados:</b> en redes profundas, especializar un modelo general en una tarea.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Se entrena con train y ciertos hiperparámetros, se mide en validación, se cambia la combinación y se repite. Se elige la de mejor métrica en validación. Recién al final se mide en test. Objetivo: mejor métrica, y después modelos más robustos y consistentes.</p>
+<h3>Fórmulas clave: los cinco elementos</h3>
+<ol>
+  <li>Un estimador de \(\hat y\) (mejor si es el pipeline completo).</li>
+  <li>Una métrica a mejorar.</li>
+  <li>Un esquema de validación cruzada.</li>
+  <li>Un espacio de valores para los hiperparámetros.</li>
+  <li>Un método de búsqueda para muestrear ese espacio.</li>
+</ol>
+<h3>Cuándo se usa</h3>
+<p>Después de elegir el tipo de modelo, para exprimir su rendimiento.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> se varió un hiperparámetro por vez: tasa de aprendizaje, tamaño de lote y \(\alpha\) de Ridge y Lasso (ver 2.4, 2.5 y 2.7).</p>
+<p><b>TP2:</b> en el modelo optimizado, el umbral también se eligió en validación. En test dio lo mismo que la logística balanceada: AUC 0,850 contra 0,851. Conclusión del grupo: el límite está en el modelo lineal, no en la regularización.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u4-t5">
+<h2>4.5 Métodos de búsqueda: grid, random y bayesiana</h2>
+<p class="fuentes">PDF principal §8.2 (págs. 50-52); Clase 11 (págs. 12-18); notebooks <i>OptimizacionHP.ipynb</i> y <i>Tuning de hiperparametros.ipynb</i>.</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Grid search:</b> evalúa todas las combinaciones de una grilla de valores.</li>
+  <li><b>Random search:</b> evalúa una cantidad fija de combinaciones al azar, tomadas de distribuciones.</li>
+  <li><b>Optimización bayesiana:</b> arma un modelo probabilístico del rendimiento (comúnmente un proceso de Gauss) y lo usa para elegir la próxima combinación.</li>
+</ul>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig22_p51.png" alt="Grid">
+<figcaption>Grid search: grilla regular.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 51, Figura 22.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig23_p52.png" alt="Random">
+<figcaption>Random search: puntos al azar.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 52, Figura 23.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig24_p52.png" alt="Bayes">
+<figcaption>Bayesiana: explora y se concentra en una región prometedora.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 52, Figura 24.</span></figcaption>
+</figure>
+</div>
+<h3>Intuición</h3>
+<p>Grid y random son "ciegas": cada prueba es independiente. La bayesiana aprende de las anteriores y equilibra <b>exploración</b> (zonas desconocidas) y <b>explotación</b> (zonas que ya dieron bien).</p>
+<table>
+<tr><th>Método</th><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>Grid</td><td>Simple, exhaustivo y reproducible.</td><td>Crece exponencialmente con los hiperparámetros. Evalúa combinaciones que no aportan.</td></tr>
+<tr><td>Random</td><td>Cubre más terreno; eficaz si pocos hiperparámetros importan; admite distribuciones continuas; se puede cortar en cualquier momento.</td><td>No garantiza el óptimo; varía entre ejecuciones.</td></tr>
+<tr><td>Bayesiana</td><td>Pocas evaluaciones; ideal si entrenar es caro.</td><td>Más cómputo por iteración y más complejidad; supone una función suave y continua.</td></tr>
+</table>
+<h3>Fórmulas clave</h3>
+<p>Ejemplo de la Clase 11 (pág. 15): 4 hiperparámetros con 5 valores son \(5^4 = 625\) combinaciones; con 5 folds, 3125 entrenamientos. Regla práctica: con 1 o 2 hiperparámetros, grilla completa; con 3 o más, al azar. Librerías bayesianas: Hyperopt, Optuna y scikit-optimize. La más usada hoy es Optuna.</p>
+<h3>Cuándo se usa</h3>
+<p>Grid: pocos hiperparámetros y recursos suficientes. Random: espacio amplio o presupuesto limitado. Bayesiana: cada entrenamiento es caro (por ejemplo, redes).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 4):</b> grid search con 36 combinaciones de <code>C</code> (0,001 a 100), <code>l1_ratio</code> (0; 0,5; 1) y <code>class_weight</code>. Mejor: <code>C</code> = 10, <code>l1_ratio</code> = 1, balanceado, AUC de validación 0,85639. No hubo un ganador claro: desde <code>C</code> = 1 todo daba 0,85639. Optuna, con 50 pruebas y rangos continuos, llegó al mismo AUC con otra combinación (<code>C</code> ≈ 3,5, <code>l1_ratio</code> ≈ 0,79). Dos búsquedas distintas en la misma "zona plana" confirman que ninguna combinación es mejor. En un espacio chico, Optuna no ahorró entrenamientos.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c111_1.png" alt="Grid TP2">
+<figcaption>AUC en validación de la grilla según <code>C</code>, sin balancear y balanceado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 112.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u4-t6">
+<h2>4.6 AutoML</h2>
+<p class="fuentes">Clase 11 (págs. 23-30); notebook <i>AutoML_PyCaret.ipynb</i>. El PDF principal no trata AutoML: <span class="faltante">[no está en los apuntes]</span> del PDF principal.</p>
+<h3>Definición</h3>
+<p><b>AutoML</b> (aprendizaje de máquina automático) toma la definición del problema y los datos de entrenamiento, y devuelve un modelo entrenado listo para implementar.</p>
+<h3>Intuición</h3>
+<p>Hace lo mismo que esta unidad (probar modelos, ajustar hiperparámetros, validar), pero automáticamente y con muchas más combinaciones. Busca cerrar la brecha entre los modelos sofisticados y los problemas reales con soluciones de punta a punta.</p>
+<h3>Fórmulas clave: límites</h3>
+<ul>
+  <li>No protege de la fuga de datos; la explota mejor que una persona.</li>
+  <li>Es caro: horas de cómputo.</li>
+  <li>Suele dar modelos poco interpretables (ensambles).</li>
+  <li>No reemplaza el criterio: hay que saber qué medir.</li>
+  <li>Sirve como referencia fuerte: si un modelo propio no le gana, hay que preguntarse por qué.</li>
+</ul>
+<p>Herramientas citadas: Auto-sklearn, TabPFN y PyCaret.</p>
+<h3>Cuándo se usa</h3>
+<p>Como punto de referencia o para explorar rápido qué familia de modelos rinde mejor.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 6):</b> PyCaret 4.0 (la 3.3.2 fallaba con la versión de scikit-learn del TP), con las mismas 23 columnas preparadas y el AUC como métrica para ordenar. En validación cruzada dentro de train:</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC</th></tr>
+<tr><td>CatBoost</td><td class="n">0,8960</td></tr>
+<tr><td>Extra Trees</td><td class="n">0,8872</td></tr>
+<tr><td>Random Forest</td><td class="n">0,8853</td></tr>
+<tr><td>Gradient Boosting</td><td class="n">0,8727</td></tr>
+<tr><td>Regresión logística</td><td class="n">0,8585</td></tr>
+<tr><td>Árbol de decisión</td><td class="n">0,7025</td></tr>
+<tr><td>Dummy (clase mayoritaria)</td><td class="n">0,5</td></tr>
+</table>
+<p>En test, CatBoost dio AUC 0,887 contra 0,851 de la logística, y F1 0,646 contra 0,614. El grupo lo atribuye, como explicación probable, a que los ensambles de árboles captan relaciones no lineales.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>

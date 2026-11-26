@@ -1,0 +1,282 @@
+<section class="unidad" id="u2">
+<h1>Unidad 2 · Modelos lineales para regresión</h1>
+<p class="fuentes">Fuentes: PDF principal cap. 2 (págs. 19-29); <i>U2_Clase 3 - Regresión Lineal.pdf</i>; <i>U2_Clase 4 - Gradiente Descendiente.pdf</i>; <i>U2_Clase 5 - Regularización.pdf</i>; notebooks <i>RegresionLinealSimple.ipynb</i>, <i>GradienteDescendiente.ipynb</i>, <i>Regularizacion2.ipynb</i>. TP1 completo.</p>
+<!--SUBINDICE:u2-->
+
+<section class="tema" id="u2-t1">
+<h2>2.1 Regresión lineal simple y mínimos cuadrados</h2>
+<p class="fuentes">PDF principal intro cap. 2 y §2.1 (págs. 19-20); Clase 3 (págs. 2-11).</p>
+<h3>Definición</h3>
+<p>Un <b>modelo lineal</b> usa una función lineal entre \(n\) variables independientes \(x_i\) y una variable dependiente \(y\). Tiene \(n+1\) coeficientes. Es muy interpretable.</p>
+<p>La <b>regresión lineal simple</b> tiene una sola variable \(x\): el modelo es una recta.</p>
+<h3>Intuición</h3>
+<p>"Buscar la mejor recta" exige definir qué se minimiza. Se toma la distancia entre el valor real y el predicho de cada punto, se la eleva al cuadrado y se suma. La mejor recta es la de menor suma: el método de <b>mínimos cuadrados ordinarios (OLS)</b>.</p>
+<p>¿Por qué al cuadrado? Con la resta simple, errores de −10 y +10 se anulan. El cuadrado castiga más los errores grandes. Además es diferenciable y convexo: tiene solución analítica cerrada. El error absoluto requiere métodos más complejos y puede dar soluciones no únicas.</p>
+<h3>Fórmulas clave</h3>
+\[ y = \beta_0 + \beta_1 x + \varepsilon \]
+<p>\(\beta_0\): intercepto (ordenada al origen). \(\beta_1\): pendiente. \(\varepsilon\): error aleatorio.</p>
+\[ RSS = \sum_{i=1}^{n}(y_i - \hat y_i)^2 = \sum_{i=1}^{n}(y_i - \beta_0 - \beta_1 x_i)^2 \]
+<p>Igualando a cero las derivadas parciales respecto de \(\beta_0\) y \(\beta_1\):</p>
+\[ \beta_0 = \bar y - \beta_1 \bar x \qquad\qquad \beta_1 = \frac{\sum_{i=1}^{n}(x_i-\bar x)(y_i-\bar y)}{\sum_{i=1}^{n}(x_i-\bar x)^2} \]
+<p>El punto \((\bar x, \bar y)\) pertenece a la recta. Por eso los outliers, que mueven la media, generan varianza en los coeficientes.</p>
+<p>Ejemplo de la Clase 3 (pág. 11): con \(x = [1,2,3,4,5]\) e \(y = [2,3,4,2,6]\), NumPy y scikit-learn dan pendiente 0,7 e intercepto 1,3.</p>
+<figure class="chica">
+<img src="img/nb_rls_c30_1.png" alt="Con y sin ordenada">
+<figcaption>Recta con intercepto, recta sin intercepto y la media como predicción, sobre datos de ingreso y felicidad.<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/RegresionLinealSimple.ipynb, celda 31.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Para describir relaciones simples entre una variable y el target, con alta interpretabilidad.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t2">
+<h2>2.2 Regresión lineal múltiple</h2>
+<p class="fuentes">PDF principal §2.2 (págs. 20-21); Clase 3 (págs. 3-4 y 10).</p>
+<h3>Definición</h3>
+<p>Extiende la regresión simple a varias variables independientes \(x_1, \dots, x_p\). Con dos variables el modelo es un plano; con \(p\), una figura de \(p\) dimensiones con \(p+1\) parámetros.</p>
+<h3>Intuición</h3>
+<p>Permite analizar el efecto conjunto de varias variables sobre \(y\). Es más flexible que la simple, pero más sensible a la <b>multicolinealidad</b> (variables muy correlacionadas entre sí).</p>
+<figure class="chica">
+<img src="img/pdf_fig08_p19.png" alt="Modelos lineales">
+<figcaption>Regresión simple (una variable) y múltiple (dos variables).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 19, Figura 8.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ y = \beta_0 + \beta_1 x_1 + \beta_2 x_2 + \dots + \beta_p x_p + \varepsilon \qquad\Longleftrightarrow\qquad y = X\beta + \varepsilon \]
+<p>\(X\) es la matriz de diseño. Su primera columna suele ser de unos, para el intercepto. La solución de OLS es:</p>
+\[ \hat\beta = (X^T X)^{-1} X^T y \]
+<h3>Cuándo se usa</h3>
+<p>Cuando el target depende de varias variables y se busca un modelo interpretable.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>LinearRegression</code> de scikit-learn sobre los 13 predictores imputados. Resultado: \(R^2\) = 0,611 en train y 0,617 en test, intercepto 22,20. Coeficientes de mayor magnitud: <code>CHAS</code> (4,93), <code>LSTAT</code> (−4,36), <code>DIS</code> (−3,52), <code>AGE</code> (−2,80), <code>PTRATIO</code> (−2,68), <code>RM</code> (2,66) y <code>TAX</code> (−2,28).</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t3">
+<h2>2.3 Métricas para regresión</h2>
+<p class="fuentes">PDF principal §2.3 (págs. 21-22); Clase 3 (págs. 12-15).</p>
+<h3>Definición</h3>
+<p>Las métricas de regresión resumen la distancia entre los valores reales \(y_i\) y las predicciones \(\hat y_i\).</p>
+<h3>Intuición</h3>
+<ul>
+  <li><b>MSE:</b> la más usada, porque se relaciona directo con el RSS. Castiga fuerte los errores grandes.</li>
+  <li><b>RMSE:</b> raíz del MSE. Está en las unidades del target: fácil de comunicar.</li>
+  <li><b>MAE:</b> promedio de errores absolutos. Más robusto a outliers. No es derivable en cero.</li>
+  <li><b>MAPE:</b> error relativo en porcentaje. Permite comparar escalas distintas. Falla si \(y_i\) puede estar cerca de cero.</li>
+  <li><b>\(R^2\):</b> proporción de la varianza explicada por el modelo.</li>
+  <li><b>\(R^2\) ajustado:</b> corrige el \(R^2\) por la cantidad de predictores.</li>
+</ul>
+<p>El \(R^2\) compara el modelo con predecir siempre la media. TSS mide la variabilidad de los datos; RSS, la que el modelo no explica. Si \(R^2 = 0\), el modelo es tan bueno como el promedio. Puede ser negativo si el modelo es peor que la media (Clase 3, págs. 13-15).</p>
+<h3>Fórmulas clave</h3>
+\[ MSE = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2 \qquad RMSE = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2} \]
+\[ MAE = \frac{1}{n}\sum_{i=1}^{n}|y_i-\hat y_i| \qquad MAPE = \frac{100\%}{n}\sum_{i=1}^{n}\left|\frac{y_i-\hat y_i}{y_i}\right| \]
+\[ R^2 = 1 - \frac{RSS}{TSS} = 1 - \frac{\sum_{i}(y_i-\hat y_i)^2}{\sum_{i}(y_i-\bar y)^2} \qquad R^2 \in (-\infty, 1] \]
+\[ R^2_{adj} = 1 - (1-R^2)\cdot\frac{n-1}{n-p-1} \]
+<p>\(n\): observaciones. \(p\): predictores sin contar el intercepto. El \(R^2\) ajustado solo sube si el predictor nuevo mejora más de lo esperable por azar.</p>
+<h3>Cuándo se usa</h3>
+<p>MSE o RMSE: castigar errores grandes. MAE: hay outliers. MAPE: comparar entre escalas, sin valores cercanos a cero. \(R^2\) ajustado: comparar modelos con distinta cantidad de variables.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> MAE, RMSE y \(R^2\) en train y test. Modelo elegido, <code>LinearRegression</code>: MAE 4,20, RMSE 6,43 (miles de dólares) y \(R^2\) 0,62 en test.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t4">
+<h2>2.4 Gradiente descendiente</h2>
+<p class="fuentes">PDF principal §2.4.1-2.4.3 (págs. 22-25); Clase 4 (págs. 3-15); notebooks <i>GradienteDescendiente.ipynb</i>, <i>Implementaciones_Descenso_del_Gradiente.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Algoritmo de optimización <b>iterativo</b>. Busca los parámetros que minimizan la función de costo dando pasos en la dirección opuesta al gradiente.</p>
+<h3>Intuición</h3>
+<p>OLS tiene solución cerrada, pero con muchos datos invertir matrices es caro. Iterar suele ser más barato. El <b>gradiente</b> apunta hacia donde la función crece más rápido. En el mínimo vale cero. Moverse en contra del gradiente acerca al mínimo, que puede ser global o local.</p>
+<p>Pasos: elegir un vector inicial de parámetros, calcular el gradiente, multiplicarlo por la tasa de aprendizaje, restarlo y repetir. Se corta por cantidad máxima de iteraciones o por tolerancia en el error.</p>
+<figure class="chica">
+<img src="img/pdf_fig09_p23.png" alt="GD">
+<figcaption>Pasos del gradiente descendente hacia el mínimo de \(J(\beta)\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 23, Figura 9.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \theta_j := \theta_j - \alpha\,\frac{\partial J(\theta)}{\partial \theta_j} \]
+<p>\(\alpha\): tasa de aprendizaje (<i>learning rate</i>, <code>lr</code>). \(J\): función de costo, típicamente el MSE.</p>
+\[ MSE(\beta) = \frac{1}{m}\lVert y - X\beta \rVert^2 \qquad \nabla_\beta MSE = -\frac{2}{m}X^T(y - X\beta) \qquad \beta^{(t+1)} = \beta^{(t)} - \alpha\,\nabla_\beta MSE \]
+<h3>Tasa de aprendizaje</h3>
+<p>Los pesos se inicializan al azar, así que \(\alpha\) es el único hiperparámetro de las ecuaciones. Controla el tamaño del paso:</p>
+<ul>
+  <li>\(\alpha\) muy grande: el algoritmo puede <b>diverger</b>.</li>
+  <li>\(\alpha\) muy chico: tarda mucho en converger o queda atrapado en mínimos locales.</li>
+</ul>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig10_p24.png" alt="LR">
+<figcaption>Tasa de aprendizaje muy chica, adecuada y muy grande.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 24, Figura 10.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/pdf_fig11_p25.png" alt="LR perdida">
+<figcaption>Pérdida según iteraciones para las tres tasas.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 25, Figura 11.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Con datasets grandes o funciones de costo sin solución cerrada (regresión logística, redes neuronales).</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> el grupo programó el gradiente batch (lr = 0,1, hasta 3000 épocas, tolerancia \(10^{-9}\)). Estandarizó las variables solo para el gradiente, porque las escalas mezcladas lo hacían diverger, y después devolvió los pesos a la escala original. Se detuvo a las 461 épocas y coincidió con <code>LinearRegression</code> hasta el cuarto decimal: el costo es convexo y tiene un único mínimo.</p>
+<p>Para la tasa calcularon el límite teórico \(lr_{max} = 2/\lambda_{max}\), con \(\lambda_{max}\) el mayor autovalor de \((2/n)X^TX\): dio 0,176. Con 0,001 el MSE seguía en 195,56 a las 300 épocas; con 0,1 y 0,167 llegó a 32,67; con 0,185, apenas sobre el límite, divergió. Conclusión del grupo: la mejor tasa es la más grande que todavía converge.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c124_1.png" alt="lr TP1">
+<figcaption>MSE de train por época para cinco tasas de aprendizaje; 0,185 diverge.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 125.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t5">
+<h2>2.5 Gradiente estocástico (SGD) y mini-batch</h2>
+<p class="fuentes">PDF principal §2.4.4-2.4.6 (págs. 25-26); Clase 4 (págs. 16-25).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>GD (batch):</b> usa todo el dataset en cada actualización.</li>
+  <li><b>SGD (estocástico):</b> actualiza con un solo ejemplo por vez. Los datos se ordenan al azar; recorrer todas las muestras es una <b>época</b>.</li>
+  <li><b>Mini-batch:</b> divide el dataset en lotes y actualiza con cada lote. Al terminar una época se vuelven a armar los lotes.</li>
+</ul>
+<h3>Intuición</h3>
+<p>SGD es mucho más barato por paso y empieza a mejorar desde el primer dato. Pero la dirección es ruidosa: zigzaguea alrededor del mínimo, y eso puede ayudar a escapar de mínimos locales. Mini-batch es el punto medio: aprovecha paralelismo y da un gradiente más estable. El tamaño del lote es un hiperparámetro: muy grande se parece a GD, muy chico a SGD.</p>
+<h3>Fórmulas clave</h3>
+\[ \text{SGD:}\quad \theta_j := \theta_j - \alpha\,\frac{\partial J(\theta; x^{(i)}, y^{(i)})}{\partial\theta_j} \qquad \text{Mini-batch:}\quad \theta_j := \theta_j - \alpha\,\frac{1}{m}\sum_{i\in batch}\frac{\partial J(\theta; x^{(i)}, y^{(i)})}{\partial\theta_j} \]
+<table>
+<tr><th>Variante</th><th>Datos por actualización</th><th>A favor</th><th>En contra</th></tr>
+<tr><td>GD</td><td>todos</td><td>preciso</td><td>costoso con muchos datos; todo en memoria</td></tr>
+<tr><td>SGD</td><td>1</td><td>barato, explora</td><td>inestable y ruidoso; en la práctica termina siendo lento</td></tr>
+<tr><td>Mini-batch</td><td>un lote</td><td>paralelismo, menos ruido; la opción más común</td><td>hay que elegir el tamaño del lote</td></tr>
+</table>
+<div class="nota"><b>Nota.</b> El PDF principal §2.4.6 (pág. 26) dice que SGD es un caso extremo de mini-batch "con batch size = largo del dataset". El mismo PDF (§2.4.4) y la Clase 4 (pág. 17) definen SGD con <b>un solo</b> ejemplo por actualización. Con tamaño igual al dataset se obtiene GD batch, no SGD. Hay una contradicción interna en el PDF.</div>
+<figure class="chica">
+<img src="img/pdf_fig12_p26.png" alt="GD SGD MB">
+<figcaption>Pérdida según iteraciones para GD, SGD y mini-batch.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 26, Figura 12.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Mini-batch es la opción práctica habitual. SGD sirve cuando cada paso debe ser muy barato. GD sirve con datasets chicos.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> tres variantes propias. Estocástico con lr = 0,0005 y 100 épocas (MSE de train 32,686). Mini-batch con lr = 0,01, 300 épocas y lotes de 64 (32,672). Batch, 32,666. Las tres llegaron a la misma solución. Lección del grupo: cuantas más actualizaciones por época hace una variante, más chica debe ser la tasa.</p>
+<p>Efecto del tamaño de lote (lr = 0,01, 100 épocas):</p>
+<table>
+<tr><th>Lote</th><th class="n">1</th><th class="n">8</th><th class="n">32</th><th class="n">128</th><th class="n">417</th></tr>
+<tr><td>MSE train</td><td class="n">36,93</td><td class="n">32,98</td><td class="n">32,91</td><td class="n">32,82</td><td class="n">43,37</td></tr>
+<tr><td>MSE test</td><td class="n">43,45</td><td class="n">41,92</td><td class="n">42,18</td><td class="n">42,55</td><td class="n">56,44</td></tr>
+</table>
+<p>El lote de 417 (todo train) no llegó a converger. El de 1 quedó rebotando. Los intermedios dieron los menores errores.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c127_1.png" alt="Lotes TP1">
+<figcaption>MSE de test por época según el tamaño de lote (lr = 0,01).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 128.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_tp1_c101_1.png" alt="3 variantes">
+<figcaption>MSE de test por época para las tres variantes del TP1 (escala logarítmica).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 102.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t6">
+<h2>2.6 Regularización y Ridge (L2)</h2>
+<p class="fuentes">PDF principal §2.5.1-2.5.2 (págs. 26-27); Clase 5 (págs. 3-10).</p>
+<h3>Definición</h3>
+<p>La <b>regularización</b> agrega una penalización al costo que impide que los coeficientes crezcan demasiado. <b>Ridge</b> (o regularización de Tikhonov) penaliza el cuadrado de la norma L2 de los coeficientes.</p>
+<h3>Intuición</h3>
+<p>Con muchas variables o colinealidad, la regresión lineal es muy flexible: varianza alta y sobreajuste. Un mínimo cambio en los datos mueve mucho la pendiente. La penalización quita flexibilidad y estabiliza los coeficientes. El costo: el modelo rinde algo peor en train.</p>
+<p>La Clase 5 (pág. 3) ubica la regularización entre tres métodos de ajuste del modelo: selección de características, regularización y reducción de dimensionalidad.</p>
+<h3>Fórmulas clave</h3>
+\[ RSS_{Ridge} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda\sum_{j=1}^{p}\beta_j^2 \qquad \hat\beta_{Ridge} = \left(X^\top X + \lambda I\right)^{-1}X^\top y \]
+<ul>
+  <li>\(\lambda = 0\): regresión lineal clásica.</li>
+  <li>\(\lambda\to\infty\): los coeficientes tienden a cero y el modelo predice la media de train.</li>
+  <li>\(\lambda\) no se aplica al intercepto \(\beta_0\) (Clase 5, pág. 8). La suma empieza en \(j=1\).</li>
+  <li>\(\lambda\) se elige, por lo general, con validación cruzada.</li>
+</ul>
+<p>Desventaja (Clase 5, pág. 10): usa todos los predictores. No lleva ningún coeficiente exactamente a cero.</p>
+<h3>Cuándo se usa</h3>
+<p>Cuando el modelo tiene varianza alta y todas las variables aportan algo. Conviene escalar antes, porque la penalización depende de la magnitud de cada coeficiente.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> pipeline con <code>StandardScaler</code> y <code>RidgeCV</code> (\(\alpha\) entre \(10^{-4}\) y \(10^{6}\)). La validación cruzada eligió \(\alpha\) = 67,48. RMSE en test 6,51, peor que la regresión lineal (6,43). Sin varianza que corregir, regularizar solo agregó sesgo.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t7">
+<h2>2.7 Lasso (L1) y comparación L1 vs L2</h2>
+<p class="fuentes">PDF principal §2.5.3-2.5.4 (págs. 27-28); Clase 5 (págs. 11-15); notebook <i>Regularizacion2.ipynb</i>.</p>
+<h3>Definición</h3>
+<p><b>Lasso</b> (<i>Least Absolute Shrinkage and Selection Operator</i>) penaliza la suma de los valores absolutos de los coeficientes: la norma L1.</p>
+<h3>Intuición</h3>
+<p>Lasso fuerza algunos coeficientes a <b>exactamente cero</b>: hace selección de variables automática. Ridge achica todos pero no anula ninguno.</p>
+<p>La explicación es geométrica. Minimizar el error con una restricción sobre los coeficientes equivale a buscar dónde las curvas de nivel del RSS (elipses) tocan la región permitida. En Ridge la región es un círculo, sin puntas: el contacto rara vez cae en un eje. En Lasso es un rombo con vértices sobre los ejes: el contacto suele caer en un vértice, y ahí algún \(\beta_j = 0\).</p>
+<figure class="chica">
+<img src="img/pdf_fig13_p28.png" alt="L1 L2">
+<figcaption>Curvas de nivel de la pérdida y regiones de restricción de Lasso (rombo) y Ridge (círculo).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 28, Figura 13.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ RSS_{Lasso} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda\sum_{j=1}^{p}|\beta_j| \]
+<p>Lasso no tiene solución cerrada. Se resuelve con el método del subgradiente o <i>coordinate descent</i>.</p>
+\[ \text{Ridge: } \sum_{j=1}^{p}\beta_j^2 \le t \ (\text{círculo}) \qquad \text{Lasso: } \sum_{j=1}^{p}|\beta_j| \le t \ (\text{rombo}) \]
+<figure class="chica">
+<img src="img/nb_reg2_c48_1.png" alt="Coef vs alpha">
+<figcaption>Coeficientes de un modelo en función de la regularización: todos tienden a cero al crecer \(\alpha\).<span class="origen">Origen: Teoria/Unidad 2/U2_notebooks/Regularizacion2.ipynb, celda 49.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Lasso: se sospecha que pocas variables son relevantes, o se quiere seleccionar variables. Ridge: todas las variables influyen algo y se quiere reducir varianza.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>LassoCV</code> (\(\alpha\) entre \(10^{-4}\) y \(10^{2}\), 5 particiones) eligió \(\alpha\) = 0,111. Anuló los coeficientes de <code>CRIM</code>, <code>NOX</code> y <code>RAD</code>; <code>RAD</code> estaba muy correlacionada con <code>TAX</code> (0,90). RMSE en test 6,48. Al barrer \(\alpha\), Ridge achicó todos los coeficientes sin anular ninguno, mientras Lasso los llevó a cero hasta predecir solo el promedio. El RMSE de test nunca bajó: no apareció la curva en U de un modelo sobreajustado.</p>
+<figure>
+<img src="img/nb_tp1_c130_1.png" alt="Ridge Lasso TP1">
+<figcaption>Coeficientes y RMSE de train y test según \(\alpha\) para Ridge y Lasso en el TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 131.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u2-t8">
+<h2>2.8 Normas Lp y ElasticNet</h2>
+<p class="fuentes">PDF principal §2.5.5-2.5.6 (págs. 28-30); Clase 5 (págs. 13 y 16).</p>
+<h3>Definición</h3>
+<p>Ridge y Lasso son casos particulares de la regularización con <b>norma Lp</b>. <b>ElasticNet</b> combina las penalizaciones L1 y L2.</p>
+<h3>Intuición</h3>
+<p>Cada \(p\) define una "bola" distinta en el espacio de parámetros. A medida que sube el exponente, la figura pasa de rombo a círculo y tiende a un cuadrado.</p>
+<ul>
+  <li>\(p=2\): Ridge (círculo).</li>
+  <li>\(p=1\): Lasso (rombo con esquinas en los ejes).</li>
+  <li>\(0&lt;p&lt;1\): puntas más afiladas, más esparsidad, problema no convexo.</li>
+  <li>\(p&gt;2\): castiga más los coeficientes grandes, sin esparsidad.</li>
+</ul>
+<p>ElasticNet hace selección de variables como Lasso y evita uno de sus problemas: la selección al azar entre variables correlacionadas.</p>
+<figure class="chica">
+<img src="img/pdf_fig14_p30.png" alt="Bolas p">
+<figcaption>Bolas de la norma Lp para distintos valores de \(p\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 30, Figura 14.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \lVert\beta\rVert_p = \left(\sum_{j=1}^{p}|\beta_j|^p\right)^{1/p} \qquad \min_\beta\left\{\sum_{i=1}^{n}(y_i - x_i^\top\beta)^2 + \lambda\lVert\beta\rVert_p^p\right\} \]
+\[ RSS_{ElasticNet} = \sum_{i=1}^{n}\left(y_i - x_i^\top\beta\right)^2 + \lambda_1\sum_{j=1}^{p}|\beta_j| + \lambda_2\sum_{j=1}^{p}\beta_j^2 \]
+<p>Forma de scikit-learn (Clase 5, pág. 16), con <code>l1_ratio</code> como la proporción de Lasso:</p>
+\[ \frac{1}{2\,n_{samples}}\lVert y - Xw\rVert_2^2 + \alpha\cdot l1\_ratio\cdot\lVert w\rVert_1 + 0{,}5\cdot\alpha\,(1 - l1\_ratio)\,\lVert w\rVert_2^2 \]
+<h3>Cuándo se usa</h3>
+<p>ElasticNet: se quiere selección de variables y hay predictores correlacionados.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> <code>ElasticNetCV</code> con \(\alpha\) entre \(10^{-3}\) y \(10^{6}\) y <code>l1_ratio</code> en {0,1; 0,5; 0,7; 0,9; 0,95; 0,99}, 10 particiones. Quedó afuera <code>l1_ratio</code> = 0 porque equivale a Ridge y daba problemas de convergencia. Eligió \(\alpha\) = 0,148 y <code>l1_ratio</code> = 0,5, anuló <code>NOX</code> y <code>RAD</code>. RMSE en test 6,48.</p>
+<p>Comparación final del TP1, ordenada por RMSE en test:</p>
+<table>
+<tr><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">\(R^2\)</th></tr>
+<tr><td>LinearRegression</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD batch</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD estocástico</td><td class="n">4,1891</td><td class="n">6,4359</td><td class="n">0,6163</td></tr>
+<tr><td>GD mini-batch</td><td class="n">4,2114</td><td class="n">6,4559</td><td class="n">0,6140</td></tr>
+<tr><td>ElasticNet</td><td class="n">4,2167</td><td class="n">6,4774</td><td class="n">0,6114</td></tr>
+<tr><td>Lasso</td><td class="n">4,2354</td><td class="n">6,4793</td><td class="n">0,6112</td></tr>
+<tr><td>Ridge</td><td class="n">4,2078</td><td class="n">6,5089</td><td class="n">0,6076</td></tr>
+</table>
+<p>Se eligió <code>LinearRegression</code>: menor RMSE, solución exacta y sin hiperparámetros. Entre el mejor y el peor hay 0,08 de RMSE (unos 80 dólares sobre un error típico de 6400). Con diferencias así, otra partición podría cambiar el orden.</p>
+</div>
+<!--VOLVER-->
+</section>
+</section>

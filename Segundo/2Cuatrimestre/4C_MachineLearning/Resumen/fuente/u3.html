@@ -1,0 +1,356 @@
+<section class="unidad" id="u3">
+<h1>Unidad 3 · Modelos lineales para clasificación</h1>
+<p class="fuentes">Fuentes: PDF principal §1.7 y caps. 3 a 6 (págs. 17-18 y 30-47); <i>U3_Clase 6 - Data Leakage.pdf</i>; <i>U3_Clase 7 - Modelos lineales para Clasificación.pdf</i>; <i>U3_Clase 8 - Metricas de Clasificación.pdf</i>; <i>U3_Clase 9 - Balanceo de Clases.pdf</i>; <i>U3_Clase 10 - Explicabilidad de Modelos.pdf</i>; notebooks <i>RegresionLogistica.ipynb</i>, <i>Balance.ipynb</i>, <i>SHAP completo.ipynb</i>. TP2, ítems 1, 2, 3 y 5.</p>
+<!--SUBINDICE:u3-->
+
+<section class="tema" id="u3-t1">
+<h2>3.1 Fuga de datos (data leakage)</h2>
+<p class="fuentes">PDF principal §1.7 (págs. 17-18); Clase 6 (págs. 3-15).</p>
+<div class="nota"><b>Nota.</b> El PDF principal ubica la fuga de datos en el capítulo 1. La cursada la da en la Unidad 3 (Clase 6). El contenido coincide.</div>
+<h3>Definición</h3>
+<p>Hay fuga de datos cuando el entrenamiento usa información que no estará disponible al predecir en producción. Otra forma: se introduce información sobre la etiqueta que no sería accesible en el uso real.</p>
+<h3>Intuición</h3>
+<p>El modelo parece excelente en train, y a veces también en validación o test. En producción rinde mal o no se puede usar. Ejemplos de las fuentes:</p>
+<ul>
+  <li>La etiqueta incluida como variable: la predicción es perfecta, pero en producción esa variable no existe.</li>
+  <li>Consumo eléctrico entrenado con temperatura real, cuando en producción solo hay pronósticos de temperatura.</li>
+  <li>Duración total de la sesión para predecir si un usuario se va: contiene información del futuro. Se reemplaza por "páginas vistas hasta ahora".</li>
+  <li>Número de cuenta bancaria, que solo se llena después de abrir la cuenta (Clase 6, pág. 9).</li>
+  <li>Variable "se operó de esa enfermedad" para diagnosticar la enfermedad (Clase 6, pág. 10).</li>
+  <li>Radiografías guardadas en carpetas por diagnóstico, cuyo nombre se filtra como variable (PDF, pág. 17).</li>
+</ul>
+<h3>Contaminación train-test</h3>
+<p>Otro tipo de fuga: el preprocesamiento usa datos de validación o test. Ejemplo: ajustar un imputador antes de <code>train_test_split</code>. Se excluyen los datos de validación de todo ajuste, incluido el del preprocesamiento.</p>
+<h3>Fórmulas clave: prevención</h3>
+<ul>
+  <li>Dividir bien train y test. Usar <i>pipelines</i> de scikit-learn para los <code>fit</code>.</li>
+  <li>Verificar que cada variable esté disponible en tiempo real; si no, quitarla.</li>
+  <li>Si una variable con fuga no se puede quitar (la temperatura), comparar el error de predicción con el error del pronóstico.</li>
+  <li>Añadir ruido a las variables puede volver al modelo más robusto.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>En cada decisión de preparación y en cada variable. La Clase 11 agrega que AutoML no protege de la fuga: si hay una columna con información del futuro, la va a explotar.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP1:</b> train y test (80/20) se separaron antes de escalar o imputar. El escalador, el KNNImputer y los CatBoost de imputación se ajustaron solo con train.</p>
+<p><b>TP2:</b> se quitó <code>RainfallTomorrow</code>: a las 23:59 no se conoce y <code>RainTomorrow</code> es exactamente <code>RainfallTomorrow &gt; 1</code>. El corte fue por fecha (70 % train, 15 % validación, 15 % test), porque el <code>RainToday</code> de un día es el <code>RainTomorrow</code> del anterior: un corte al azar le daría a train respuestas del test. No se interpoló entre días vecinos, porque usaría el valor del día siguiente.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t2">
+<h2>3.2 Clasificación binaria, multiclase y la regresión lineal como clasificador</h2>
+<p class="fuentes">PDF principal cap. 3 intro, §3.1-3.2 (págs. 30-31); Clase 7 (págs. 2-14).</p>
+<h3>Definición</h3>
+<ul>
+  <li><b>Binaria:</b> dos clases posibles ([0, 1] o [Sí, No]). La variable "es o no es".</li>
+  <li><b>Multiclase:</b> más de dos categorías. Ejemplo: tipo de flor (setosa, versicolor, virginica).</li>
+</ul>
+<p>El objetivo primario de un clasificador es estimar la <b>probabilidad</b> de pertenencia a cada clase. Después se aplica una función que la convierte en clase.</p>
+<h3>Intuición: por qué no alcanza la regresión lineal</h3>
+<p>Con \(y\in\{0,1\}\) se puede ajustar una recta y clasificar con un umbral (\(\hat y \ge 0{,}5\)). Problemas:</p>
+<ul>
+  <li><b>Interpretabilidad:</b> \(\hat y\) va de \(-\infty\) a \(\infty\); no es una probabilidad.</li>
+  <li><b>Robustez:</b> un outlier mueve mucho la recta y el umbral (Clase 7, pág. 12).</li>
+  <li><b>Mal ajuste:</b> el MSE no está pensado para clasificar.</li>
+  <li><b>Solo binario:</b> con tres o más clases, asignar 0, 1, 2 inventa un orden (el mismo problema de la codificación ordinal).</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ \hat y = x^\top\beta \qquad \text{clase} = \begin{cases}1 & \hat y \ge 0{,}5\\ 0 & \hat y &lt; 0{,}5\end{cases} \]
+<h3>Cuándo se usa</h3>
+<p>La regresión lineal como clasificador solo sirve para motivar la regresión logística. La salida necesita una función que la restrinja a [0, 1].</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t3">
+<h2>3.3 Regresión logística: sigmoide, odds y logit</h2>
+<p class="fuentes">PDF principal §3.2-3.6 (págs. 31-34); Clase 7 (págs. 15-21); notebook <i>RegresionLogistica.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>regresión logística</b> modela la probabilidad de la clase 1 como una sigmoide aplicada a una combinación lineal de las variables.</p>
+<h3>Intuición</h3>
+<p>El proceso tiene tres pasos (Clase 7, pág. 16): una combinación lineal \(z = X\beta\) en los reales, una sigmoide que la lleva a [0, 1] y una función de decisión con un umbral, que no tiene por qué ser 0,5.</p>
+<p>Las <b>chances (odds)</b> llevan la probabilidad de [0, 1] a \([0, \infty)\). El <b>logaritmo de las chances (logit)</b> las lleva a todos los reales. Por eso el logit se puede igualar a una combinación lineal. Se llama "regresión" porque es una regresión lineal múltiple sobre el logit. Diferencia con la lineal: el logit real de cada dato no se conoce, así que el RSS no sirve para ajustar.</p>
+<figure class="chica">
+<img src="img/pdf_fig15_p32.png" alt="Sigmoide">
+<figcaption>Función sigmoidea.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 32, Figura 15.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \sigma(z) = \frac{1}{1+e^{-z}} \qquad P(y=1\mid x) = \sigma(x^\top\beta) = \frac{1}{1+e^{-x^\top\beta}} \]
+\[ \text{Odds} = \frac{P(y=1\mid x)}{1-P(y=1\mid x)} \qquad \text{logit}(p) = \log\frac{p}{1-p} = x^\top\beta \]
+<p>Ejemplos: \(p = 0{,}8\) da odds de 4 ("4 a 1 a favor"). \(p = 0{,}9\) da 9; \(p = 0{,}5\) da 1 (Clase 7, pág. 20).</p>
+<p><b>Frontera de decisión:</b> con umbral 0,5, \(\sigma(x^\top\beta) = 0{,}5 \Rightarrow x^\top\beta = 0\). Ese hiperplano separa las clases: si \(x^\top\beta &gt; 0\), \(\hat y = 1\). La decisión es lineal aunque el modelo prediga probabilidades. Para cualquier otro umbral la frontera también es un hiperplano, con otro término independiente (Clase 7, pág. 21).</p>
+<div class="nota"><b>Nota.</b> En la pág. 32 el PDF principal escribe la regla como "1 si \(\hat y \ge\) umbral; 0 si \(\hat y &lt; 1-\) umbral". Con un umbral distinto de 0,5 quedaría un hueco sin clase. En la pág. 33 el mismo PDF usa la forma simétrica: 1 si \(P \ge 0{,}5\) y 0 si \(P &lt; 0{,}5\). La Clase 7 (pág. 18) usa un único umbral.</div>
+<div class="fila">
+<figure class="chica">
+<img src="img/pdf_fig16_p34.png" alt="Frontera">
+<figcaption>Frontera de decisión lineal \(x^\top\beta = 0\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 34, Figura 16.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_logreg_c37_1.png" alt="Sigmoide ajustada">
+<figcaption>Sigmoide ajustada a una variable binaria (<i>household</i> según <i>al</i>).<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/RegresionLogistica.ipynb, celda 38.</span></figcaption>
+</figure>
+</div>
+<figure class="chica">
+<img src="img/nb_logreg_c13_1.png" alt="Probabilidades y recta">
+<figcaption>Probabilidad de clase 1 en el plano y recta de decisión de una regresión logística.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/RegresionLogistica.ipynb, celda 14.</span></figcaption>
+</figure>
+<h3>Cuándo se usa</h3>
+<p>Clasificación binaria con un modelo simple e interpretable, que además entrega probabilidades. Su límite es la frontera lineal.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 2):</b> dos regresiones logísticas: una por defecto y otra con <code>class_weight='balanced'</code>. Con la proporción de clases del TP, equivocarse en un día de lluvia pesa unas 3,4 veces más que en uno seco. El grupo concluyó que optimizar no mejora la logística porque su límite es separar las clases con un hiperplano.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t4">
+<h2>3.4 Estimación de coeficientes: verosimilitud y entropía cruzada</h2>
+<p class="fuentes">PDF principal §3.7 (págs. 34-37); Clase 7 (págs. 23-29).</p>
+<h3>Definición</h3>
+<p>Los coeficientes de la regresión logística se estiman por <b>máxima verosimilitud</b>: se buscan los \(\beta\) que hacen más probable observar los datos. Equivale a minimizar la <b>entropía cruzada binaria</b> (<i>log loss</i>, BCE).</p>
+<h3>Intuición</h3>
+<p>Cada observación es un ensayo de Bernoulli. La verosimilitud total es el producto de las probabilidades de cada dato. El logaritmo convierte el producto en suma. Como minimizar es más simple, se minimiza el opuesto.</p>
+<p>La BCE castiga la seguridad equivocada. Si \(y=1\) y el modelo predice \(\hat y\to 0\), la pérdida \(-\log\hat y\) se dispara. Si \(y=0\) y \(\hat y\to 1\), se dispara \(-\log(1-\hat y)\).</p>
+<figure class="chica">
+<img src="img/pdf_fig17_p36.png" alt="BCE">
+<figcaption>Entropía cruzada binaria para \(y = 1\) y \(y = 0\).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 36, Figura 17.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ L(\beta) = \prod_{i=1}^{n}\sigma(\beta^T x^{(i)})^{y^{(i)}}\left(1-\sigma(\beta^T x^{(i)})\right)^{1-y^{(i)}} \]
+\[ J(\beta) = -\frac{1}{n}\sum_{i=1}^{n}\left[y^{(i)}\log\hat y^{(i)} + (1-y^{(i)})\log(1-\hat y^{(i)})\right] \]
+<p>Regularización: \(J_{reg}(\beta) = J(\beta) + \lambda R(\beta)\), con \(R = \lVert\beta\rVert_2^2\) (Ridge) o \(\lVert\beta\rVert_1\) (Lasso).</p>
+<p>No hay solución cerrada: se usa gradiente descendiente. Usando \(g'(z) = g(z)(1-g(z))\), el gradiente queda:</p>
+\[ \frac{\partial J(\theta)}{\partial\theta_j} = \frac{1}{m}\sum_{i=1}^{m}\left(h_\theta(x^{(i)}) - y^{(i)}\right)x_j^{(i)} \qquad \beta^{(t+1)} = \beta^{(t)} - \alpha\,\nabla J(\beta^{(t)}) \]
+<h3>Cuándo se usa</h3>
+<p>Al entrenar cualquier clasificador binario probabilístico. La BCE es también la pérdida habitual de las redes neuronales para clasificación binaria.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 4):</b> en scikit-learn la regularización se controla con <code>C</code>, la <b>inversa</b> de la fuerza del castigo: con <code>C</code> chico los coeficientes se achican mucho. <code>l1_ratio</code> elige el tipo: 0 es L2, 1 es L1. Con <code>C</code> = 0,001 el AUC de validación cae a 0,853 con L2 y a 0,846 con L1. Desde <code>C</code> = 1 todas las combinaciones balanceadas dan 0,85639: no había sobreajuste que frenar.</p>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t5">
+<h2>3.5 Problemas multiclase: OvA, OvO y softmax</h2>
+<p class="fuentes">PDF principal §3.1 y §3.8 (págs. 31 y 37-39); Clase 7 (págs. 34-36).</p>
+<h3>Definición</h3>
+<p>En multiclase se asigna cada observación a una de \(K &gt; 2\) clases y se estima la probabilidad de cada una. Estrategias:</p>
+<ul>
+  <li><b>One-vs-All (OvA, One-vs-Rest):</b> un clasificador por clase contra el resto.</li>
+  <li><b>One-vs-One (OvO):</b> un clasificador por cada par de clases.</li>
+  <li><b>Multinomial:</b> se adapta la función de activación y de costo. Es la regresión logística <b>softmax</b>.</li>
+</ul>
+<h3>Intuición</h3>
+<p>La softmax generaliza la sigmoide. Recibe un puntaje (logit) por clase y devuelve una distribución de probabilidad: valores entre 0 y 1 que suman 1. El target se codifica como vector <i>one-hot</i>.</p>
+<figure class="chica">
+<img src="img/pdf_fig18_p38.png" alt="Softmax OvR">
+<figcaption>Clasificación multiclase: softmax (izquierda) y One-vs-Rest con tres fronteras (derecha).<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 38, Figura 18.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ \text{softmax}(z)_k = \frac{e^{z_k}}{\sum_{j=1}^{K}e^{z_j}} \qquad 0\le\text{softmax}(z)_k\le 1,\quad \sum_{k=1}^{K}\text{softmax}(z)_k = 1 \]
+\[ J(\theta) = -\frac{1}{m}\sum_{i=1}^{m}\sum_{k=1}^{K}y_k^{(i)}\log\hat y_k^{(i)} \qquad (\text{entropía cruzada categórica}) \]
+<h3>Cuándo se usa</h3>
+<p>Cuando el target tiene más de dos clases: señales de tránsito, cepas de vino, detección de objetos, análisis de sentimiento (Clase 7, pág. 13).</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t6">
+<h2>3.6 Matriz de confusión, accuracy, recall, precision y F1</h2>
+<p class="fuentes">PDF principal §4.1-4.5 (págs. 39-42); Clase 8 (págs. 2-13).</p>
+<h3>Definición</h3>
+<p>La <b>matriz de confusión</b> cruza la clase real con la predicha. En binaria tiene cuatro celdas:</p>
+<ul>
+  <li><b>TP</b> (verdadero positivo): predijo lluvia y llovió.</li>
+  <li><b>FP</b> (falso positivo, error tipo 1): predijo lluvia y no llovió.</li>
+  <li><b>FN</b> (falso negativo, error tipo 2): predijo que no llovía y llovió.</li>
+  <li><b>TN</b> (verdadero negativo): predijo que no llovía y no llovió.</li>
+</ul>
+<p>En multiclase la matriz es de \(K\times K\).</p>
+<figure class="chica">
+<img src="img/pdf_fig19_p39.png" alt="Matriz confusion">
+<figcaption>Matriz de confusión binaria.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 39, Figura 19.</span></figcaption>
+</figure>
+<h3>Intuición</h3>
+<p>La matriz muestra cuánto acierta el modelo y <b>cómo</b> se equivoca. El costo de un FP o un FN depende del contexto. En medicina, un FN (no detectar una enfermedad) suele ser más grave. En un filtro de spam, un FP (mandar a spam un correo legítimo) molesta más.</p>
+<ul>
+  <li><b>Accuracy:</b> aciertos sobre el total. Engaña con clases desbalanceadas: con 95 % de negativos, predecir siempre "negativo" da 95 %.</li>
+  <li><b>Recall</b> (sensibilidad, TPR): de los positivos reales, cuántos detectó. Predecir siempre positivo da recall 1.</li>
+  <li><b>Precision:</b> de los predichos positivos, cuántos lo son. Un modelo conservador tiene precisión alta y recall bajo.</li>
+  <li><b>F1:</b> media armónica de precision y recall. Castiga que cualquiera de las dos sea baja.</li>
+</ul>
+<p>Recall, precision y F1 se calculan <b>por clase</b>: hay dos recalls, uno por clase. Accuracy es una sola para todo el conjunto (Clase 8, pág. 12).</p>
+<h3>Fórmulas clave</h3>
+\[ Accuracy = \frac{TP+TN}{TP+TN+FP+FN} \qquad Recall = \frac{TP}{TP+FN} \qquad Precision = \frac{TP}{TP+FP} \]
+\[ F1 = 2\cdot\frac{Precision\cdot Recall}{Precision+Recall} = \frac{2TP}{2TP+FP+FN} \]
+<h3>Cuándo se usa</h3>
+<table>
+<tr><th>Situación</th><th>Métrica</th></tr>
+<tr><td>Dataset balanceado; importan TP y TN</td><td>Accuracy</td></tr>
+<tr><td>Los FP son mucho más costosos</td><td>Precision</td></tr>
+<tr><td>Los FN son mucho más costosos</td><td>Recall</td></tr>
+<tr><td>Importan FP y FN; datos desbalanceados</td><td>F1</td></tr>
+</table>
+<p>F1 y accuracy dan el mismo peso a FP y FN.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> clase positiva "llueve mañana". Además se calculó la especificidad (recall de la clase 0). Con umbral 0,5, en test:</p>
+<table>
+<tr><th>Modelo</th><th class="n">Accuracy</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">FN</th></tr>
+<tr><td>Logística sin balancear</td><td class="n">0,832</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td><td class="n">2.563</td></tr>
+<tr><td>Logística balanceada</td><td class="n">0,772</td><td class="n">0,765</td><td class="n">—</td><td class="n">0,614</td><td class="n">1.182</td></tr>
+</table>
+<p>El accuracy del modelo sin balancear es alto porque acierta casi todos los días secos, que son mayoría. Se le escapa más de la mitad de las lluvias. Un FN significa salir sin paraguas un día que llueve.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c87_1.png" alt="Matrices TP2">
+<figcaption>Matrices de confusión en test de las dos regresiones logísticas del TP2 (umbral 0,5).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 88.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t7">
+<h2>3.7 Promedios micro, macro y ponderado; métricas personalizadas</h2>
+<p class="fuentes">PDF principal §4.6-4.7 (págs. 42-43); Clase 8 (págs. 14-16).</p>
+<h3>Definición</h3>
+<p>Como precision, recall y F1 salen por clase, se resumen con un promedio. También se pueden diseñar métricas propias a partir de TP, FP, FN y TN.</p>
+<h3>Intuición</h3>
+<ul>
+  <li><b>Micro:</b> suma TP, FP y FN de todas las clases y calcula una vez. Pesa más las clases grandes.</li>
+  <li><b>Macro:</b> calcula por clase y promedia. Todas pesan igual: útil para ver las clases minoritarias.</li>
+  <li><b>Ponderado:</b> promedia por clase con peso proporcional a su cantidad de muestras.</li>
+</ul>
+<p>Una métrica personalizada alinea la optimización con el objetivo del negocio: costos asimétricos, desbalance fuerte o requisitos regulatorios.</p>
+<h3>Fórmulas clave</h3>
+\[ Precision_{micro} = \frac{\sum_i TP_i}{\sum_i (TP_i+FP_i)} \qquad Recall_{micro} = \frac{\sum_i TP_i}{\sum_i (TP_i+FN_i)} \]
+\[ Precision_{macro} = \frac{1}{N}\sum_i Precision_i \qquad Precision_{weighted} = \sum_i w_i\,Precision_i,\quad w_i = \frac{n_i}{\sum_j n_j} \]
+<p>Lo mismo vale para recall y F1. Ejemplos de métricas personalizadas:</p>
+\[ \text{Métrica} = \frac{TP - \alpha\,FP - \beta\,FN}{TP+FP+FN} \qquad Precision_{ext} = \frac{TP+\gamma\,TN}{TP+FP+\gamma\,TN} \qquad \text{Métrica}_{custom} = f(TP, FP, FN, TN) \]
+<h3>Cuándo se usa</h3>
+<p>Macro: importan las clases chicas. Micro: importa el total de aciertos. Ponderado: balance entre ambos. Personalizadas: los costos de los errores no son simétricos.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t8">
+<h2>3.8 Curva ROC y AUC</h2>
+<p class="fuentes">PDF principal §4.8 (págs. 43-45); Clase 8 (págs. 17-23); notebook <i>Curva ROC - AUC.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>curva ROC</b> grafica la tasa de verdaderos positivos (TPR) contra la de falsos positivos (FPR) al variar el umbral de decisión entre 0 y 1. El <b>AUC</b> es el área bajo esa curva.</p>
+<h3>Intuición</h3>
+<p>El modelo de probabilidad es el mismo, pero cada umbral es un clasificador distinto: un punto de la curva. Umbral 0: todo positivo, punto (1, 1). Umbral 1: todo negativo, punto (0, 0). El clasificador perfecto está en (0, 1): sin FP ni FN. La diagonal equivale a tirar una moneda. El punto (1, 0) es un clasificador totalmente erróneo.</p>
+<p>Pasos (Clase 8, pág. 18): entrenar, obtener probabilidades en validación y, para cada umbral, calcular TPR y FPR.</p>
+<figure class="chica">
+<img src="img/pdf_fig20_p44.png" alt="ROC">
+<figcaption>Ejemplo de curva ROC: buena, mala y azar.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 44, Figura 20.</span></figcaption>
+</figure>
+<h3>Fórmulas clave</h3>
+\[ TPR = \frac{TP}{TP+FN} \qquad FPR = \frac{FP}{FP+TN} \]
+<ul>
+  <li>AUC = 1: clasificación perfecta.</li>
+  <li>AUC = 0,5: igual que el azar.</li>
+  <li>AUC &lt; 0,5: peor que el azar.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Para comparar modelos sin depender del umbral y para elegir el umbral. Un AUC alto debe acompañarse con la optimización del umbral, que suele venir fijado en 0,5.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> las dos logísticas tienen casi el mismo AUC en test (0,850 sin balancear y 0,851 balanceada): ordenan los días igual y solo cambia dónde cae el corte. El umbral se trató como hiperparámetro: se eligió en validación, como el punto de la curva más cercano a (0, 1). Dio 0,193 sin balancear y 0,458 balanceado.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c91_1.png" alt="ROC umbral">
+<figcaption>Curvas ROC en validación con el umbral elegido marcado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 92.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t9">
+<h2>3.9 Balanceo de clases</h2>
+<p class="fuentes">PDF principal cap. 5 (págs. 45-46); Clase 9 (págs. 2-8); notebook <i>Balance.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>Hay <b>desbalance</b> cuando una clase tiene muchos más datos que otra. Es común en fraude ("no fraude" domina) y diagnóstico médico.</p>
+<h3>Intuición</h3>
+<p>El modelo reduce el costo global. Le conviene reducir el error de la clase grande y descuidar la chica: queda sesgado hacia la mayoritaria. Con 95 % de clase 0, predecir siempre 0 da 95 % de exactitud sin aprender nada.</p>
+<h3>Fórmulas clave: técnicas</h3>
+<ul>
+  <li><b>Undersampling:</b> descartar observaciones de la clase mayoritaria en train. Puede perder información.</li>
+  <li><b>Oversampling:</b> replicar o sintetizar observaciones de la minoritaria (Random Oversampling, SMOTE).</li>
+  <li><b>Ponderación de clases:</b> pesos mayores a los errores de la minoritaria en la función de costo (<code>class_weight</code> en scikit-learn).</li>
+  <li><b>Datos sintéticos:</b> SMOTE, ADASYN, Borderline-SMOTE.</li>
+  <li><b>Ajuste del umbral:</b> por ejemplo, clase 1 si \(p &gt; 0{,}3\) en vez de \(p &gt; 0{,}5\).</li>
+</ul>
+<p><b>SMOTE</b> (Clase 9, pág. 5): toma puntos al azar de la clase minoritaria, busca sus \(k\) vecinos más cercanos y genera muestras nuevas en algún punto entre cada par. Repite hasta llegar a la cantidad deseada.</p>
+<p>Métricas: accuracy no sirve. Conviene recall, precision, F1 o una métrica personalizada.</p>
+<figure class="chica">
+<img src="img/pdf_fig21_p46.png" alt="Antes y despues de balancear">
+<figcaption>Conjunto de entrenamiento antes y después de balancear por oversampling de la clase B.<span class="origen">Origen: aprendizaje_automatico_1.pdf, pág. 46, Figura 21.</span></figcaption>
+</figure>
+<div class="fila">
+<figure class="chica">
+<img src="img/nb_balance_c25_1.png" alt="Sin resampleo">
+<figcaption>Frontera de la logística sin resampleo.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/Balance.ipynb, celda 26.</span></figcaption>
+</figure>
+<figure class="chica">
+<img src="img/nb_balance_c30_1.png" alt="Con SMOTE">
+<figcaption>Frontera de la logística después de SMOTE.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/Balance.ipynb, celda 31.</span></figcaption>
+</figure>
+</div>
+<p>En ese notebook, la clase minoritaria (25 de 200 casos de test) pasa de recall 0,40 y precision 0,83 sin resampleo a recall 0,80 y precision 0,41 con SMOTE. El F1 queda en 0,54 en ambos casos.</p>
+<h3>Cuándo se usa</h3>
+<p>Siempre que una clase sea mucho más chica, y solo sobre el conjunto de entrenamiento.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2:</b> llueve el 22,5 % de los días: predecir siempre "no llueve" acierta el 77,5 %. Por eso se compararon modelos con AUC, recall y F1. Se usó <code>class_weight='balanced'</code> en la logística. La red neuronal no usó pesos por clase: compensó el desbalance con el umbral elegido en validación.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c43_1.png" alt="Clases TP2">
+<figcaption>Cantidad de días de cada clase de <code>RainTomorrow</code> en train.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 44.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="u3-t10">
+<h2>3.10 Explicabilidad de modelos y SHAP</h2>
+<p class="fuentes">PDF principal cap. 6 (pág. 47); Clase 10 (págs. 2-21); notebook <i>SHAP completo.ipynb</i>.</p>
+<h3>Definición</h3>
+<p>La <b>explicabilidad</b> es la capacidad de describir, entender y justificar las decisiones de un modelo. Regresión lineal y árboles son <i>white-box</i>. Redes profundas y ensambles suelen ser <i>black-box</i>.</p>
+<p><b>SHAP</b> (<i>SHapley Additive exPlanations</i>) se basa en teoría de juegos: asigna a cada variable una contribución a cada predicción.</p>
+<h3>Intuición</h3>
+<p>Un modelo que no se puede interpretar es difícil de auditar y puede perpetuar sesgos. En algunos dominios hay regulaciones que exigen justificar decisiones automáticas.</p>
+<p>SHAP parte de un <b>valor base</b> y suma la contribución de cada variable. En regresión el valor base es la media del target. En clasificación es la media del logaritmo de las chances de la clase positiva (Clase 10, pág. 6). Sirve para chequear que el modelo use variables razonables y para detectar relaciones sospechosas, por ejemplo una fuga. SHAP describe lo que hace el modelo, no la relación causal real.</p>
+<ul>
+  <li><b>Interpretabilidad local:</b> explica una predicción puntual (gráficos <i>force</i> y <i>waterfall</i>).</li>
+  <li><b>Interpretabilidad global:</b> resume todo el conjunto de test (barras de importancia media y <i>beeswarm</i>).</li>
+</ul>
+<h3>Fórmulas clave</h3>
+\[ p(\text{casa}_1) = b + \text{shapley}_A(\text{casa}_1) + \text{shapley}_B(\text{casa}_1) + \text{shapley}_C(\text{casa}_1) \]
+<p>Otros métodos que nombra el PDF: importancia de características (reducción de impureza en árboles), LIME, gráficos de dependencia parcial (PDP) y contrafactuales. En la materia se usa SHAP.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_shapc_c36_1.png" alt="Waterfall">
+<figcaption>Gráfico waterfall: cómo cada variable mueve una predicción desde el valor base.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/SHAP completo.ipynb, celda 37.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_shapc_c45_1.png" alt="Beeswarm">
+<figcaption>Gráfico beeswarm: cada punto es una observación; el color es el valor de la variable.<span class="origen">Origen: Teoria/Unidad 3/U3_notebooks/SHAP completo.ipynb, celda 46.</span></figcaption>
+</figure>
+</div>
+<h3>Cuándo se usa</h3>
+<p>Después de entrenar, para justificar decisiones, auditar el modelo y comunicar resultados.</p>
+<div class="tp">
+<h3>Aplicación en el TP</h3>
+<p><b>TP2 (ítem 5):</b> SHAP sobre la logística balanceada. El valor base fue −0,42 en log-odds (probabilidad 0,40).</p>
+<p><b>Local:</b> en Albury el 29/04/2016 el modelo acertó con probabilidad 0,913. De los 2,77 que sube la predicción, 2,39 vienen de <code>Humidity3pm</code>. En Albury el 17/04/2016 llovió y el modelo dio 0,109: humedad, ráfagas y presión de la tarde no mostraban señales de lluvia.</p>
+<p><b>Global:</b> las cuatro variables más importantes son <code>Humidity3pm</code> (0,998), <code>Pressure3pm</code> (0,926), <code>Pressure9am</code> (0,597) y <code>WindGustSpeed</code> (0,581). Suman cerca del 60 % de la importancia total.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_tp2_c128_1.png" alt="Waterfall TP2">
+<figcaption>Waterfall del día acertado (Albury, 29/04/2016).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 129.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_tp2_c135_1.png" alt="Beeswarm TP2">
+<figcaption>Beeswarm de la logística sobre test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 136.</span></figcaption>
+</figure>
+</div>
+</div>
+<!--VOLVER-->
+</section>
+</section>

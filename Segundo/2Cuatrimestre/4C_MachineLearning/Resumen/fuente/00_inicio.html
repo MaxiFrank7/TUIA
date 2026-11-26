@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Resumen de Aprendizaje Automático 1</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+@page { size: A4; margin: 18mm 17mm 20mm 17mm; }
+:root { --acento: #1f4e79; --suave: #eef3f8; --borde: #c9d6e3; --nota: #fff6e0; --nota-borde: #e0b040; --tp: #eaf6ec; --tp-borde: #4f9a5e; }
+html { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.3pt; line-height: 1.42; color: #1b1b1b; }
+body { margin: 0; counter-reset: figura; }
+h1, h2, h3, h4 { color: var(--acento); line-height: 1.2; }
+h1 { font-size: 20pt; margin: 0 0 6pt; border-bottom: 2px solid var(--acento); padding-bottom: 4pt; }
+h2 { font-size: 14pt; margin: 18pt 0 6pt; border-bottom: 1px solid var(--borde); padding-bottom: 2pt; break-after: avoid; }
+h3 { font-size: 11.3pt; margin: 11pt 0 3pt; break-after: avoid; }
+h4 { font-size: 10.5pt; margin: 8pt 0 2pt; break-after: avoid; }
+p { margin: 3pt 0 5pt; }
+ul, ol { margin: 3pt 0 6pt; padding-left: 18pt; }
+li { margin: 1pt 0; }
+a { color: var(--acento); }
+code { font-family: Consolas, monospace; font-size: 9.2pt; background: #f2f2f2; padding: 0 2pt; border-radius: 2pt; }
+table { border-collapse: collapse; margin: 5pt 0 8pt; font-size: 9.3pt; break-inside: avoid; }
+th, td { border: 1px solid var(--borde); padding: 2.5pt 5pt; text-align: left; vertical-align: top; }
+th { background: var(--suave); }
+td.n, th.n { text-align: right; }
+.katex { font-size: 1.05em; }
+.katex-display { margin: 5pt 0; overflow: hidden; }
+
+/* Portada */
+.portada { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.portada h1 { border: none; font-size: 30pt; margin-bottom: 4pt; }
+.portada .sub { font-size: 14pt; color: #444; }
+.portada .datos { margin-top: 30pt; font-size: 10.5pt; color: #444; }
+
+/* Secciones */
+.unidad { break-before: page; }
+.extra { break-before: page; }
+.tema { margin-top: 4pt; }
+.fuentes { font-size: 8.8pt; color: #555; border-left: 3px solid var(--borde); padding-left: 6pt; margin: 2pt 0 8pt; }
+.nota { background: var(--nota); border-left: 4px solid var(--nota-borde); padding: 4pt 8pt; margin: 6pt 0; font-size: 9.6pt; break-inside: avoid; }
+.nota b:first-child { color: #8a5a00; }
+.tp { background: var(--tp); border-left: 4px solid var(--tp-borde); padding: 2pt 9pt 5pt; margin: 9pt 0; }
+.tp h3 { color: #2f6b3b; margin-top: 6pt; }
+.faltante { color: #a33; font-style: italic; }
+.volver { text-align: right; font-size: 8.8pt; margin: 8pt 0 2pt; border-top: 1px dashed var(--borde); padding-top: 3pt; }
+
+/* Figuras */
+figure { margin: 8pt auto; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 82mm; }
+figure.chica img { max-height: 55mm; }
+figure.grande img { max-height: 115mm; }
+figcaption { font-size: 8.6pt; color: #333; margin-top: 3pt; text-align: left; padding: 0 10pt; }
+figcaption::before { counter-increment: figura; content: "Figura " counter(figura) ". "; font-weight: 600; }
+figcaption .origen { display: block; color: #666; font-style: italic; }
+.fila { display: flex; gap: 8pt; align-items: flex-start; }
+.fila figure { flex: 1; }
+
+/* Índices */
+ul.indice { list-style: none; padding-left: 0; margin: 4pt 0; }
+ul.indice li { margin: 0; }
+ul.indice a { display: flex; text-decoration: none; color: #1b1b1b; padding: 1.5pt 0; }
+ul.indice a .t { flex: 1; border-bottom: 1px dotted #999; margin-right: 6pt; }
+ul.indice a .pg { min-width: 18pt; text-align: right; color: var(--acento); font-weight: 600; }
+li.ix-unidad a { font-size: 11.5pt; font-weight: 600; padding: 4pt 0; }
+li.ix-extra a { font-size: 10.5pt; padding: 3pt 0; }
+li.ix-tema a { font-size: 10pt; }
+nav.subindice { background: var(--suave); border: 1px solid var(--borde); padding: 4pt 10pt 6pt; margin: 6pt 0 10pt; break-inside: avoid; }
+nav.subindice .subt { font-weight: 600; color: var(--acento); margin: 0 0 3pt; }
+</style>
+</head>
+<body>
+
+<div class="portada">
+  <h1>Aprendizaje Automático 1</h1>
+  <p class="sub">Resumen de estudio para el examen</p>
+  <p class="sub">Tecnicatura Universitaria en Inteligencia Artificial (TUIA)</p>
+  <p class="datos">Armado solo con tres fuentes: el apunte <i>aprendizaje_automatico_1.pdf</i>,<br>
+  los archivos de la carpeta <i>Teoria</i> y los trabajos prácticos del grupo en la carpeta <i>TPs</i>.</p>
+</div>
+
+<section class="extra" id="indice">
+<h1>Índice general</h1>
+<p>Cada entrada es un enlace. El número de la derecha es la página del PDF.</p>
+<!--INDICE-->
+</section>
+
+<section class="extra" id="como-leer">
+<h1>Cómo leer este resumen</h1>
+<h3>Estructura de cada tema</h3>
+<ul>
+  <li><b>Definición:</b> qué es el concepto.</li>
+  <li><b>Intuición:</b> la idea detrás, explicada desde cero.</li>
+  <li><b>Fórmulas clave:</b> las ecuaciones que hay que saber.</li>
+  <li><b>Cuándo se usa:</b> en qué situación conviene.</li>
+  <li><b>Aplicación en el TP:</b> qué hizo el grupo y qué resultado obtuvo. Aparece solo si un TP aplicó el tema.</li>
+</ul>
+<h3>Convenciones</h3>
+<ul>
+  <li><b>PDF principal:</b> <i>aprendizaje_automatico_1.pdf</i> (J. Spak, agosto 2025). Se cita con su sección y su página.</li>
+  <li><b>Clase N:</b> diapositivas de la carpeta <i>Teoria</i>. Se cita la página del PDF de la clase.</li>
+  <li><b>Cap. 0:</b> <i>ml1_cap0.pdf</i>, capítulo de fundamentos previos (Unidad 0 de la carpeta <i>Teoria</i>).</li>
+  <li><b>TP1:</b> notebook <i>TP-regresion-AA1.ipynb</i> e informe <i>Informe_TP1_AA1.docx</i>.</li>
+  <li><b>TP2:</b> notebook <i>TP-clasificacion-AA1.ipynb</i> y carpeta <i>docker</i>.</li>
+  <li><b>Celdas:</b> se numeran desde 1, en el orden del notebook, contando celdas de código y de texto.</li>
+  <li><span class="faltante">[no está en los apuntes]</span> marca un dato que ninguna fuente trae.</li>
+  <li>Un recuadro amarillo <b>Nota</b> marca una contradicción entre fuentes o dentro de una misma fuente.</li>
+  <li>Las consignas de la carpeta <i>2026 1er cuatri</i> quedaron afuera porque no tienen resolución.</li>
+</ul>
+<h3>Fuentes que no se pudieron leer o que no aportan contenido</h3>
+<ul>
+  <li>Archivos binarios de modelos: <i>policy_p1</i>, <i>policy_p2</i>, <i>mnist.h5</i>, <i>mnist_model.h5</i>, <i>modelo.keras</i>, <i>pipeline.pkl</i>, <i>wine_quality_prediction.pkl</i>, <i>preprocesamiento.joblib</i>. Son modelos guardados, no apuntes.</li>
+  <li>Muchas diapositivas son imágenes sin texto extraíble (por ejemplo, Clase 4: 17 de 25 páginas; Clase 7: 20 de 36). Su contenido coincide con el PDF principal, que sí tiene texto. Se usaron las figuras del PDF principal.</li>
+  <li>El <i>.zip</i>, los <i>.html</i> y <i>Clase 14 - MLOps.pptx</i> repiten archivos que ya están en la carpeta <i>Teoria</i>.</li>
+  <li>Las secciones 2.6, 5.2.2, 5.2.3, 5.2.4 y 5.2.5 del Cap. 0 tienen título pero no tienen texto.</li>
+</ul>
+</section>
