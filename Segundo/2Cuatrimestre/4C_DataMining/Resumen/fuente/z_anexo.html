@@ -1,0 +1,47 @@
+<section class="anexo" id="anexo" data-titulo="Anexo">
+<h1>Anexo. Fuentes, lecturas parciales y contradicciones</h1>
+
+<h2 class="sinindice">Fuentes leídas</h2>
+<p>Se leyeron todos los archivos de U1 a U6 y de TPs. No hubo errores de lectura. El texto de los PDF se extrajo con pypdf y las figuras con PyMuPDF. De los notebooks se leyeron las celdas Markdown, el código y las salidas guardadas, con la librería json de Python.</p>
+<table>
+<tr><th>Unidad o carpeta</th><th>Archivos usados</th></tr>
+<tr><td>U1</td><td>Mineria_Datos_U1.pdf</td></tr>
+<tr><td>U2</td><td>Mineria_Datos_U2.pdf, U2_Reducción_de_la_dimensionalidad.ipynb, Unidad2.py</td></tr>
+<tr><td>U3</td><td>Mineria_Datos_U3.pdf, U3_Clustering.ipynb, Unidad3.py</td></tr>
+<tr><td>U4</td><td>Mineria_Datos_U4.pdf, U4_DesicionTreeClassifier.ipynb, U4_DecisionTreeRegresion.ipynb, Unidad4.py</td></tr>
+<tr><td>U5</td><td>Mineria_Datos_U5.pdf, U5_BayesClassifier(_Heart).ipynb, U5_KNNClassifier(_heart).ipynb, U5_SVMClassifier_wine.ipynb, Unidad5.py</td></tr>
+<tr><td>U6</td><td>Mineria_Datos_U6.pdf, U6_Ensambles.ipynb, Ensambles_RandomForest.ipynb, RF_Insurance.ipynb, RF_heartBinomial.ipynb, gas_detection.zip (2 notebooks leídos en memoria), Unidad6.py</td></tr>
+<tr><td>TPs</td><td>TP1.pdf, TP2.pdf, las dos versiones de TP3.pdf, los 3 notebooks de TP_MD_Frank_Winter y README.md</td></tr>
+</table>
+
+<h2 class="sinindice">Lecturas parciales</h2>
+<ul>
+<li><b>Diapositivas que son solo imagen:</b> U1 17, 18 y 21; U2 8, 17 y 19 a 24; U3 37 y 56; U4 31, 33, 35, 41, 45 a 47, 53, 58 y 68; U5 20 y 64; U6 15, 29 y 33. Se revisaron como imagen en hojas de contacto. Las que aclaran un concepto se incluyen como recorte.</li>
+<li><b>Fórmulas que pypdf extrae mal:</b> el texto sale con caracteres duplicados o desordenados. Se transcribieron mirando el recorte de cada diapositiva: U2 19 a 24, 33, 48 a 51; U3 18, 34, 35, 40 y 41; U4 5 a 7, 38 y 68; U5 3, 6, 7, 18, 19, 48, 50 y 56.</li>
+<li><b>Datos ausentes:</b> los notebooks de taxis (taxi.csv, trip.csv) y RF_heartBinomial (heart_biNomial.csv) cargan archivos que no están en la carpeta. Se usaron solo las salidas guardadas.</li>
+<li><b>Gráficos interactivos:</b> el notebook de U2 tiene gráficos plotly (Isomap, t-SNE, UMAP) que no quedaron guardados como imagen. No se incluyen.</li>
+</ul>
+
+<h2 class="sinindice">Archivos no incluidos en el contenido</h2>
+<ul>
+<li><b>U1/dataset-IECM.xlsx:</b> tiene columnas Comunidad y X1 a X7. Ninguna diapositiva lo menciona, así que no hay contexto para explicarlo. <span class="nf">[no está en los apuntes]</span></li>
+<li><b>Guia_Mineria_de_Datos_formato.pdf y Teoria_Mineria_de_Datos_formato_final.pdf</b> (raíz de la carpeta): son guías de estudio de otro alumno y están fuera de las carpetas U1 a U6 y TPs. Se excluyeron por la regla de alcance.</li>
+<li><b>CSV y XLSX de práctica:</b> no se leyeron por separado. Sus resultados se tomaron de las salidas de los notebooks.</li>
+</ul>
+
+<h2 class="sinindice">Contradicciones e inconsistencias encontradas</h2>
+<table>
+<tr><th>Tema</th><th>Fuentes</th><th>Detalle</th></tr>
+<tr><td><a href="#u2-t3">2.3 PCA</a></td><td>Notebook U2, celdas 91 y 98</td><td>Kaiser como «eigenvalues &gt; 1» frente a «≥ 10 % (0,1)».</td></tr>
+<tr><td><a href="#u2-t5">2.5 ISOMAP</a></td><td>U2, diapositivas 37 y 43</td><td>Camino mínimo con «Floyd-Warshall o Dijkstra» frente a «Dijkstra o Ford».</td></tr>
+<tr><td><a href="#u3-t3">3.3 Jerárquico</a></td><td>U3 PDF frente a notebook y TP1</td><td>Se usa el enlace Ward, pero las diapositivas no lo definen.</td></tr>
+<tr><td><a href="#u3-t5">3.5 DBSCAN</a></td><td>U3, diapositiva 49</td><td>Los pasos listados son los de ISOMAP. Parece un error de copia.</td></tr>
+<tr><td><a href="#u4-t5">4.5 Métricas</a></td><td>U4, diapositiva 34 frente a 33 y 38</td><td>La definición práctica de exactitud coincide con la fórmula de precisión.</td></tr>
+<tr><td><a href="#u4-t9">4.9 Fuga de datos</a></td><td>Notebook de taxis, celdas 91 y 92</td><td>RMSE previo de train y test distinto entre la tabla y el texto.</td></tr>
+<tr><td><a href="#u5-t6">5.6 SVM multiclase</a></td><td>U5, diapositivas 63 a 65, frente al notebook de SVM, celda 55</td><td>One-versus-one frente a One-vs-Rest como estrategia de scikit-learn.</td></tr>
+<tr><td><a href="#u6-t1">6.1 Ensambles</a></td><td>U6, diapositivas 5 y 6</td><td>«Más fáciles de entrenar» frente a «difíciles de entrenar».</td></tr>
+<tr><td><a href="#u6-t3">6.3 Random Forest</a></td><td>U6, diapositivas 18 y 20, frente al notebook U6, celda 16</td><td>Fracción out-of-bag: «un tercio» y 63,25 % frente a «0.36%».</td></tr>
+<tr><td><a href="#tps">TP3</a></td><td>TPs/TP3/TP3.pdf frente a TP_MD_Frank_Winter/TP3/TP3.pdf</td><td>Dataset, cantidad de muestras, variables y clases distintas.</td></tr>
+<tr><td><a href="#tps">TPs</a></td><td>README.md frente a los notebooks</td><td>El README marca TP2 y TP3 como pendientes, pero están resueltos.</td></tr>
+</table>
+</section>

@@ -1,0 +1,160 @@
+<section class="tp" id="tp1" data-titulo="TP1. Reducción de dimensionalidad y clustering (pingüinos)">
+<h1>TP1. Reducción de dimensionalidad y clustering (pingüinos)</h1>
+<p class="fuente-unidad">Fuentes: TPs/TP1/TP1.pdf (consigna) y TPs/TP_MD_Frank_Winter/TP1/TP1_MD_Frank_Winter.ipynb (resolución, 142 celdas).</p>
+
+<section class="tpsec" id="tp1-consigna">
+<h2>Consigna y objetivo</h2>
+<p>El objetivo es integrar las Unidades 2 y 3 en un problema real sobre especies de pingüinos. La variable objetivo es la especie. La consigna tiene seis puntos:</p>
+<ol>
+<li><b>EDA y preparación:</b> distribuciones, faltantes, correlaciones, limpieza, codificación y estandarización.</li>
+<li><b>PCA:</b> aplicar los 3 criterios vistos en clase para elegir componentes. Graficar la varianza acumulada y las componentes por clase.</li>
+<li><b>Isomap:</b> variar vecinos y componentes. Graficar en 2D por clase.</li>
+<li><b>t-SNE:</b> variar iteraciones, componentes y perplejidad. Graficar en 2D por clase.</li>
+<li><b>K-means:</b> variar k y elegir el óptimo con GAP y Silhouette. Graficar en 3D con tres atributos.</li>
+<li><b>Clustering jerárquico:</b> elegir el número de clusters con Silhouette y GAP.</li>
+</ol>
+<p>El informe va en .ipynb o .pdf, sin definiciones teóricas. Cada gráfico debe explicarse y compararse con la hipótesis previa.</p>
+</section>
+
+<section class="tpsec" id="tp1-datos">
+<h2>Datos usados</h2>
+<ul>
+<li><b>Archivo:</b> penguins_size.csv (Palmer Archipelago, Kaggle). Tiene 347 filas y 6 columnas (celdas 10 a 14).</li>
+<li><b>Variables:</b>
+<ul>
+<li>categóricas: Especie (objetivo) y Sexo;</li>
+<li>numéricas: Longitud Culmen (mm), Profundidad Culmen (mm), Longitud Aleta (mm) y Masa corporal (g).</li>
+</ul></li>
+<li><b>Clases:</b> Adelie 154, Gentoo 125 y Chinstrap 68. El dataset está desbalanceado.</li>
+<li><b>Problemas detectados:</b>
+<ul>
+<li>mayúsculas inconsistentes en Especie;</li>
+<li>valor «.» en Sexo;</li>
+<li>2 filas completamente vacías;</li>
+<li>9 filas con Sexo nulo.</li>
+</ul></li>
+</ul>
+<figure><img src="imagenes/tp1/tp1_c28.png" style="width:62%"><figcaption>Pairplot por especie. Gentoo se distingue por aleta y masa. En culmen largo frente a profundo se separan las tres especies. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celda 28 (Figura 2 del notebook).</span></figcaption></figure>
+</section>
+
+<section class="tpsec" id="tp1-metodo">
+<h2>Método y decisiones</h2>
+<h3>1. EDA y limpieza</h3>
+<table>
+<tr><th>Decisión</th><th>Justificación en el notebook</th></tr>
+<tr><td>Normalizar el texto de Especie y pasar «.» de Sexo a nulo.</td><td>Son errores de carga (celda 38).</td></tr>
+<tr><td>Eliminar las 2 filas totalmente vacías.</td><td>No aportan información (celda 44).</td></tr>
+<tr><td>Imputar Sexo con la moda de su especie en las 9 filas restantes.</td><td>Las medidas están completas y la proporción de sexos puede variar entre especies. Quedan 345 de 347 filas (99,4 %).</td></tr>
+<tr><td>No eliminar atípicos.</td><td>El criterio 1,5 × IQR no encuentra ninguno. La dispersión viene de mezclar especies (celda 51).</td></tr>
+<tr><td>Codificar Sexo como 0/1 y crear Especie_cod.</td><td>Ninguna de las dos entra en los modelos. Solo se usan para colorear y comparar (celda 53).</td></tr>
+<tr><td>Estandarizar con StandardScaler.</td><td>Las escalas son mm y g. Sin estandarizar, la masa dominaría las distancias (celda 57).</td></tr>
+</table>
+<h3>2. PCA</h3>
+<p>Se ajusta PCA sobre las 4 variables estandarizadas y se aplican los 3 criterios (celdas 67 a 76):</p>
+<ul>
+<li><b>Varianza acumulada:</b> con 2 componentes se llega al 88,4 % (69,0 + 19,4). Supera el umbral de 75–80 %.</li>
+<li><b>Kaiser:</b> los autovalores son [2,767; 0,777; 0,36; 0,107]. Solo PC1 es mayor que 1.</li>
+<li><b>Codo:</b> la caída más fuerte es de PC1 a PC2 (−0,50). Después la curva se aplana. Codo en 2.</li>
+</ul>
+<p><b>Decisión:</b> 2 componentes, con el criterio de varianza acumulada. Kaiser descarta PC2, pero PC2 es la que separa a Chinstrap de Adelie. Las cargas de PC2 son 0,59 en Longitud Culmen y 0,80 en Profundidad Culmen.</p>
+<h3>3. Isomap</h3>
+<p>Se probaron n_neighbors = 5, 15, 30 y 50, y de 1 a 4 componentes (celdas 84 a 93). El error de reconstrucción baja con más vecinos: 0,667; 0,447; 0,376 y 0,347. En todos los casos el grafo queda con 2 componentes conexas.</p>
+<ul>
+<li><b>n_neighbors = 15:</b> equilibra el error con la separación Adelie–Chinstrap. Con 50 se superponen más. Las mejoras del error se achican: 0,220, después 0,071, después 0,029.</li>
+<li><b>n_components = 2:</b> el error tiene un codo en 2 para todos los vecinos. Con 15 vecinos baja 0,574 de 1 a 2 componentes y después solo 0,159. La componente 3 no mejora la separación.</li>
+</ul>
+<h3>4. t-SNE</h3>
+<p>Se probaron perplejidades 10, 30 y 50 con max_iter = 300, 500, 1000 y 2000. Se usó init='pca' y random_state fijo (celdas 97 a 108).</p>
+<ul>
+<li><b>No se elige por KL:</b> cada perplejidad define su propia distribución de vecinos, así que las KL no son comparables.</li>
+<li><b>perplexity = 30:</b>
+<ul>
+<li>con 10, las especies se fragmentan en subgrupos;</li>
+<li>con 50, una cadena une Chinstrap con Adelie;</li>
+<li>con 30, Chinstrap forma un grupo aparte.</li>
+</ul></li>
+<li><b>max_iter = 1000:</b> con 300 no convergió. De 1000 a 2000 la KL mejora como mucho 0,012 y los gráficos son iguales.</li>
+<li><b>n_components = 2:</b> la KL vale 0,545, 0,373 y 0,273 para 1, 2 y 3 componentes. La mejora de 1 a 2 es mayor, y la consigna pide 2D.</li>
+</ul>
+<h3>5. K-means</h3>
+<p>Se probó k de 1 a 10 sobre las 4 variables estandarizadas. Especie y sexo no entran al modelo (celdas 111 a 124).</p>
+<ul>
+<li><b>Hipótesis inicial:</b> k = 3, una por especie.</li>
+<li><b>Codo:</b> la inercia cae de 1380 a 569 (k = 1 a 2) y a 386 (k = 3). No marca un valor único.</li>
+<li><b>GAP:</b> el máximo está en k = 7 (1,580), pero supera a k = 5 por 0,021, menos que el desvío s(7) = 0,034. Con el criterio Gap(k) ≥ Gap(k+1) − s(k+1), el óptimo es <b>k = 5</b>. La referencia se generó dentro del rango de cada variable, porque los datos estandarizados no caen en [0, 1].</li>
+<li><b>Silhouette:</b> el óptimo es k = 2 (0,533). Con 3 vale 0,445 y con 5 vale 0,377.</li>
+<li><b>Decisión: k = 5.</b> Es el óptimo de GAP y sus clusters tienen lectura clara: especie y, dentro de Adelie y Gentoo, sexo.</li>
+</ul>
+<h3>6. Clustering jerárquico</h3>
+<p>Se usó clustering aglomerativo con enlace de Ward (celdas 129 a 140).</p>
+<ul>
+<li><b>Dendrograma:</b> la última unión cuesta 40,27 (Gentoo frente al resto). Le siguen 18,44, 12,45 y 12,34. Se admiten cortes en 2, 3 o 5.</li>
+<li><b>Silhouette:</b> k = 2 (0,533).</li>
+<li><b>GAP:</b> el máximo está en k = 10 (1,633), dentro del desvío de k = 5 (1,623). Con el criterio Gap(k) ≥ Gap(k+1) − s(k+1), el óptimo es k = 5.</li>
+<li><b>Decisión: k = 5.</b> GAP desempata entre los cortes en 3 y 5, que tienen saltos similares (6,0 y 5,6).</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp1-resultados">
+<h2>Resultados y gráficos principales</h2>
+<figure class="par"><img src="imagenes/tp1/tp1_c68.png" style="width:47%"><img src="imagenes/tp1/tp1_c78.png" style="width:44%"><figcaption>Izquierda: varianza explicada (0,69; 0,19; 0,09; 0,03) y acumulada. Derecha: PCA en 2D. Gentoo se separa sobre PC1 (media +2,01 frente a −1,46 de Adelie y −0,38 de Chinstrap). PC2 separa Chinstrap de Adelie. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celdas 68 y 78 (Figuras 6 y 8).</span></figcaption></figure>
+<figure class="par"><img src="imagenes/tp1/tp1_c94.png" style="width:45%"><img src="imagenes/tp1/tp1_c109.png" style="width:45%"><figcaption>Izquierda: Isomap final (15 vecinos, 2 componentes). Gentoo queda aislado como un segmento y Adelie y Chinstrap se superponen en parte. Derecha: t-SNE final (perplexity = 30, max_iter = 1000). Aparecen tres grupos compactos. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celdas 94 y 109 (Figuras 12 y 15).</span></figcaption></figure>
+<figure><img src="imagenes/tp1/tp1_c103.png" style="width:78%"><figcaption>t-SNE con perplejidades 10, 30 y 50 (filas) y 300 a 2000 iteraciones (columnas). Con 300 iteraciones no hay convergencia. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celda 103 (Figura 14).</span></figcaption></figure>
+<figure class="par"><img src="imagenes/tp1/tp1_c117.png" style="width:46%"><img src="imagenes/tp1/tp1_c120.png" style="width:46%"><figcaption>K-means. Izquierda: Gap Statistic con óptimo k = 5 por el criterio del desvío. Derecha: Silhouette con óptimo k = 2. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celdas 117 y 120 (Figuras 17 y 18).</span></figcaption></figure>
+<p><b>Composición de los clusters de K-means (celda 122):</b></p>
+<table>
+<tr><th>k</th><th>Lectura</th></tr>
+<tr><td>2</td><td>Gentoo (124) por un lado, y Adelie y Chinstrap juntos por otro.</td></tr>
+<tr><td>3</td><td>No recupera las especies. Un cluster mezcla 63 Chinstrap con 24 Adelie, 23 de ellos machos.</td></tr>
+<tr><td>5</td><td>Adelie machos (58 M, 4 H); Adelie hembras (75 H, 14 M y 6 Chinstrap); Gentoo machos (56 M, 2 H); Gentoo hembras (56 H, 10 M); Chinstrap (62 de 68).</td></tr>
+</table>
+<figure class="par"><img src="imagenes/tp1/tp1_c126.png" style="width:40%"><img src="imagenes/tp1/tp1_c130.png" style="width:52%"><figcaption>Izquierda: clusters de K-means (k = 5) sobre longitud del culmen, longitud de la aleta y masa. Derecha: dendrograma truncado con enlace Ward. <span class="src">Fuente: TP1_MD_Frank_Winter.ipynb, celdas 126 y 130 (Figuras 19 y 20).</span></figcaption></figure>
+<p><b>Jerárquico con k = 5 (celda 138):</b> Gentoo machos (63 M, 9 H), Gentoo hembras (49 H, 3 M), Chinstrap (57 de 68), Adelie machos (53 M, 2 H) y Adelie hembras (77 H, 21 M). Coincide con K-means en 315 de 345 observaciones (91 %).</p>
+</section>
+
+<section class="tpsec" id="tp1-conclusiones">
+<h2>Conclusiones e interpretación</h2>
+<ul>
+<li><b>Gentoo es la especie más fácil de separar.</b> Queda aislada en PCA (PC1), en Isomap y en t-SNE, y es la primera división del clustering. Por eso Silhouette elige k = 2. La separación viene de la aleta y la masa.</li>
+<li><b>Adelie y Chinstrap tienen tamaños similares.</b> Se distinguen por la forma del culmen. PCA los separa en PC2. Isomap los deja superpuestos en parte. t-SNE con perplejidad 30 los separa mejor a simple vista.</li>
+<li><b>PCA e Isomap muestran lo mismo.</b> La estructura principal ya aparece con una técnica lineal.</li>
+<li><b>La hipótesis de 3 clusters no se confirmó.</b> Silhouette eligió 2 y GAP eligió 5.</li>
+<li><b>Los 2 clusters extra separan machos y hembras</b> dentro de Adelie y de Gentoo. El sexo no era el objetivo, pero deja huella en las medidas. Chinstrap, con 68 ejemplares, no se divide.</li>
+<li><b>K-means y jerárquico coinciden en un 91 %.</b> Las diferencias son pingüinos en el límite entre machos y hembras.</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp1-teoria">
+<h2>Temas de teoría que aplica</h2>
+<ul>
+<li>Preparación de datos y estandarización: <a href="#u1-t4">1.4</a>.</li>
+<li>PCA y criterios de número de componentes: <a href="#u2-t3">2.3</a>.</li>
+<li>Isomap y elección de k vecinos: <a href="#u2-t5">2.5</a>.</li>
+<li>t-SNE, perplejidad e iteraciones: <a href="#u2-t6">2.6</a>.</li>
+<li>Comparación de técnicas: <a href="#u2-t8">2.8</a>.</li>
+<li>K-means y codo: <a href="#u3-t2">3.2</a>.</li>
+<li>Clustering jerárquico y dendrograma: <a href="#u3-t3">3.3</a>.</li>
+<li>GAP y Silhouette: <a href="#u3-t4">3.4</a>.</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp1-preguntas">
+<h2>Preguntas probables de defensa</h2>
+<div class="pregunta"><p class="q">1. ¿Por qué eliminaron 2 filas pero imputaron el sexo en otras 9?</p><p class="a">Las 2 filas no tenían ninguna medida, así que no aportaban información. Las 9 tenían las cuatro medidas completas. Se imputó la moda de su especie porque la proporción de sexos puede variar entre especies.</p></div>
+<div class="pregunta"><p class="q">2. ¿Por qué no trataron outliers?</p><p class="a">El criterio 1,5 × IQR no encontró ninguno. La dispersión global viene de mezclar tres especies de tamaños distintos.</p></div>
+<div class="pregunta"><p class="q">3. ¿Por qué estandarizaron?</p><p class="a">Las variables están en mm y en g. PCA, Isomap, t-SNE y K-means dependen de distancias o varianzas. Sin estandarizar, la masa corporal domina.</p></div>
+<div class="pregunta"><p class="q">4. Los criterios de PCA no coinciden. ¿Por qué eligieron 2 componentes?</p><p class="a">La varianza acumulada (88,4 %) y el codo indican 2, y Kaiser indica 1. Se eligió varianza acumulada porque PC2 (autovalor 0,78) es la que separa a Chinstrap de Adelie.</p></div>
+<div class="pregunta"><p class="q">5. ¿Qué representa PC1 y qué representa PC2?</p><p class="a">PC1 carga en aleta (0,58) y masa (0,55), y resta la profundidad del culmen (−0,40): separa a Gentoo. PC2 carga en la longitud (0,59) y la profundidad (0,80) del culmen: separa a Chinstrap.</p></div>
+<div class="pregunta"><p class="q">6. ¿Por qué el grafo de Isomap tiene 2 componentes conexas y qué efecto tiene?</p><p class="a">Gentoo está lejos de las otras dos especies en el espacio original, así que ningún vecindario las une. En el gráfico, Gentoo aparece como un segmento casi recto.</p></div>
+<div class="pregunta"><p class="q">7. ¿Por qué no eligieron n_neighbors = 50 si tiene el menor error de reconstrucción?</p><p class="a">Con 50 vecinos Adelie y Chinstrap se superponen más. La mejora del error es cada vez menor (0,071 y 0,029). Además, cada n_neighbors arma un grafo distinto, así que los errores se comparan con cautela.</p></div>
+<div class="pregunta"><p class="q">8. ¿Por qué no usaron la divergencia KL para elegir la perplejidad?</p><p class="a">Cada perplejidad define su propia distribución de vecinos, así que las KL no son comparables. Se eligió 30 mirando los gráficos.</p></div>
+<div class="pregunta"><p class="q">9. ¿Qué indica que con 300 iteraciones t-SNE no convergió?</p><p class="a">La KL es la más alta de cada fila, la escala de los ejes es menor y Adelie y Chinstrap aparecen pegados. Desde 500 iteraciones la forma casi no cambia.</p></div>
+<div class="pregunta"><p class="q">10. ¿Se pueden interpretar el tamaño o la distancia de los grupos en t-SNE?</p><p class="a">No. t-SNE no conserva las distancias globales. Solo se puede leer qué puntos quedan juntos.</p></div>
+<div class="pregunta"><p class="q">11. Silhouette da 2 y GAP da 5. ¿Por qué eligieron k = 5?</p><p class="a">Es el óptimo de GAP con el criterio del desvío. Además, los clusters se interpretan: especie y sexo. Silhouette prefiere 2 porque premia la separación entre Gentoo y el resto.</p></div>
+<div class="pregunta"><p class="q">12. ¿Por qué no eligieron el máximo absoluto del Gap (k = 7)?</p><p class="a">Supera a k = 5 por 0,021, menos que el desvío de la referencia (0,034). Con el criterio Gap(k) ≥ Gap(k+1) − s(k+1), el óptimo es 5.</p></div>
+<div class="pregunta"><p class="q">13. ¿Por qué no se cumplió la hipótesis de k = 3?</p><p class="a">Con k = 3, K-means mezcla 63 Chinstrap con 24 Adelie. La especie no es la única fuente de variación: el sexo también influye en el tamaño.</p></div>
+<div class="pregunta"><p class="q">14. ¿Qué atributos usaron en el gráfico 3D y por qué?</p><p class="a">Usaron longitud del culmen, longitud de la aleta y masa. La profundidad del culmen quedó fuera porque solo separa a Gentoo, y eso ya lo hacen la aleta y la masa.</p></div>
+<div class="pregunta"><p class="q">15. ¿Cuánto coinciden K-means y el jerárquico?</p><p class="a">Coinciden en 315 de 345 observaciones (91 %). Las diferencias son 14 Gentoo y 9 Adelie en el límite entre machos y hembras.</p></div>
+</section>
+<!--VOLVER-->
+</section>

@@ -1,0 +1,267 @@
+<section class="unidad" id="u3" data-titulo="Unidad 3. Aprendizaje no supervisado: clustering">
+<h1>Unidad 3. Aprendizaje no supervisado: clustering</h1>
+<p class="fuente-unidad">Fuentes: U3/Mineria_Datos_U3.pdf (58 diapositivas) y U3/U3_Practica/U3_Clustering.ipynb (dataset de trigo, 210 muestras).</p>
+
+<section class="tema" id="u3-t1">
+<h2>3.1 Aprendizaje no supervisado</h2>
+<h3>Definición</h3>
+<p>El algoritmo busca patrones y estructuras en datos sin variable objetivo y sin supervisión humana (diapositiva 2). No usa datos etiquetados. Agrupa los datos según sus similitudes.</p>
+<p>Hay tres tipos de métodos (diapositiva 3):</p>
+<ul>
+<li><b>Agrupación:</b> forma clusters según la similitud de las características.</li>
+<li><b>Asociación:</b> busca atributos que aparecen juntos con frecuencia y extrae reglas.</li>
+<li><b>Reducción de la dimensionalidad:</b> lleva los datos a menos dimensiones y conserva la información importante.</li>
+</ul>
+<h3>Intuición</h3>
+<p>El proceso tiene tres pasos (diapositiva 3):</p>
+<ol>
+<li>El sistema interpreta los datos sin etiquetar.</li>
+<li>Encuentra patrones ocultos a partir de semejanzas y diferencias.</li>
+<li>Divide o segmenta los datos en grupos.</li>
+</ol>
+<p><b>Algoritmos de agrupación (diapositivas 5 y 6):</b></p>
+<ul>
+<li><b>k-means:</b> parte de k centros al azar. Asigna cada punto al centro más cercano y recalcula los centros hasta que las asignaciones se estabilizan.</li>
+<li><b>Jerárquico:</b> puede ser aglomerativo, uniendo grupos, o divisivo, partiendo grupos.</li>
+<li><b>DBSCAN:</b> busca regiones densas. Los puntos de zonas poco pobladas son ruido.</li>
+<li><b>Mean Shift:</b> desplaza en forma iterativa los anchos de banda hacia la mayor densidad. Sirve para clusters de formas y tamaños distintos.</li>
+</ul>
+<p><b>Algoritmos de asociación (diapositivas 7 a 9).</b> Se usan, por ejemplo, para saber qué productos se compran juntos en un supermercado.</p>
+<ul>
+<li><b>Apriori:</b> primero mide la frecuencia de cada elemento y después la de cada combinación (itemset). Conserva los itemsets que superan un umbral de soporte.</li>
+<li><b>Eclat:</b> también usa un umbral de soporte. No genera candidatos: usa clases de equivalencia.</li>
+<li><b>FP-Growth:</b> arma un árbol FP y recorre los datos una sola vez. Es rápido.</li>
+</ul>
+<p><b>Reducción de la dimensionalidad (diapositivas 10 a 12):</b></p>
+<ul>
+<li><b>PCA:</b> extracción de características, con transformaciones lineales.</li>
+<li><b>LDA (análisis discriminante lineal):</b> busca la combinación lineal que mejor separa las clases. Minimiza la variación dentro de cada clase. A diferencia de PCA, usa la clase de cada punto.</li>
+<li><b>t-SNE:</b> método no lineal para visualizar. Ver el <a href="#u2-t6">tema 2.6</a>.</li>
+</ul>
+<h3>Ventajas y desventajas (diapositivas 13 y 14)</h3>
+<table>
+<tr><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>No requiere datos etiquetados.</td><td>Es difícil de evaluar porque no hay variable objetivo.</td></tr>
+<tr><td>Detecta patrones ocultos.</td><td>Puede encontrar patrones sin significado.</td></tr>
+<tr><td>Detecta anomalías, por ejemplo fraudes.</td><td>Puede sobreajustar con muchas características.</td></tr>
+<tr><td>Es flexible y escalable.</td><td>Requiere conocimiento experto para configurarlo e interpretarlo.</td></tr>
+</table>
+<h3>Fórmulas clave</h3>
+<p>Las fórmulas aparecen en los temas siguientes.</p>
+<h3>Cuándo se usa</h3>
+<p>Tres usos típicos (diapositiva 2):</p>
+<ul>
+<li>segmentar clientes en marketing;</li>
+<li>detectar anomalías en ciberseguridad;</li>
+<li>reconocer patrones en imágenes y textos.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, puntos 5 y 6</a> (agrupamiento de pingüinos sin usar la especie).</p>
+</section>
+
+<section class="tema" id="u3-t2">
+<h2>3.2 K-means</h2>
+<h3>Definición</h3>
+<p>K-means parte un conjunto de n observaciones en k grupos (diapositiva 16). Cada observación pertenece al grupo más cercano. Minimiza la suma de distancias de cada objeto al centroide de su grupo. Suele usar la distancia cuadrática.</p>
+<h3>Intuición</h3>
+<p>Algoritmo (diapositivas 16 y 17):</p>
+<ol>
+<li>Elegir el número de clusters k.</li>
+<li><b>Inicializar:</b> ubicar k centroides, por ejemplo al azar.</li>
+<li><b>Asignar:</b> cada objeto va a su centroide más cercano.</li>
+<li><b>Actualizar:</b> cada centroide pasa al promedio de los objetos de su grupo.</li>
+<li>Repetir 3 y 4 hasta que los centroides no se muevan o se muevan menos que un umbral.</li>
+</ol>
+<figure><img src="imagenes/u3/u3_p17.png" style="width:80%"><figcaption>Pasos de K-means: elegir k, inicializar centroides, asignar puntos, recalcular centroides y repetir. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 17.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Función objetivo (diapositiva 18). S = {S<sub>1</sub>, …, S<sub>k</sub>} son los grupos y μ<sub>i</sub> los centroides:</p>
+<div class="eq">\min_{S} E(\mu_i) = \min_{S}\sum_{i=1}^{k}\sum_{x_j \in S_i}\|x_j - \mu_i\|^2</div>
+<p>Al derivar e igualar a cero, el nuevo centroide resulta el promedio del grupo:</p>
+<div class="eq">\frac{\partial E}{\partial \mu_i} = 0 \;\Rightarrow\; \mu_i^{(t+1)} = \frac{1}{|S_i^{(t)}|}\sum_{x_j \in S_i^{(t)}} x_j</div>
+<h3>Criterios de parada (diapositiva 19)</h3>
+<ol>
+<li>Los centroides dejan de cambiar.</li>
+<li>Los puntos dejan de cambiar de cluster.</li>
+<li>Se alcanza un límite de iteraciones.</li>
+</ol>
+<p>En la práctica alcanza con estar cerca de la convergencia.</p>
+<h3>Cómo elegir k (diapositivas 20 a 22)</h3>
+<ul>
+<li><b>Minimizar el RSS:</b> la suma de distancias de cada instancia a su centroide. Busca segmentos compactos.</li>
+<li><b>Maximizar la distancia entre segmentos:</b> busca segmentos bien diferenciados.</li>
+<li><b>Descartar valores de k sin mejora significativa.</b> Es la idea del codo: en el ejemplo, desde k = 5 la mejora es insignificante.</li>
+<li><b>Modificar k durante la ejecución:</b> unir particiones con centros muy cercanos y dividir las muy diversas.</li>
+</ul>
+<p>K-means puede quedar en un óptimo local. Puede no encontrar óptimo si los datos no tienen segmentos o si k está mal elegido.</p>
+<figure class="par"><img src="imagenes/u3/u3_p21.png" style="width:40%"><img src="imagenes/u3/u3_nb_c39.png" style="width:50%"><figcaption>Izquierda: RSS dentro de los grupos según k; desde 5 la mejora es insignificante. Derecha: gráfica de codo del notebook con el trigo estandarizado; el quiebre está en k = 3. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 21; U3/U3_Practica/U3_Clustering.ipynb, celda 39.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando se conoce o se puede estimar k y los clusters son esféricos o convexos (diapositiva 53). Es sensible a los outliers.</p>
+<p>K-means calcula distancias euclídeas. El notebook (celda 34) dice que estandarizar es obligatorio. Si no, las variables de mayor escala dominan la distancia.</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, punto 5</a>. El TP prueba k de 1 a 10, usa GAP y Silhouette, y grafica en 3D el modelo final con k = 5.</p>
+</section>
+
+<section class="tema" id="u3-t3">
+<h2>3.3 Clustering jerárquico</h2>
+<h3>Definición</h3>
+<p>Construye una jerarquía de particiones del conjunto de datos (diapositiva 28). Tiene dos enfoques inversos:</p>
+<ul>
+<li><b>Aglomerativo (AHC):</b> estrategia bottom-up. Cada dato empieza en su propio grupo. Los grupos se fusionan hasta formar uno solo. Se habla de clustering.</li>
+<li><b>Divisivo (DHC):</b> estrategia top-down. Parte de un grupo con todos los datos y lo divide en forma recursiva. Se habla de segmentación.</li>
+</ul>
+<p>El inconveniente principal: no determina por sí solo el número de grupos. Hay que fijarlo o definir un criterio de parada.</p>
+<h3>Intuición</h3>
+<p>El <b>dendrograma</b> muestra las agrupaciones sucesivas (diapositiva 30). Da varios niveles de agrupamiento, que a veces informan más que una partición final. Tiene un punto débil: no informa la distancia entre objetos, salvo que se agreguen tamaños o colores.</p>
+<p>Los algoritmos jerárquicos son <b>voraces (greedy)</b>. Toman la mejor decisión local y no aseguran el óptimo global.</p>
+<p>Algoritmo aglomerativo (diapositiva 31):</p>
+<ol>
+<li>Asignar cada observación a un cluster propio.</li>
+<li>Calcular la matriz de distancias.</li>
+<li>Elegir los 2 clusters más cercanos según un criterio.</li>
+<li>Fusionarlos.</li>
+<li>Actualizar la matriz.</li>
+<li>Repetir 3 a 5 hasta tener un solo cluster.</li>
+</ol>
+<p><b>Divisivo (diapositiva 32).</b> Aprovecha la distribución global de los datos. Suele ser más eficiente porque no llega al nivel de un dato por clase. El aglomerativo es la forma más natural de construir el dendrograma, pero es más costoso.</p>
+<figure><img src="imagenes/u3/u3_p36.png" style="width:85%"><figcaption>Ejemplo 2D. En el eje X están las muestras; en el eje Y, la distancia de fusión. Una unión baja indica clusters similares y una unión alta, clusters lejanos. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 36.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Distancia entre clusters A y B, o linkage (diapositivas 34 y 35):</p>
+<p><b>Single-linkage (SLCA).</b> Usa la distancia mínima entre elementos. Es poco estable: el ruido entre clusters y las fronteras difusas lo afectan.</p>
+<div class="eq">D(A,B) = \min_{a_i\in A,\, b_j\in B} d(a_i, b_j)</div>
+<p><b>Complete-linkage (CLCA).</b> Usa la distancia máxima. Es más estable y robusto, pero pesimista.</p>
+<div class="eq">D(A,B) = \max_{a_i\in A,\, b_j\in B} d(a_i, b_j)</div>
+<p><b>Average-linkage (UPGMA).</b> Usa la distancia promedio. Equilibra entre single y complete.</p>
+<div class="eq">D(A,B) = \frac{1}{|A|\,|B|}\sum_{a_i\in A}\sum_{b_j\in B} d(a_i, b_j)</div>
+<p><b>Centroid-linkage (UPGMC).</b> Usa la distancia entre centroides. Puede producir el fenómeno inverso: clusters unidos que se vuelven a separar.</p>
+<div class="eq">C_A = \frac{1}{|A|}\sum_{a_i\in A} a_i \qquad C_B = \frac{1}{|B|}\sum_{b_j\in B} b_j \qquad D(A,B) = d(C_A, C_B)</div>
+<p class="nota"><b>Nota.</b> El ejemplo de la diapositiva 45 y el notebook usan el enlace <code>ward</code> (en el notebook, celda 50). El TP1 también lo usa. Las diapositivas no definen el enlace de Ward. <span class="nf">[no está en los apuntes]</span></p>
+<h3>Número de clusters (diapositiva 33)</h3>
+<ul>
+<li>Profundidad máxima del árbol.</li>
+<li>Cantidad mínima de instancias por partición.</li>
+<li>Umbral de similaridad: no se dividen las particiones con cohesión suficiente.</li>
+</ul>
+<p>No existe un óptimo absoluto. Depende del contexto. Distintos criterios pueden sugerir distintos k.</p>
+<figure class="par"><img src="imagenes/u3/u3_p45.png" style="width:42%"><img src="imagenes/u3/u3_nb_c52.png" style="width:50%"><figcaption>Izquierda: dendrograma con enlace Ward de clientes de un centro comercial (ingreso y puntaje de gasto). Derecha: dendrograma truncado del trigo en el notebook. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 45; U3/U3_Practica/U3_Clustering.ipynb, celda 52.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando interesa ver la jerarquía completa de agrupaciones. También sirve cuando no se quiere fijar k desde el principio.</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, punto 6</a> (aglomerativo con Ward, salto de distancia de las últimas uniones, GAP y Silhouette).</p>
+</section>
+
+<section class="tema" id="u3-t4">
+<h2>3.4 Validación del clustering: SSW, SSB, Gap y Silhouette</h2>
+<h3>Definición</h3>
+<p>Hay dos tipos de validación (diapositiva 38):</p>
+<ul>
+<li><b>Externa:</b> usa información que no surge del clustering, como etiquetas conocidas. Sirve para elegir el algoritmo.</li>
+<li><b>Interna:</b> usa solo los datos y el resultado. Sirve para elegir el algoritmo y el número óptimo de clusters. Es la más usada porque casi nunca hay información externa.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Un buen clustering cumple dos criterios (diapositiva 39):</p>
+<ul>
+<li><b>Cohesión:</b> los miembros de un cluster están cerca entre sí.</li>
+<li><b>Separación:</b> los clusters están lejos entre sí. La distancia entre clusters se mide de tres formas: entre los miembros más cercanos, entre los más lejanos o entre centroides.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p><b>SSW y SSB (diapositiva 40).</b> SSW mide la compactación y SSB la separación. m<sub>i</sub> es el centro de C<sub>i</sub>, |C<sub>i</sub>| su tamaño y M el centroide de los k centros:</p>
+<div class="eq">SSW(k) = \sum_{i=1}^{k}\sum_{x\in C_i}\|x - m_i\|^2 \qquad SSB(k) = \sum_{i=1}^{k}|C_i|\,\|m_i - M\|^2</div>
+<p><b>Gap statistic (diapositiva 41).</b> Compara el logaritmo de la dispersión intracluster W<sub>k</sub> de los datos con el que se espera bajo una distribución uniforme de referencia. La referencia se genera sobre el rectángulo que contiene los datos. B es la cantidad de repeticiones de esa referencia.</p>
+<div class="eq">Gap(k) = \frac{1}{B}\left(\sum_{b=1}^{B}\log(W^{*}_{kb})\right) - \log(W_k)</div>
+<p>Formaliza la idea del codo. Sirve para cualquier técnica de clustering y cualquier distancia.</p>
+<p><b>Coeficiente de Silhouette (diapositivas 42 y 43).</b> a es la distancia promedio dentro del grupo y b la distancia promedio entre grupos:</p>
+<div class="eq">s = \frac{b - a}{\max(a, b)}</div>
+<ul>
+<li>Vale 1 si los grupos están bien separados.</li>
+<li>Vale 0 si la distancia entre clusters no es significativa.</li>
+<li>Vale −1 si los puntos están mal asignados.</li>
+</ul>
+<figure class="par"><img src="imagenes/u3/u3_p43.png" style="width:36%"><img src="imagenes/u3/u3_nb_c79.png" style="width:54%"><figcaption>Izquierda: distancias a y b de la silueta. Derecha: Silhouette de K-means según k en el trigo; el máximo está en k = 4 (≈0,66), muy cerca de k = 3. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 43; U3/U3_Practica/U3_Clustering.ipynb, celda 79.</span></figcaption></figure>
+<p><b>Ejemplo de la cátedra (diapositiva 47).</b> Usa <code>OptimalK</code> del paquete gap_statistic.</p>
+<ul>
+<li>Trigo con K-means: k óptimo = 3.</li>
+<li>Clientes con jerárquico: k óptimo = 7.</li>
+<li>Silhouette del jerárquico con n = 4: 0,384.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>La validación interna se usa para elegir k cuando no hay etiquetas. Conviene combinar criterios, porque pueden sugerir valores distintos (diapositiva 33).</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, puntos 5 y 6</a> (GAP y Silhouette para K-means y jerárquico). La consigna del TP los pide explícitamente.</p>
+</section>
+
+<section class="tema" id="u3-t5">
+<h2>3.5 DBSCAN</h2>
+<h3>Definición</h3>
+<p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise) agrupa por densidad (diapositiva 48). Lo propusieron Ester, Kriegel, Sander y Xu en 1996. Tiene dos parámetros:</p>
+<ul>
+<li><b>eps:</b> radio de la vecindad de cada punto.</li>
+<li><b>min_samples:</b> mínimo de puntos en la vecindad para que un punto sea central.</li>
+</ul>
+<p>Clasifica cada punto en una de tres categorías:</p>
+<ul>
+<li><b>Punto central:</b> tiene al menos min_samples puntos a distancia eps.</li>
+<li><b>Punto fronterizo:</b> tiene menos de min_samples, pero hay un punto central en su vecindad.</li>
+<li><b>Ruido:</b> no es central ni fronterizo. Recibe la etiqueta −1.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Algoritmo (diapositiva 50):</p>
+<ol>
+<li>Definir eps y min_samples.</li>
+<li>Tomar un punto. Si su vecindad de radio eps tiene al menos min_samples puntos, es central.</li>
+<li>Repetir con todos los puntos. Cada punto central no asignado crea un grupo nuevo.</li>
+<li>Los vecinos que cumplen la condición se suman al mismo grupo.</li>
+<li>Los puntos no visitados que no forman parte de ningún grupo se marcan como ruido.</li>
+<li>Terminar cuando se visitaron todos los puntos.</li>
+</ol>
+<figure><img src="imagenes/u3/u3_p50.png" style="width:45%"><figcaption>Punto central, punto frontera y ruido, con eps y min_samples = 5. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 50.</span></figcaption></figure>
+<p class="nota"><b>Nota.</b> La diapositiva 49 lista como pasos de DBSCAN «grafo de vecindad, distancias geodésicas y MDS». Son los pasos de ISOMAP (U2, diapositiva 36). Parece un error de copia. Los pasos válidos son los de la diapositiva 50.</p>
+<h3>Fórmulas clave</h3>
+<p>Complejidad (diapositiva 51):</p>
+<ul>
+<li>Mejor caso: O(n log n), con buena indexación espacial.</li>
+<li>Peor caso: O(n²), cuando casi todos los puntos están a menos de eps entre sí.</li>
+</ul>
+<h3>Interpretación y limitaciones (diapositivas 51 y 52)</h3>
+<ul>
+<li>Determina el número de clusters en forma automática.</li>
+<li>Detecta formas arbitrarias.</li>
+<li>Marca outliers como ruido (−1).</li>
+<li>Con eps chico y min_samples grande da clusters más densos y más ruido.</li>
+<li>Con eps grande y min_samples chico da menos clusters y menos ruido.</li>
+<li>Es sensible a sus parámetros.</li>
+<li>Le cuesta separar clusters de densidades muy distintas.</li>
+<li>El orden de procesamiento puede cambiar el resultado.</li>
+<li>Variantes: OPTICS, HDBSCAN y ST-DBSCAN (espacio-temporal).</li>
+</ul>
+<table>
+<tr><th>DBSCAN</th><th>K-means</th></tr>
+<tr><td>No necesita el número de clusters.</td><td>Hay que especificar k y es muy sensible a ese valor.</td></tr>
+<tr><td>Forma clusters de forma arbitraria.</td><td>Forma clusters esféricos o convexos.</td></tr>
+<tr><td>Funciona bien con ruido y outliers.</td><td>Los outliers sesgan los clusters.</td></tr>
+<tr><td>Requiere dos parámetros.</td><td>Requiere un parámetro.</td></tr>
+</table>
+<p class="src" style="text-align:center;font-size:8.6pt;color:#777">Tabla basada en U3/Mineria_Datos_U3.pdf, diapositiva 53.</p>
+<figure class="par"><img src="imagenes/u3/u3_p53.png" style="width:50%"><img src="imagenes/u3/u3_nb_c69.png" style="width:36%"><figcaption>Izquierda: DBSCAN frente a K-means en formas no convexas. Derecha: DBSCAN sobre el trigo (eps = 0,6, min_samples = 12) con 3 clusters y puntos de ruido. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 53; U3/U3_Practica/U3_Clustering.ipynb, celda 69.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando no se conoce k, cuando hay ruido o cuando los clusters tienen formas no convexas. El ejemplo de la cátedra aplica <code>DBSCAN(eps=12.5, min_samples=4)</code> a edad, ingreso y gasto de clientes (diapositiva 54).</p>
+<p>Ningún TP usa DBSCAN.</p>
+</section>
+
+<section class="tema" id="u3-t6">
+<h2>3.6 HDBSCAN</h2>
+<h3>Definición</h3>
+<p>HDBSCAN es una generalización jerárquica de DBSCAN (diapositiva 57).</p>
+<h3>Intuición</h3>
+<p>Calcula la <b>distancia núcleo</b> de cada punto: la distancia a sus min_samples vecinos. Con eso arma un dendrograma de clusters posibles. El hiperparámetro min_cluster_size mantiene los clusters lo más grandes posible.</p>
+<p>Los hiperparámetros se eligen maximizando la <b>validez relativa</b>.</p>
+<p>Algoritmo (diapositiva 58):</p>
+<ol>
+<li>Transformar el espacio según la densidad.</li>
+<li>Armar el árbol de expansión mínima del grafo de distancias ponderadas.</li>
+<li>Construir la jerarquía de componentes conectados.</li>
+<li>Condensar la jerarquía según los clusters de menor tamaño.</li>
+<li>Extraer los clusters más estables.</li>
+</ol>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> Las diapositivas no dan fórmulas de HDBSCAN.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando hay clusters de densidades variables, que DBSCAN no maneja bien (diapositiva 51). En el notebook se usa <code>HDBSCAN(min_cluster_size=5)</code> (celda 65). Los clusters con menos puntos se etiquetan como ruido.</p>
+<p>Ningún TP usa HDBSCAN.</p>
+</section>
+</section>

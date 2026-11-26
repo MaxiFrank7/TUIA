@@ -1,0 +1,165 @@
+<section class="unidad" id="u1" data-titulo="Unidad 1. Introducción a la minería de datos">
+<h1>Unidad 1. Introducción a la minería de datos</h1>
+<p class="fuente-unidad">Fuente: U1/Mineria_Datos_U1.pdf (22 diapositivas). La unidad no tiene notebook de práctica.</p>
+
+<section class="tema" id="u1-t1">
+<h2>1.1 Qué es la minería de datos</h2>
+<h3>Definición</h3>
+<p>La diapositiva 5 da tres definiciones complementarias:</p>
+<ul>
+<li>El arte y la ciencia del análisis inteligente de los datos.</li>
+<li>El conjunto de herramientas para entender y modelizar conjuntos complejos de datos.</li>
+<li>El proceso de descubrir patrones y obtener conocimiento a partir de grandes conjuntos de datos.</li>
+</ul>
+<p>La diapositiva 6 la presenta como el conjunto de conocimientos y herramientas usados en las distintas etapas del análisis de datos.</p>
+<h3>Intuición</h3>
+<p>Los datos crudos no alcanzan para decidir. La minería de datos los recorre en etapas hasta obtener resultados e informes aplicables.</p>
+<figure><img src="imagenes/u1/u1_p06.png" style="width:88%"><figcaption>Etapas del análisis de datos. Primero se accede a los datos. Después hay un ciclo entre manipulación, análisis exploratorio [entender] y modelado [aprender]. El ciclo produce resultados, informes y aplicaciones. <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositiva 6.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Este tema no tiene fórmulas.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando hay un conjunto grande o complejo de datos y se busca extraer patrones con utilidad predictiva. Las tareas concretas se ven en el tema siguiente.</p>
+</section>
+
+<section class="tema" id="u1-t2">
+<h2>1.2 Clasificación, regresión y agrupamiento</h2>
+<h3>Definición</h3>
+<p>Las tres tareas siguen el paradigma del <b>aprendizaje inductivo</b>. Cada una deriva un modelo a partir de los datos de entrenamiento. Ese modelo representa conocimiento y se aplica a datos nuevos (diapositiva 7).</p>
+<ul>
+<li><b>Clasificación:</b> asigna cada instancia a una clase de un conjunto discreto. Las instancias se describen con atributos discretos o continuos. El caso más simple es la clasificación binaria, con C = {0, 1} (diapositiva 8).</li>
+<li><b>Regresión:</b> asigna un valor numérico real a cada instancia, en lugar de una etiqueta de clase (diapositiva 9).</li>
+<li><b>Agrupamiento (clustering):</b> divide las instancias en grupos según su similitud. No hay etiqueta de clase para predecir. Los grupos se descubren de forma autónoma. El modelo también asigna instancias nuevas a un grupo (diapositiva 10).</li>
+</ul>
+<h3>Intuición</h3>
+<p>Clasificación y regresión aprenden de ejemplos ya etiquetados. La diferencia está en la salida: una clase o un número. El agrupamiento no tiene etiquetas. Busca la estructura que ya tienen los datos.</p>
+<figure><img src="imagenes/u1/u1_p07.png" style="width:70%"><figcaption>Las tres tareas: clasificación (adultos y niños por peso y altura), regresión (beneficio según inversión) y agrupamiento. <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositiva 7.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Cada tarea se modela como una función. X es el conjunto de atributos que forman una instancia.</p>
+<div class="eq">c : X \rightarrow C \qquad f : X \rightarrow \mathbb{R} \qquad h : X \rightarrow C_h</div>
+<ul>
+<li><i>c</i> es la función de clasificación y C es la etiqueta de clase.</li>
+<li><i>f</i> es la función de regresión y su salida es un número real.</li>
+<li><i>h</i> es la función de agrupamiento y C<sub>h</sub> es un conjunto de grupos.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<ul>
+<li>Clasificación: la variable objetivo es una categoría.</li>
+<li>Regresión: la variable objetivo es numérica.</li>
+<li>Agrupamiento: no hay variable objetivo y se quieren descubrir grupos.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1</a> (agrupamiento de pingüinos), <a href="#tp2-metodo">TP2</a> (regresión de Profit y clasificación de Droga) y <a href="#tp3-metodo">TP3</a> (clasificación multiclase de cultivos).</p>
+</section>
+
+<section class="tema" id="u1-t3">
+<h2>1.3 Tipos de algoritmos y aplicaciones</h2>
+<h3>Definición</h3>
+<p>El aprendizaje computacional tiene cuatro familias (diapositiva 11):</p>
+<ul>
+<li><b>Supervisado:</b> clasificación y regresión.</li>
+<li><b>No supervisado:</b> clustering y asociación.</li>
+<li><b>Semi-supervisado.</b></li>
+<li><b>Por refuerzo:</b> un agente actúa sobre un ambiente y recibe estados y recompensas.</li>
+</ul>
+<figure><img src="imagenes/u1/u1_p11.png" style="width:85%"><figcaption>Tipología del aprendizaje computacional. <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositiva 11.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>La diapositiva 12 ubica cada método de la materia según la tarea que resuelve:</p>
+<table>
+<tr><th>Método</th><th>Clasificación</th><th>Regresión</th><th>Agrupamiento</th></tr>
+<tr><td>Agrupamiento jerárquico</td><td></td><td></td><td>X</td></tr>
+<tr><td>k-means y derivados</td><td></td><td></td><td>X</td></tr>
+<tr><td>k-NN</td><td>X</td><td></td><td></td></tr>
+<tr><td>SVM</td><td>X</td><td>X</td><td></td></tr>
+<tr><td>Redes neuronales</td><td>X</td><td>X</td><td></td></tr>
+<tr><td>Árboles de decisión</td><td>X</td><td>X</td><td></td></tr>
+<tr><td>Métodos probabilísticos</td><td>X</td><td>X</td><td></td></tr>
+</table>
+<h3>Fórmulas clave</h3>
+<p>Este tema no tiene fórmulas.</p>
+<h3>Cuándo se usa</h3>
+<p>La diapositiva 13 lista aplicaciones:</p>
+<ul>
+<li>Lenguaje natural oral y escrito, y bots de soporte.</li>
+<li>Visión por computadora y reconocimiento de imágenes.</li>
+<li>Seguridad de datos y personal, antivirus y detección de intrusos.</li>
+<li>Comercio, detección de fraudes, fidelización y recomendaciones personalizadas.</li>
+<li>Búsqueda en línea, control automático y conducción automática.</li>
+<li>Apoyo a disciplinas científicas como genómica, biología, ingeniería, física y geografía.</li>
+</ul>
+</section>
+
+<section class="tema" id="u1-t4">
+<h2>1.4 Preparación de los datos</h2>
+<h3>Definición</h3>
+<p>La preparación de los datos agrupa cuatro tareas (diapositiva 14):</p>
+<ul>
+<li><b>Limpieza:</b> corrige o elimina ruido y datos no válidos.</li>
+<li><b>Normalización:</b> lleva los datos a un mismo rango.</li>
+<li><b>Discretización:</b> convierte variables continuas en categóricas.</li>
+<li><b>Reducción de la dimensionalidad:</b> permite modelos con juegos de datos reducidos. Se desarrolla en la <a href="#u2">Unidad 2</a>.</li>
+</ul>
+<h3>Intuición</h3>
+<p><b>Limpieza (diapositiva 15).</b> Detecta, elimina o corrige instancias corrompidas o inapropiadas. A nivel de atributo gestiona tres tipos de valores:</p>
+<ul>
+<li>ausentes;</li>
+<li>erróneos;</li>
+<li>inconsistentes.</li>
+</ul>
+<p>Los valores fuera de rango (outliers) son un ejemplo. La integración de datos de varias fuentes es una de las principales causas de incoherencias.</p>
+<p><b>Normalización (diapositiva 16).</b> Lleva los datos a escalas equivalentes para compararlos. Varios métodos quedan sesgados por los atributos con valores más altos. Sin normalizar, esos atributos distorsionan el resultado del modelo.</p>
+<h3>Fórmulas clave</h3>
+<p>Normalización por el máximo:</p>
+<div class="eq">z_i = \frac{x_i}{x_{\max}}</div>
+<p>Normalización por la diferencia (min-max):</p>
+<div class="eq">z_i = \frac{x_i - x_{\min}}{x_{\max} - x_{\min}}</div>
+<p>Normalización basada en la desviación estándar (estandarización). μ es la media y σ el desvío estándar del atributo:</p>
+<div class="eq">z_i = \frac{x_i - \mu}{\sigma}</div>
+<h3>Cuándo se usa</h3>
+<ul>
+<li>La limpieza se aplica siempre antes de modelar.</li>
+<li>La normalización se aplica a métodos sensibles a la escala de los atributos. Los métodos de distancia de las Unidades 2, 3 y 5 entran en este grupo.</li>
+<li>La discretización se usa cuando un método necesita atributos categóricos. El TP2 la aplica para Bayes ingenuo.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1</a> (limpieza, imputación y estandarización), <a href="#tp2-metodo">TP2</a> (winsorización, codificación, estandarización y discretización por cuantiles) y <a href="#tp3-metodo">TP3</a> (valores imposibles, duplicados, nulos y StandardScaler).</p>
+</section>
+
+<section class="tema" id="u1-t5">
+<h2>1.5 Conjuntos de entrenamiento, validación y test</h2>
+<h3>Definición</h3>
+<p>El conjunto de datos se divide en partes con funciones distintas (diapositivas 17 a 19):</p>
+<ul>
+<li><b>Entrenamiento (training):</b> el algoritmo aprende el modelo con estos datos.</li>
+<li><b>Validación (validation):</b> una parte opcional para ajustar el modelo.</li>
+<li><b>Test:</b> datos nuevos para evaluar el modelo.</li>
+</ul>
+<figure class="par"><img src="imagenes/u1/u1_p17.png" style="width:46%"><img src="imagenes/u1/u1_p18.png" style="width:52%"><figcaption>Izquierda: división en training y testing, o en training, validation y testing. Derecha: proporciones de ejemplo (80/10/10, 70/15/15 y 60/20/20). <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositivas 17 y 18.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>El modelo se aprende con los datos de entrenamiento. Después se aplica a datos de test que no vio. Ambos pasan por la misma extracción de atributos (diapositiva 19).</p>
+<figure><img src="imagenes/u1/u1_p19.png" style="width:85%"><figcaption>Flujo: datos crudos de entrenamiento, extracción de atributos, algoritmo de aprendizaje y evaluación. Los datos nuevos de test pasan por el modelo predictivo y generan la predicción. <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositiva 19.</span></figcaption></figure>
+<p>Las particiones suelen ser extracciones aleatorias del conjunto inicial. La técnica depende de la cantidad de datos disponibles (diapositiva 20).</p>
+<p>La elección es un compromiso entre dos objetivos:</p>
+<ul>
+<li><b>Robustez:</b> más datos de entrenamiento dan un modelo más robusto.</li>
+<li><b>Fiabilidad:</b> más datos de validación dan una estimación más fiable del error.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p>Este tema no tiene fórmulas.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa en todo problema supervisado. El test mide la capacidad de generalización del modelo.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2</a> (particiones 80/20 y 70/30 con random_state=63) y <a href="#tp3-metodo">TP3</a> (split 80/20 adicional para la matriz de confusión).</p>
+</section>
+
+<section class="tema" id="u1-t6">
+<h2>1.6 Validación cruzada k-fold</h2>
+<h3>Definición</h3>
+<p>La diapositiva 21 muestra la validación cruzada k-fold solo con una figura. El conjunto se divide en k bloques. En cada iteración un bloque distinto actúa como datos de prueba. Los otros k−1 bloques son datos de entrenamiento. Se hacen k iteraciones.</p>
+<figure><img src="imagenes/u1/u1_p21.png" style="width:70%"><figcaption>Validación cruzada k-fold: en cada iteración cambia el bloque de prueba. <span class="src">Fuente: U1/Mineria_Datos_U1.pdf, diapositiva 21.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>Cada dato se usa una vez como prueba y k−1 veces como entrenamiento. Así el error estimado no depende de una sola partición. La <a href="#u4-t6">Unidad 4</a> desarrolla el tema con más detalle.</p>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> La Unidad 1 no da fórmulas para k-fold.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa para evaluar un modelo con todos los datos y para elegir hiperparámetros.</p>
+<p><b>Repositorios de datos reales (diapositiva 22):</b> OpenML.org, Kaggle.com, PapersWithCode.com, UC Irvine Machine Learning Repository y Amazon AWS datasets.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2</a> (validación cruzada de 5 folds sobre train) y <a href="#tp3-metodo">TP3</a> (StratifiedKFold con k=5).</p>
+</section>
+</section>

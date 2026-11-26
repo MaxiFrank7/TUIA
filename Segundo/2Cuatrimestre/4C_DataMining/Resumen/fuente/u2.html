@@ -1,0 +1,356 @@
+<section class="unidad" id="u2" data-titulo="Unidad 2. Reducción de la dimensionalidad">
+<h1>Unidad 2. Reducción de la dimensionalidad</h1>
+<p class="fuente-unidad">Fuentes: U2/Mineria_Datos_U2.pdf (71 diapositivas) y U2/Práctica/U2_Reducción_de_la_dimensionalidad.ipynb (dataset de estrellas, 240 filas).</p>
+
+<section class="tema" id="u2-t1">
+<h2>2.1 Maldición de la dimensionalidad</h2>
+<h3>Definición</h3>
+<p>En aprendizaje computacional, el número de dimensiones es el número de variables o características (diapositiva 4).</p>
+<p>La maldición de la dimensionalidad aparece cuando hay muchas dimensiones. Se manifiesta de dos maneras:</p>
+<ul>
+<li>La distancia media entre los datos aumenta con el número de dimensiones.</li>
+<li>La variabilidad de la distancia disminuye exponencialmente con el número de dimensiones. Este es el verdadero problema.</li>
+</ul>
+<figure><img src="imagenes/u2/u2_p05.png" style="width:45%"><figcaption>Arriba: la distancia media crece con las dimensiones. Abajo: la variabilidad de las distancias cae en forma exponencial. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 5.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>Con muchas dimensiones, los datos quedan muy dispersos. Lo más probable es que las instancias de entrenamiento estén lejos unas de otras (diapositiva 6).</p>
+<p>Una instancia nueva queda lejos de todas las de entrenamiento. Por eso la predicción se apoya en extrapolaciones grandes y pierde confianza.</p>
+<ul>
+<li>A más dimensiones, mayor riesgo de sobreajuste.</li>
+<li>Agregar datos sirve en teoría. En la práctica, la cantidad necesaria crece en forma exponencial con las dimensiones.</li>
+<li>Ejemplo de la diapositiva 6: con 100 características en [0, 1], se necesitarían más instancias que átomos en el universo observable. Esa cantidad deja las instancias a 0,1 en promedio.</li>
+</ul>
+<p>La diapositiva 3 agrega un dato: un buen modelo de minería de datos dedica alrededor del 75 % del esfuerzo al preprocesado.</p>
+<h3>Reducción frente a selección de variables</h3>
+<ul>
+<li><b>Selección de variables:</b> conserva algunas columnas originales y descarta el resto. Las variables no pierden su significado.</li>
+<li><b>Reducción de dimensionalidad:</b> crea columnas nuevas, por ejemplo «x_reducida1» y «x_reducida2». En el ejemplo de la diapositiva 2 se obtuvieron con PCA.</li>
+</ul>
+<figure><img src="imagenes/u2/u2_p08.png" style="width:75%"><figcaption>Técnicas de reducción de la dimensionalidad. Se dividen en selección de características y reducción. La reducción puede ser lineal (análisis factorial, PCA, discriminante lineal) o no lineal (MDS, Isomap, t-SNE, entre otras). <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 8.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> La unidad no da una fórmula para la maldición de la dimensionalidad.</p>
+<h3>Cuándo se usa</h3>
+<p>El concepto importa en técnicas basadas en distancias (diapositiva 7):</p>
+<ul>
+<li>clustering;</li>
+<li>k vecinos más cercanos (k-NN);</li>
+<li>detección de anomalías por distancia, como Local Outlier Factor.</li>
+</ul>
+<p>Hay dos formas de mitigar el efecto: reducir el número de dimensiones o aumentar la cantidad de datos.</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1</a> (motiva la reducción de dimensionalidad antes del clustering).</p>
+</section>
+
+<section class="tema" id="u2-t2">
+<h2>2.2 Proyección y manifold learning</h2>
+<h3>Definición</h3>
+<p><b>Proyección (diapositiva 9):</b> lleva cada punto de alta dimensión a un subespacio de menor dimensión. Las distancias entre los puntos se preservan en forma aproximada.</p>
+<p><b>Manifold (diapositiva 13):</b> un manifold d-dimensional es parte de un espacio n-dimensional, con d &lt; n. Localmente se parece a un hiperplano d-dimensional.</p>
+<p><b>Manifold learning:</b> agrupa los algoritmos que modelan la variedad donde están las instancias de entrenamiento.</p>
+<h3>Intuición</h3>
+<p>En los problemas reales, los datos no se reparten en forma uniforme (diapositiva 9). Muchas características son casi constantes y otras están muy correlacionadas. Por eso las instancias quedan cerca de un subespacio de dimensión mucho menor.</p>
+<figure><img src="imagenes/u2/u2_p10.png" style="width:72%"><figcaption>Proyección de un conjunto 3D sobre un plano. Los ejes z1 y z2 son las nuevas características. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 10.</span></figcaption></figure>
+<p>La proyección no siempre sirve. El ejemplo clásico es el rollo suizo, un manifold 2D enrollado en 3D (d = 2, n = 3). Si se proyecta sobre un plano, se aplastan capas distintas. Lo que se busca es desenrollarlo (diapositivas 11 y 12).</p>
+<figure><img src="imagenes/u2/u2_p12.png" style="width:40%"><figcaption>Arriba: proyectar el rollo suizo aplasta sus capas. Abajo: desenrollarlo da el conjunto 2D buscado. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 12.</span></figcaption></figure>
+<p>Manifold learning se apoya en la <b>hipótesis de la variedad</b>. La hipótesis dice que la mayoría de los conjuntos reales de alta dimensión están cerca de una variedad de dimensión mucho menor. Se observa a menudo en forma empírica.</p>
+<p>Suele venir con un supuesto implícito: la tarea será más simple en la variedad de menor dimensión. La diapositiva 14 muestra que esto no siempre se cumple: en un rollo suizo con dos clases hay un caso fácil y otro difícil.</p>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> El tema no tiene fórmulas.</p>
+<h3>Cuándo se usa</h3>
+<ul>
+<li><b>Proyección:</b> cuando los datos están cerca de un subespacio plano. PCA es el ejemplo.</li>
+<li><b>Manifold learning:</b> cuando el subespacio se curva o se enrolla. Isomap, t-SNE y UMAP son los ejemplos.</li>
+</ul>
+</section>
+
+<section class="tema" id="u2-t3">
+<h2>2.3 Análisis de componentes principales (PCA)</h2>
+<h3>Definición</h3>
+<p>PCA busca las combinaciones lineales de las variables originales que maximizan la varianza (diapositiva 16). Los <b>componentes principales</b> son las direcciones donde la varianza es máxima. En esas direcciones los datos están más separados entre sí.</p>
+<p>Usa factorización matricial (diapositiva 15). Pertenece al aprendizaje no supervisado.</p>
+<p>Sus finalidades son cuatro (diapositiva 18):</p>
+<ul>
+<li>hallar variables latentes;</li>
+<li>reducir la dimensión;</li>
+<li>eliminar redundancia;</li>
+<li>representar gráficamente información multidimensional.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Se centran los ejes en la media de los datos (diapositiva 20).</p>
+<ul>
+<li>La primera componente z1 sigue la dirección de máxima varianza de las proyecciones.</li>
+<li>La segunda componente z2 también pasa por el origen y es perpendicular a z1. Maximiza la varianza que queda.</li>
+</ul>
+<p>z1 y z2 forman el plano que mejor representa los datos en menor dimensión. PCA «condensa» muchas variables en pocas componentes. Igual necesita las variables originales para calcularlas (diapositiva 15).</p>
+<figure><img src="imagenes/u2/u2_p17.png" style="width:42%"><figcaption>Intuición de PCA: V1 sigue la dirección de máxima varianza y V2 es perpendicular. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 17.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><b>Matriz de varianzas-covarianzas empírica (diapositiva 19).</b> Se calcula sobre la matriz de datos centrada X, de n filas y p columnas:</p>
+<div class="eq">S_{i,j} = \frac{1}{n}\sum_{\ell=1}^{n}(x_{\ell i}-\bar{x}_i)(x_{\ell j}-\bar{x}_j)</div>
+<p>La diagonal de S tiene las varianzas Var(X<sub>j</sub>). Fuera de la diagonal están las covarianzas Cov(X<sub>i</sub>, X<sub>j</sub>).</p>
+<p><b>Primera componente (diapositiva 21).</b> Es una combinación lineal de las columnas. Los pesos forman el autovector a<sub>1</sub>:</p>
+<div class="eq">Y_1 = \sum_{j=1}^{p} a_{j1}X_j = \mathbf{X}a_1 \qquad a_1 = (a_{11}, a_{21}, \ldots, a_{p1})'</div>
+<p>Se elige a<sub>1</sub> para maximizar Var(Y<sub>1</sub>). La restricción es <span class="ieq">a_1'a_1 = 1</span>.</p>
+<p><b>Segunda componente (diapositiva 22).</b> Maximiza Var(Y<sub>2</sub>) con dos restricciones: <span class="ieq">a_2'a_2 = 1</span> y ortogonalidad, <span class="ieq">a_2'a_1 = 0</span>.</p>
+<div class="eq">Y_2 = \sum_{j=1}^{p} a_{j2}X_j = \mathbf{X}a_2</div>
+<p><b>Propiedades (diapositiva 23).</b> La varianza de cada componente es su autovalor. Las componentes se ordenan de mayor a menor varianza y no están correlacionadas:</p>
+<div class="eq">\mathrm{Var}(Y_v) = a_v'\,S\,a_v = \lambda_v \qquad \lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_p</div>
+<div class="eq">\mathrm{Cov}(Y_i, Y_j) = a_i'\,S\,a_j = a_i'\lambda_j a_j = 0</div>
+<p><b>Número de componentes distintas (diapositiva 26):</b> con n observaciones y p variables hay <span class="ieq">\min(n-1, p)</span> componentes.</p>
+<figure class="par"><img src="imagenes/u2/u2_p21.png" style="width:48%"><img src="imagenes/u2/u2_p24.png" style="width:42%"><figcaption>Izquierda: construcción de la primera componente como combinación de las columnas. Derecha: los scores Y son las coordenadas de cada observación en el espacio de las componentes. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositivas 21 y 24.</span></figcaption></figure>
+<h3>Consideraciones importantes (diapositiva 25)</h3>
+<ul>
+<li><b>Escalado:</b> hay que estandarizar a media 0 y desvío 1. La varianza se mide en la escala al cuadrado. Sin estandarizar, dominan las variables de mayor escala.</li>
+<li><b>Reproducibilidad:</b> PCA da siempre las mismas componentes con cualquier software. Solo puede cambiar el signo de los autovectores.</li>
+<li><b>Outliers:</b> PCA es muy sensible a los outliers porque trabaja con varianzas. En varias dimensiones cuesta detectarlos. Ejemplo: 2 m de altura y 50 kg no son atípicos por separado, pero juntos sí. La distancia de Mahalanobis ayuda a encontrarlos.</li>
+</ul>
+<h3>Cuántas componentes elegir</h3>
+<p>La diapositiva 26 dice que no hay un método objetivo. Depende del analista y del problema.</p>
+<ul>
+<li>Para visualizar, se suelen tomar las tres primeras componentes. Deben explicar suficiente variabilidad.</li>
+<li>Para un porcentaje mínimo de varianza o un análisis supervisado, se usa validación cruzada.</li>
+</ul>
+<p>El notebook de práctica (celda 91) propone tres criterios. Alcanza con aplicar uno:</p>
+<ol>
+<li><b>Proporción de varianza acumulada:</b> llegar a un 75–80 % aproximadamente.</li>
+<li><b>Criterio de Kaiser:</b> retener los autovalores mayores que 1.</li>
+<li><b>Gráfico del codo (scree):</b> cortar donde la curva se quiebra.</li>
+</ol>
+<p class="nota"><b>Nota de contradicción.</b> El notebook de U2 da dos umbrales distintos para Kaiser. La celda 91 dice «eigenvalues &gt; 1». La celda 98 aplica «eigenvalues ≥ 10 % (0,1)» sobre la proporción de varianza explicada. El PDF de U2 no menciona el criterio de Kaiser.</p>
+<figure class="par"><img src="imagenes/u2/u2_nb_c94.png" style="width:52%"><img src="imagenes/u2/u2_nb_c101.png" style="width:38%"><figcaption>Dataset de estrellas. Izquierda: varianza explicada (0,60; 0,24; 0,09; 0,07) y acumulada. Derecha: gráfico del codo con quiebre entre la segunda y la tercera componente. El notebook elige 2 componentes, con 84 % acumulado. <span class="src">Fuente: U2/Práctica/U2_Reducción_de_la_dimensionalidad.ipynb, celdas 94 y 101.</span></figcaption></figure>
+<p><b>Ejemplo de la cátedra (diapositivas 27 a 32).</b></p>
+<ul>
+<li>Dataset de trigo: 210 granos de tres variedades (Kama, Rosa y Canadian), con 7 atributos geométricos.</li>
+<li>Pasos: StandardScaler, luego <code>PCA(n_components=3)</code>. La forma pasa de (210, 7) a (210, 3).</li>
+<li>Resultado: <code>explained_variance_</code> = [5,055; 1,203; 0,681].</li>
+</ul>
+<figure><img src="imagenes/u2/u2_p32.png" style="width:42%"><figcaption>PCA en 2D del dataset de trigo, coloreado por variedad. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 32.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa antes de otras técnicas como regresión o clustering (diapositiva 15). PCA sirve para tres fines (diapositiva 70):</p>
+<ul>
+<li>reducir la dimensionalidad;</li>
+<li>seleccionar características;</li>
+<li>reducir ruido.</li>
+</ul>
+<p>Es lineal. No detecta variedades curvas, como el rollo suizo.</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, punto 2</a>. El TP usa varianza acumulada, Kaiser y codo, y grafica las componentes por especie.</p>
+</section>
+
+<section class="tema" id="u2-t4">
+<h2>2.4 Escalado multidimensional (MDS)</h2>
+<h3>Definición</h3>
+<p>MDS representa una matriz de disimilaridades en un número dado de dimensiones (diapositiva 33). Para reducir dimensionalidad, primero calcula las disimilaridades en el espacio original. Después las representa en un espacio menor.</p>
+<h3>Intuición</h3>
+<p>Busca puntos z<sub>i</sub> en el espacio de llegada. Sus distancias euclídeas deben parecerse lo más posible a las disimilaridades originales d(x<sub>i</sub>, x<sub>j</sub>).</p>
+<h3>Fórmulas clave</h3>
+<p>Una función de costo posible es:</p>
+<div class="eq">C = \sum_{i,j}\left(d(x_i, x_j) - \|z_i - z_j\|\right)^2</div>
+<p>Se optimiza por <b>descenso del gradiente</b>. Este algoritmo busca un mínimo local de una función diferenciable. Mueve el punto candidato en sentido contrario al gradiente, en proporción a su magnitud. Repite hasta converger o hasta un número fijo de iteraciones.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando se tiene, o se puede calcular, una matriz de disimilaridades. Es además el último paso de ISOMAP, como se ve en el tema siguiente.</p>
+</section>
+
+<section class="tema" id="u2-t5">
+<h2>2.5 ISOMAP</h2>
+<h3>Definición</h3>
+<p>ISOMAP busca un espacio reducido que mantenga las <b>distancias geodésicas</b> entre todos los puntos (diapositiva 34). La distancia geodésica es el camino más corto entre dos puntos sin salir de la superficie.</p>
+<p>Es un método <b>no paramétrico</b>. No da un mapeo directo al espacio reducido. Para datos nuevos hay que repetir todo el proceso.</p>
+<figure><img src="imagenes/u2/u2_p34.png" style="width:40%"><figcaption>Distancia euclídea frente a distancia geodésica sobre una superficie curva. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 34.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>La distancia euclídea atraviesa la variedad. Por eso puede unir puntos que sobre la superficie están lejos. La geodésica recorre la superficie y captura la distribución real.</p>
+<p>ISOMAP aproxima la geodésica con caminos dentro de un grafo de vecinos. Después «endereza» esas distancias con MDS (diapositiva 35).</p>
+<p><b>Algoritmo (diapositivas 36 y 37).</b> Las entradas son X ⊂ ℝ<sup>d</sup>, el número de vecinos k y la dimensión de salida m.</p>
+<ol>
+<li><b>Grafo de vecindad:</b> une cada x<sub>i</sub> con sus k vecinos más cercanos. Cada arista pesa la distancia euclídea.</li>
+<li><b>Distancias geodésicas:</b> D[i,j] es la distancia euclídea si i y j son vecinos, e ∞ si no lo son. Floyd-Warshall o Dijkstra dan los caminos más cortos.</li>
+<li><b>MDS clásico</b> sobre D: ubica los puntos en m dimensiones y preserva esas distancias.</li>
+</ol>
+<figure><img src="imagenes/u2/u2_p35.png" style="width:70%"><figcaption>Pasos de ISOMAP sobre el rollo suizo: grafo de vecinos, camino geodésico y representación desenrollada. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 35 (Tenenbaum, Silva y Langford, 2000).</span></figcaption></figure>
+<p><b>Detalles prácticos (diapositivas 38 y 41).</b></p>
+<ul>
+<li>Los árboles k-d aceleran la búsqueda de vecinos.</li>
+<li>Si el grafo queda desconectado, se trabaja cada componente por separado.</li>
+<li>Un k chico puede desconectar el grafo.</li>
+<li>Un k grande crea «atajos» que no respetan el manifold.</li>
+<li>Conviene normalizar antes de aplicar ISOMAP.</li>
+<li>La calidad se evalúa comparando distancias originales y reducidas.</li>
+</ul>
+<p>Variantes: ISOMAP con puntos de referencia, ISOMAP conformal y L-ISOMAP.</p>
+<h3>Fórmulas clave</h3>
+<p>Complejidad computacional (diapositiva 39):</p>
+<table>
+<tr><th>Paso</th><th>Costo</th></tr>
+<tr><td>Grafo de vecindad con árboles</td><td>O(n² log n)</td></tr>
+<tr><td>Distancias geodésicas con Floyd-Warshall</td><td>O(n³)</td></tr>
+<tr><td>MDS clásico</td><td>O(n³)</td></tr>
+</table>
+<p class="nota"><b>Nota.</b> Para el camino mínimo, la diapositiva 37 nombra Floyd-Warshall o Dijkstra. La diapositiva 43 nombra Dijkstra o Ford.</p>
+<h3>Ventajas y limitaciones (diapositivas 39 y 40)</h3>
+<ul>
+<li><b>Ventajas:</b>
+<ul>
+<li>Captura relaciones no lineales que PCA pierde.</li>
+<li>Preserva la estructura global.</li>
+<li>Revela estructuras ocultas.</li>
+</ul></li>
+<li><b>Limitaciones:</b>
+<ul>
+<li>Es sensible al ruido.</li>
+<li>Es costoso con datos grandes.</li>
+<li>Asume un único manifold conectado.</li>
+<li>No permite medir cuánta información retiene con un error de reconstrucción.</li>
+<li>Tiene inestabilidad topológica: puede crear conexiones erróneas en el grafo.</li>
+<li>Le afectan los huecos en la variedad y las variedades no convexas.</li>
+</ul></li>
+<li><b>Interpretación:</b> los ejes reducidos no tienen significado directo, a diferencia de PCA.</li>
+</ul>
+<figure><img src="imagenes/u2/u2_p42.png" style="width:72%"><figcaption>ISOMAP frente a PCA en el rollo suizo. ISOMAP lo desenrolla y PCA, por ser lineal, no puede hacerlo. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 42.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando se sospecha una estructura no lineal de menor dimensión (diapositiva 43). Ejemplo: una imagen de una cara tiene miles de píxeles, pero varía en pocas dimensiones (pose, expresión, identidad).</p>
+<p>Aplicaciones:</p>
+<ul>
+<li>visualización;</li>
+<li>reconocimiento de patrones en imágenes y voz;</li>
+<li>datos biomédicos;</li>
+<li>procesamiento de lenguaje natural.</li>
+</ul>
+<p>El ejemplo en Python usa <code>Isomap(n_neighbors=6, n_components=2)</code> sobre el trigo estandarizado (diapositiva 44).</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, punto 3</a>. El TP varía n_neighbors y n_components, y se queda con n_neighbors=15.</p>
+</section>
+
+<section class="tema" id="u2-t6">
+<h2>2.6 t-SNE</h2>
+<h3>Definición</h3>
+<p>t-SNE (t-distributed Stochastic Neighbor Embedding) es una técnica no lineal y no supervisada (diapositiva 46). Se usa sobre todo para explorar y visualizar datos de alta dimensión.</p>
+<p>Su origen tiene dos pasos. Hinton y colaboradores publicaron SNE en 2002. Van der Maaten y Hinton lo modificaron en 2008 y lo llamaron t-SNE.</p>
+<p>Tiene cuatro objetivos:</p>
+<ul>
+<li>preservar la estructura local;</li>
+<li>adaptarse a formas no lineales;</li>
+<li>visualizar clusters;</li>
+<li>equilibrar la estructura local y la global.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Los puntos similares en alta dimensión deben quedar cerca en baja dimensión. La similitud se expresa con probabilidades.</p>
+<p>Sobre cada punto x<sub>i</sub> se centra una gaussiana y se mide la densidad de los demás puntos (diapositiva 49). La perplejidad controla el tamaño de ese «círculo» y, en la práctica, el número de vecinos.</p>
+<p>En baja dimensión se usa una t-Student con un grado de libertad (Cauchy). Sus colas son más pesadas que las de la normal. Así modela mejor los puntos muy separados (diapositiva 50).</p>
+<p><b>Algoritmo (diapositiva 47).</b> Las entradas son X, la dimensión de salida (2 o 3), la perplejidad, la tasa de aprendizaje y las iteraciones.</p>
+<ol>
+<li>Calcular las probabilidades en alta dimensión.</li>
+<li>Inicializar al azar los puntos y<sub>i</sub>, con distribución normal o uniforme.</li>
+<li>Calcular las probabilidades en baja dimensión.</li>
+<li>Optimizar.</li>
+<li>Iterar los pasos 3 y 4 hasta converger o hasta un número fijo de iteraciones.</li>
+</ol>
+<h3>Fórmulas clave</h3>
+<p>Probabilidad condicional en alta dimensión (diapositiva 48). σ<sub>i</sub> se ajusta en cada punto para lograr la perplejidad deseada:</p>
+<div class="eq">p(j|i) = \frac{\exp\left(-\|x_i - x_j\|^2 / 2\sigma_i^2\right)}{\sum_{k\neq i}\exp\left(-\|x_i - x_k\|^2 / 2\sigma_i^2\right)} \qquad P_{ij} = \frac{p(j|i) + p(i|j)}{2n}</div>
+<p>Probabilidad en baja dimensión con t-Student (diapositiva 50):</p>
+<div class="eq">q_{ij} = \frac{\left(1 + \|y_i - y_j\|^2\right)^{-1}}{\sum_{k\neq l}\left(1 + \|y_k - y_l\|^2\right)^{-1}}</div>
+<p>Costo: divergencia de Kullback-Leibler entre P y Q. Se minimiza con descenso de gradiente, con tasa de aprendizaje η (diapositiva 51):</p>
+<div class="eq">KL(P\|Q) = \sum_i\sum_j p_{ij}\log\frac{p_{ij}}{q_{ij}} \qquad y_i \leftarrow y_i - \eta\,\frac{\partial C}{\partial y_i}</div>
+<p><b>Trucos y variantes (diapositiva 52).</b></p>
+<ul>
+<li><b>Early exaggeration:</b> en las primeras iteraciones multiplica p<sub>ij</sub> por un factor de 4 a 12 para formar clusters.</li>
+<li><b>Momentum:</b> acelera la convergencia.</li>
+<li><b>Variantes:</b> Barnes-Hut (O(n log n)), FIt-SNE y Multiscale t-SNE.</li>
+</ul>
+<p><b>Complejidad (diapositiva 53).</b> La versión estándar cuesta O(n²) por iteración. Barnes-Hut cuesta O(n log n). Se suelen hacer unas 1000 iteraciones.</p>
+<h3>Hiperparámetros y lectura del gráfico</h3>
+<ul>
+<li><b>Perplejidad (diapositiva 54):</b> es una medida suave del número efectivo de vecinos. Los valores típicos van de 5 a 50.
+<ul>
+<li>Con 2 dominan las variaciones locales.</li>
+<li>Con 100 los clusters se fusionan.</li>
+<li>Debe ser menor que el número de puntos.</li>
+</ul></li>
+<li><b>Iteraciones (diapositiva 55):</b> no hay un número fijo que garantice estabilidad. Las formas «pellizcadas» indican que el proceso se cortó antes de tiempo.</li>
+<li><b>Tamaño de los clusters (diapositiva 56):</b> t-SNE agranda los clusters densos y achica los dispersos. Por eso no se pueden leer tamaños relativos en el gráfico.</li>
+<li><b>Interpretación (diapositiva 53):</b>
+<ul>
+<li>Los ejes no tienen significado.</li>
+<li>Las distancias entre clusters pueden no reflejar el espacio original.</li>
+<li>Conviene ejecutarlo varias veces.</li>
+</ul></li>
+</ul>
+<figure><img src="imagenes/u2/u2_p54.png" style="width:90%"><figcaption>Efecto de la perplejidad (2, 5, 30, 50 y 100) sobre el mismo conjunto. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 54.</span></figcaption></figure>
+<figure><img src="imagenes/u2/u2_p56.png" style="width:90%"><figcaption>Dos clusters con densidades distintas aparecen del mismo tamaño en t-SNE. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 56.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa para visualizar y explorar datos (diapositiva 57). Hay que seguir cuatro recomendaciones:</p>
+<ul>
+<li>probar varias perplejidades;</li>
+<li>normalizar o estandarizar antes;</li>
+<li>ejecutarlo varias veces;</li>
+<li>evaluarlo en forma visual y con conocimiento del dominio, porque no hay una métrica única.</li>
+</ul>
+<p>Aplicaciones: datos genómicos, imágenes, redes sociales y embeddings de palabras.</p>
+<p>El ejemplo de Python usa <code>TSNE(n_components=2, perplexity=40, n_iter=300)</code> sobre el trigo (diapositiva 58). La divergencia KL final fue 0,289.</p>
+<p class="aplica">Se aplica en: <a href="#tp1-metodo">TP1, punto 4</a>. El TP varía iteraciones, componentes y perplejidad. Elige perplexity=30, max_iter=1000 y 2 componentes.</p>
+</section>
+
+<section class="tema" id="u2-t7">
+<h2>2.7 UMAP</h2>
+<h3>Definición</h3>
+<p>UMAP (Uniform Manifold Approximation and Projection) construye una representación de baja dimensión (diapositiva 60). Esa representación preserva la estructura global y la local.</p>
+<p>Combina teoría de manifolds, topología y aprendizaje automático. Primero arma un grafo con la topología de los datos. Después lo incrusta en baja dimensión con descenso de gradiente estocástico.</p>
+<h3>Intuición</h3>
+<p>Es parecido a t-SNE: grafo de vecinos, probabilidades en alta y en baja dimensión, y optimización. Escala mejor con conjuntos grandes (diapositiva 69).</p>
+<p><b>Algoritmo (diapositivas 61 a 63).</b> Los parámetros son distancia mínima, métrica, número de vecinos, número de épocas y semilla.</p>
+<ol>
+<li><b>Grafo de vecinos:</b> para cada punto se buscan sus k vecinos y se calcula la distancia al vecino más lejano, ρ. Cada punto se conecta con sus k vecinos en un grafo dirigido.</li>
+<li><b>Representación topológica difusa:</b> se calcula la probabilidad de conexión p. El grafo se simetriza con el máximo de ambas direcciones.</li>
+<li><b>Complejo simplicial de baja dimensión:</b> se inicializan los puntos al azar y se calcula q.</li>
+<li><b>Optimización:</b> se minimiza una función de costo, en general la entropía cruzada H, con descenso de gradiente estocástico.</li>
+<li><b>Iteración:</b> se repite por un número fijo de épocas o hasta converger.</li>
+</ol>
+<h3>Fórmulas clave</h3>
+<p>Probabilidad en alta dimensión. d(x, y) es la distancia y σ un factor de escala local:</p>
+<div class="eq">p = e^{-\left(d(x,y) - \rho\right)/\sigma}</div>
+<p>Probabilidad en baja dimensión. a y b son hiperparámetros:</p>
+<div class="eq">q = \left(1 + a\,\|x - y\|^{2b}\right)^{-1}</div>
+<p>Complejidad: O(n log n) (diapositiva 64).</p>
+<h3>Interpretación (diapositivas 64 a 66)</h3>
+<ul>
+<li>Los clusters indican datos similares en el espacio original.</li>
+<li>Las distancias absolutas no siempre se corresponden con las originales.</li>
+<li>Las curvas o espirales sugieren relaciones no lineales.</li>
+<li>Los continuos sugieren transiciones graduales.</li>
+<li>Los puntos aislados pueden ser outliers.</li>
+<li>Los resultados varían entre ejecuciones. Hay que confiar en las estructuras que se repiten.</li>
+<li>UMAP sirve para explorar. Los patrones deben validarse con análisis estadístico y conocimiento del dominio.</li>
+</ul>
+<figure><img src="imagenes/u2/u2_p67.png" style="width:45%"><figcaption>UMAP en 2D del dataset de trigo. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 67.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Tiene tres usos:</p>
+<ul>
+<li>visualizar datos de alta dimensión;</li>
+<li>reducir dimensionalidad como paso previo;</li>
+<li>analizar datos single-cell RNA-seq en biología.</li>
+</ul>
+<p>Ningún TP usa UMAP.</p>
+</section>
+
+<section class="tema" id="u2-t8">
+<h2>2.8 Comparación entre PCA, ISOMAP, t-SNE y UMAP</h2>
+<h3>Definición</h3>
+<p>Las diapositivas 69 y 70 comparan los métodos en seis ejes:</p>
+<table>
+<tr><th>Eje</th><th>PCA</th><th>t-SNE y UMAP</th></tr>
+<tr><td>Tipo</td><td>Lineal. Busca ejes ortogonales de máxima varianza.</td><td>No lineales.</td></tr>
+<tr><td>Estructura</td><td>Preserva la estructura global y las tendencias generales.</td><td>Destacan en la estructura local y revelan grupos.</td></tr>
+<tr><td>Costo</td><td>Eficiente: usa álgebra lineal.</td><td>Más costosos. UMAP escala mejor que t-SNE.</td></tr>
+<tr><td>Interpretación</td><td>Las componentes son combinaciones lineales de las variables.</td><td>Las incrustaciones no se interpretan en términos de las variables.</td></tr>
+<tr><td>Uso típico</td><td>Reducción, selección de características, ruido y preprocesamiento.</td><td>Visualización, EDA, patrones y anomalías.</td></tr>
+<tr><td>Parámetros</td><td>Casi solo el número de componentes.</td><td>t-SNE: perplejidad, tasa e iteraciones. UMAP: n_neighbors, min_dist y metric.</td></tr>
+</table>
+<h3>Intuición</h3>
+<p>ISOMAP queda en un lugar intermedio. Es no lineal como t-SNE y UMAP, pero preserva la estructura global, como PCA (diapositiva 40).</p>
+<figure><img src="imagenes/u2/u2_p71.png" style="width:55%"><figcaption>Comparación de métodos sobre el dataset MNIST: PCA, LLE, MLLE, Isomap, MDS, Spectral Embedding, t-SNE, UMAP, TriMap, MDE y Autoencoder. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 71.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>No hay fórmulas nuevas. Ver los temas 2.3 a 2.7.</p>
+<h3>Cuándo se usa</h3>
+<ul>
+<li>PCA: para reducir dimensiones antes de otro modelo, cuando importa interpretar.</li>
+<li>t-SNE, UMAP o ISOMAP: para ver grupos y estructuras no lineales.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp1-conclusiones">TP1, conclusiones</a> (compara PCA, Isomap y t-SNE sobre los pingüinos).</p>
+</section>
+</section>

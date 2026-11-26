@@ -1,0 +1,182 @@
+<section class="tp" id="tp2" data-titulo="TP2. Árboles de decisión, Bayes ingenuo y k-NN">
+<h1>TP2. Árboles de decisión, Bayes ingenuo y k-NN</h1>
+<p class="fuente-unidad">Fuentes: TPs/TP2/TP2.pdf (consigna) y TPs/TP_MD_Frank_Winter/TP2/TP2_MD_Frank_Winter.ipynb (resolución, 71 celdas). Todas las particiones y todos los modelos usan random_state = 63.</p>
+
+<section class="tpsec" id="tp2-consigna">
+<h2>Consigna y objetivo</h2>
+<p>El objetivo es integrar las Unidades 4 y 5 en dos problemas reales.</p>
+<p><b>Parte A, regresión (1000_Companies.csv). Objetivo: Profit.</b></p>
+<ol>
+<li>EDA, limpieza, codificación y estandarización. Particiones 80/20 y 70/30.</li>
+<li>DecisionTreeRegressor con al menos 3 valores de max_depth, min_samples_leaf y min_samples_split. Justificar el mejor modelo, graficar el árbol y reportar MAE, MSE y RMSE en ambos test.</li>
+</ol>
+<p><b>Parte B, clasificación (drugType.csv). Objetivo: Droga.</b></p>
+<ol start="3">
+<li>EDA, análisis del desbalance y particiones 80/20 y 70/30 estratificadas.</li>
+<li>DecisionTreeClassifier con la misma grilla. Graficar antes y después de la post-poda con ccp_alpha y justificar el alpha elegido.</li>
+<li>Bayes ingenuo: discretizar por cuantiles (equal-frequency) con al menos 3 y 5 intervalos, y aplicar CategoricalNB o MultinomialNB. Como alternativa, comparar con GaussianNB.</li>
+<li>k-NN con al menos 5 valores de k (1, 3, 5, 7, 9) y métricas euclidean y manhattan.</li>
+<li>Tabla comparativa de los tres modelos. Elegir el más adecuado según métricas e interpretabilidad.</li>
+</ol>
+<p>Las actividades 4 a 7 reportan Precision y Recall macro, Accuracy y matriz de confusión. El informe va en .ipynb, con 3 o 4 gráficos por actividad como máximo.</p>
+</section>
+
+<section class="tpsec" id="tp2-datos">
+<h2>Datos usados</h2>
+<table>
+<tr><th>Dataset</th><th>Tamaño</th><th>Variables</th><th>Particularidades</th></tr>
+<tr><td>1000_Companies.csv</td><td>1000 × 5</td><td>RyD_Spend, Administration, MarketingSpend, State (California, Florida, New York) y Profit</td><td>Sin nulos. 1 fila duplicada (335 y 755). 3 filas con Profit anómalo (997 a 999). Ceros en RyD_Spend (2) y MarketingSpend (3).</td></tr>
+<tr><td>drugType.csv</td><td>200 × 6</td><td>Edad, Sexo, BP (Bajo, Normal, Alto), Colesterol (Normal, Alto), Na_a_K y Droga (A, B, C, X, Y)</td><td>Sin nulos ni duplicados. Desbalance: DrogaY 91, X 54, A 23, B 16 y C 16. La mayoritaria es 5,69 veces la minoritaria.</td></tr>
+</table>
+<figure class="par"><img src="imagenes/tp2/tp2_c15_0.png" style="width:44%"><img src="imagenes/tp2/tp2_c37_0.png" style="width:40%"><figcaption>Izquierda: Profit frente a RyD_Spend con las 3 filas anómalas en rojo. Derecha: distribución de clases de Droga. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celdas 15 y 37 (Figuras 4 y 8).</span></figcaption></figure>
+</section>
+
+<section class="tpsec" id="tp2-metodo">
+<h2>Método y decisiones</h2>
+<h3>Parte A. Preparación (actividad 1)</h3>
+<table>
+<tr><th>Decisión</th><th>Justificación en el notebook</th></tr>
+<tr><td>Eliminar las 3 filas anómalas de Profit (413956, 333962 y 476485).</td><td>No siguen la relación casi lineal con RyD_Spend (Figura 4). Son los únicos atípicos de Profit por IQR.</td></tr>
+<tr><td>Conservar los 19 atípicos restantes de Administration.</td><td>Su Profit (35673 a 191792) sigue la relación del resto.</td></tr>
+<tr><td>Conservar los ceros.</td><td>Son gastos posibles.</td></tr>
+<tr><td>Eliminar la fila duplicada.</td><td>Si una copia queda en train y otra en test, el test incluye un ejemplo ya visto.</td></tr>
+<tr><td>Codificar State con OneHotEncoder.</td><td>Sus categorías no tienen orden. Un código 0, 1, 2 impondría uno.</td></tr>
+<tr><td>Estandarizar las numéricas con StandardScaler, ajustado solo con train.</td><td>Lo pide la consigna, aunque el árbol no lo necesita. Ajustar con todo produciría fuga de datos.</td></tr>
+</table>
+<p>Quedan 996 filas. La correlación de Profit con RyD_Spend sube de 0,945 a 0,999. Las particiones son: 80/20 con 796 de train y 200 de test, y 70/30 con 697 y 299.</p>
+<h3>Parte A. Árbol de regresión (actividad 2)</h3>
+<ul>
+<li><b>Grilla:</b> max_depth ∈ {3, 5, 10}, min_samples_split ∈ {2, 5, 10} y min_samples_leaf ∈ {1, 5, 10}. Son 27 combinaciones.</li>
+<li><b>Selección:</b> validación cruzada de 5 folds sobre train, con el RMSE como criterio. El test no interviene.</li>
+<li><b>Mejor configuración en ambas particiones:</b> max_depth = 10, min_samples_leaf = 5 y min_samples_split = 2. El RMSE de CV es 1824 (80/20) y 2167 (70/30). La profundidad real es 8, con 130 y 106 hojas.</li>
+<li><b>Empate:</b> hay 3 configuraciones empatadas. Con min_samples_leaf = 5, un nodo necesita al menos 10 observaciones para dividirse. Por eso min_samples_split = 2, 5 y 10 dan el mismo árbol.</li>
+<li><b>Lectura de la grilla:</b> max_depth = 3 subajusta. Con min_samples_leaf = 1 el árbol se ajusta al ruido (RMSE 2195 a 2373). Con min_samples_leaf = 10 el RMSE sube (2056).</li>
+</ul>
+<h3>Parte B. Preparación (actividad 3)</h3>
+<ul>
+<li>Split estratificado: 80/20 con 160 y 40 filas, y 70/30 con 140 y 60. El EDA se hace solo con el train del 80/20.</li>
+<li>Por el desbalance, se usan métricas macro. Para elegir hiperparámetros se usa F1 macro. Responder siempre DrogaY daría accuracy 0,455.</li>
+<li>Sexo, BP y Colesterol se codifican con OrdinalEncoder y orden natural explícito.</li>
+<li>Na_a_K tiene 6 atípicos, todos de DrogaY. No se eliminan.</li>
+<li>Para GaussianNB y k-NN se winsorizan (límite IQR, fold 1,5) y se estandarizan, ajustando solo con train.</li>
+<li>El árbol usa Edad y Na_a_K en escala original, para que sus umbrales se lean directo.</li>
+</ul>
+<h3>Parte B. Árbol de clasificación y poda (actividad 4)</h3>
+<ul>
+<li><b>Grilla:</b> max_depth ∈ {2, 3, 4, 5, None}, min_samples_leaf ∈ {1, 2, 5} y min_samples_split ∈ {2, 5, 10}. Son 45 combinaciones, con CV de 5 folds y F1 macro.</li>
+<li><b>Resultado:</b> 27 configuraciones empatan (F1 0,977 en el 80/20 y 0,965 en el 70/30). GridSearchCV devuelve la primera: max_depth = 4, min_samples_leaf = 1 y min_samples_split = 2, con 6 hojas. Es la más simple.</li>
+<li><b>Profundidad:</b> con 2 el F1 llega a 0,52 y con 3 a 0,79. Hacen falta al menos 4 niveles para 5 clases.</li>
+<li><b>ccp_alpha = 0:</b> se evaluaron con CV los alphas de la secuencia de poda. Todo alpha mayor que 0 baja el F1. En el 80/20, 0,0624 da 0,839 con 4 hojas. Con 4 hojas el árbol no puede predecir las 5 clases. Por eso el árbol antes y después de podar es el mismo.</li>
+</ul>
+<h3>Parte B. Bayes ingenuo (actividad 5)</h3>
+<ul>
+<li>Se usó KBinsDiscretizer por cuantiles con 3 y 5 intervalos, one-hot y MultinomialNB. La alternativa fue GaussianNB sobre datos estandarizados.</li>
+<li>Se elige por F1 macro de CV en train, sin mirar el test. GaussianNB gana en ambas particiones (0,813 frente a 0,811 en el 80/20, y 0,843 frente a 0,766 en el 70/30).</li>
+<li>Los 5 intervalos superan a los 3 (F1 0,811 frente a 0,691).</li>
+<li>El intervalo de Na_a_K de 12,8 a 16,1 mezcla DrogaY con otras clases. El corte del árbol (14,829) no existe en esa discretización.</li>
+</ul>
+<h3>Parte B. k-NN (actividad 6)</h3>
+<ul>
+<li>Grilla: n_neighbors ∈ {1, 3, 5, 7, 9} y metric ∈ {euclidean, manhattan}. Se usa CV con F1 macro sobre datos estandarizados.</li>
+<li>El k máximo (9) queda por debajo del tamaño de la clase más chica en train (13 y 11 casos).</li>
+<li>Mejor configuración: euclidean con k = 1 en el 80/20 (F1 0,862) y manhattan con k = 9 en el 70/30 (0,818). Ninguna métrica es claramente mejor y k depende de la partición.</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp2-resultados">
+<h2>Resultados y gráficos principales</h2>
+<p><b>Regresión en test (celda 25):</b></p>
+<table>
+<tr><th>Partición</th><th>MAE</th><th>MSE</th><th>RMSE</th></tr>
+<tr><td>80/20</td><td>1098,9</td><td>12 222 722,2</td><td>3496,1</td></tr>
+<tr><td>70/30</td><td>942,6</td><td>8 579 615,4</td><td>2929,1</td></tr>
+</table>
+<p>El MAE equivale a cerca del 1 % de la mediana de Profit. Que el RMSE supere al MAE indica pocos errores grandes.</p>
+<p>La raíz divide por RyD_Spend, y RyD_Spend tiene importancia 0,989 y 0,991. MarketingSpend aparece en el cuarto nivel. State tiene importancia 0.</p>
+<figure><img src="imagenes/tp2/tp2_c27_0.png" style="width:92%"><figcaption>Árbol de regresión del 80/20, graficado hasta profundidad 3. Los umbrales están en unidades estandarizadas. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celda 27 (Figura 5).</span></figcaption></figure>
+<figure><img src="imagenes/tp2/tp2_c31_0.png" style="width:72%"><figcaption>Valores reales frente a predicciones en ambos test. Los puntos se alinean sobre la diagonal y hay pocos errores grandes. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celda 31 (Figura 7).</span></figcaption></figure>
+<figure><img src="imagenes/tp2/tp2_c43_0.png" style="width:78%"><figcaption>Edad y Na_a_K por droga en train. DrogaY tiene Na_a_K entre 15,02 y 38,25; las demás no superan 14,64. Edad separa DrogaA (19 a 50 años) de DrogaB (51 a 74). <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celda 43 (Figura 10).</span></figcaption></figure>
+<figure><img src="imagenes/tp2/tp2_c56_0.png" style="width:90%"><figcaption>Árbol de clasificación (80/20) antes y después de la post-poda. Es el mismo árbol de 6 hojas, con raíz Na_a_K ≤ 14,829. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celda 56 (Figura 12).</span></figcaption></figure>
+<p>Las reglas del árbol son cuatro:</p>
+<ul>
+<li>Si Na_a_K &gt; 14,829, la droga es DrogaY.</li>
+<li>Si no, con BP Alto, Edad ≤ 50,5 separa DrogaA de DrogaB.</li>
+<li>Con BP Bajo o Normal, Colesterol y BP separan DrogaC de DrogaX.</li>
+<li>Importancias: Na_a_K 0,476, BP 0,333, Edad 0,136, Colesterol 0,054 y Sexo 0.</li>
+</ul>
+<p><b>Tabla comparativa (celda 68):</b></p>
+<table>
+<tr><th>Partición</th><th>Modelo</th><th>Precision macro</th><th>Recall macro</th><th>Accuracy</th></tr>
+<tr><td rowspan="3">80/20</td><td>Árbol podado</td><td>1,000</td><td>1,000</td><td>1,000</td></tr>
+<tr><td>GaussianNB</td><td>0,831</td><td>0,933</td><td>0,850</td></tr>
+<tr><td>k-NN (euclidean, k=1)</td><td>0,813</td><td>0,897</td><td>0,850</td></tr>
+<tr><td rowspan="3">70/30</td><td>Árbol podado</td><td>1,000</td><td>1,000</td><td>1,000</td></tr>
+<tr><td>GaussianNB</td><td>0,808</td><td>0,933</td><td>0,850</td></tr>
+<tr><td>k-NN (manhattan, k=9)</td><td>0,935</td><td>0,930</td><td>0,917</td></tr>
+</table>
+<p>Bayes discretizado con 5 intervalos dio accuracy 0,925 y 0,917 en test. No se eligió porque perdió en validación cruzada.</p>
+<figure class="par"><img src="imagenes/tp2/tp2_c56_2.png" style="width:47%"><img src="imagenes/tp2/tp2_c65_0.png" style="width:47%"><figcaption>Matrices de confusión. Izquierda: árbol podado, sin errores. Derecha: k-NN, con errores concentrados en DrogaY. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celdas 56 y 65 (Figuras 14 y 16).</span></figcaption></figure>
+<figure><img src="imagenes/tp2/tp2_c61_0.png" style="width:72%"><figcaption>Matrices de confusión de Bayes ingenuo con 3 intervalos, 5 intervalos y GaussianNB. Con GaussianNB, 6 de 18 casos de DrogaY se clasifican mal en el 80/20. <span class="src">Fuente: TP2_MD_Frank_Winter.ipynb, celda 61 (Figura 15).</span></figcaption></figure>
+</section>
+
+<section class="tpsec" id="tp2-conclusiones">
+<h2>Conclusiones e interpretación</h2>
+<ul>
+<li><b>Regresión.</b> El árbol (max_depth = 10, min_samples_leaf = 5) da RMSE de 3496 y 2929. RyD_Spend domina por su correlación de 0,999 con Profit. Administration (0,745) y State casi no intervienen.</li>
+<li><b>Clasificación: modelo elegido.</b> Es el árbol de decisión, por cuatro razones:
+<ul>
+<li>tiene las mejores métricas y ningún error;</li>
+<li>da 6 reglas con 4 atributos, con umbrales en unidades originales;</li>
+<li>no necesita estandarizar ni winsorizar;</li>
+<li>sus reglas coinciden con el EDA.</li>
+</ul></li>
+<li><b>Otros modelos.</b> k-NN no da reglas y su F1 de validación es menor (0,862 y 0,818 frente a 0,977 y 0,965). Bayes es simple, pero queda por debajo.</li>
+<li><b>Limitaciones.</b> Los test tienen 40 y 60 observaciones, con 3 a 5 casos en las clases chicas. Un 1,0 no garantiza lo mismo con datos nuevos. Se usó una sola semilla (63).</li>
+<li><b>Hipótesis.</b>
+<ul>
+<li>Se cumplieron casi todas.</li>
+<li>Administration resultó moderada y no débil.</li>
+<li>GaussianNB ganó en validación, pero perdió en test frente a 5 intervalos.</li>
+<li>Edad, no prevista, separa DrogaA de DrogaB.</li>
+</ul></li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp2-teoria">
+<h2>Temas de teoría que aplica</h2>
+<ul>
+<li>Particiones train/test: <a href="#u1-t5">1.5</a>.</li>
+<li>Árboles, impureza e importancia: <a href="#u4-t1">4.1</a> y <a href="#u4-t2">4.2</a>.</li>
+<li>Sobreajuste y poda: <a href="#u4-t3">4.3</a>.</li>
+<li>CART de clasificación: <a href="#u4-t4">4.4</a>.</li>
+<li>Métricas macro y matriz de confusión: <a href="#u4-t5">4.5</a>.</li>
+<li>Validación cruzada y GridSearchCV: <a href="#u4-t6">4.6</a>.</li>
+<li>CART de regresión: <a href="#u4-t7">4.7</a>.</li>
+<li>MAE, MSE y RMSE: <a href="#u4-t8">4.8</a>.</li>
+<li>Fuga de datos: <a href="#u4-t9">4.9</a>.</li>
+<li>Bayes ingenuo y discretización: <a href="#u5-t1">5.1</a> y <a href="#u1-t4">1.4</a>.</li>
+<li>k-NN y distancias: <a href="#u5-t2">5.2</a>.</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp2-preguntas">
+<h2>Preguntas probables de defensa</h2>
+<div class="pregunta"><p class="q">1. ¿Por qué eliminaron las filas 997, 998 y 999 pero conservaron 19 atípicos de Administration?</p><p class="a">Las 3 filas tienen Profit muy por encima de la recta con RyD_Spend (máximo del resto: 192262). Los 19 atípicos de Administration tienen Profit coherente con la relación.</p></div>
+<div class="pregunta"><p class="q">2. ¿Por qué eliminaron la fila duplicada?</p><p class="a">Si una copia cae en train y otra en test, el modelo se evalúa con un ejemplo que ya vio.</p></div>
+<div class="pregunta"><p class="q">3. ¿Por qué ajustaron el OneHotEncoder y el StandardScaler solo con train?</p><p class="a">Para evitar fuga de datos. El test no debe influir en el preprocesamiento.</p></div>
+<div class="pregunta"><p class="q">4. ¿Por qué estandarizaron si un árbol no lo necesita?</p><p class="a">En la Parte A lo pide la consigna. En la Parte B el árbol usa Edad y Na_a_K sin escalar, para leer los umbrales directo.</p></div>
+<div class="pregunta"><p class="q">5. ¿Por qué hay 3 configuraciones empatadas en el árbol de regresión?</p><p class="a">Con min_samples_leaf = 5, un nodo necesita al menos 10 observaciones para dividirse. Así min_samples_split = 2, 5 o 10 no cambia el árbol.</p></div>
+<div class="pregunta"><p class="q">6. ¿Por qué el RMSE es mayor que el MAE y qué significa?</p><p class="a">El RMSE eleva los errores al cuadrado y penaliza los grandes. La diferencia indica pocos errores grandes, como el de Profit real cerca de 65000 con predicción cerca de 39000.</p></div>
+<div class="pregunta"><p class="q">7. ¿Se puede decir que el 70/30 es mejor porque tiene menor RMSE?</p><p class="a">No. Los test son distintos (200 y 299 filas). La diferencia no prueba que una partición sea mejor.</p></div>
+<div class="pregunta"><p class="q">8. ¿Por qué State tiene importancia 0?</p><p class="a">RyD_Spend explica casi todo Profit (correlación 0,999). El árbol nunca corta por State.</p></div>
+<div class="pregunta"><p class="q">9. ¿Por qué usaron métricas macro y estratificación?</p><p class="a">Droga está desbalanceada: la mayoritaria es 5,69 veces la minoritaria. Las métricas macro dan el mismo peso a cada clase. La estratificación conserva las proporciones en train y test.</p></div>
+<div class="pregunta"><p class="q">10. ¿Cómo justifican ccp_alpha = 0?</p><p class="a">Con validación cruzada, todo alpha mayor que 0 baja el F1 (0,977 a 0,839 con 4 hojas). Con menos de 6 hojas el árbol no puede predecir las 5 clases.</p></div>
+<div class="pregunta"><p class="q">11. ¿Por qué el umbral de la raíz es 14,829?</p><p class="a">Queda entre el máximo de Na_a_K de las otras clases (14,64) y el mínimo de DrogaY (15,02). Así deja una rama pura de DrogaY.</p></div>
+<div class="pregunta"><p class="q">12. ¿Por qué eligieron GaussianNB si en test rindió peor que 5 intervalos?</p><p class="a">Ganó la validación cruzada en train. Elegir con el test no corresponde, porque sería usar el test para ajustar el modelo.</p></div>
+<div class="pregunta"><p class="q">13. ¿Por qué el Bayes discretizado falla en DrogaY?</p><p class="a">El intervalo de Na_a_K de 12,8 a 16,1 mezcla DrogaY con otras clases. El corte que las separa (14,829) no existe en esa discretización.</p></div>
+<div class="pregunta"><p class="q">14. ¿Por qué winsorizaron para GaussianNB y k-NN y no para el árbol?</p><p class="a">Los extremos de Na_a_K pesan en las distancias de k-NN y en la varianza de GaussianNB. El árbol usa umbrales y no depende de la escala.</p></div>
+<div class="pregunta"><p class="q">15. ¿Por qué k = 1 en una partición y k = 9 en la otra?</p><p class="a">La validación cruzada eligió distinto en cada train. Ninguna métrica fue claramente mejor. Eso indica que la elección de k depende de la partición.</p></div>
+<div class="pregunta"><p class="q">16. ¿El 1,000 del árbol garantiza que es perfecto?</p><p class="a">No. Los test son chicos (40 y 60) y las clases menores tienen 3 a 5 casos. Que ambas particiones usen el mismo umbral sugiere reglas estables, nada más.</p></div>
+</section>
+<!--VOLVER-->
+</section>

@@ -1,0 +1,239 @@
+<section class="unidad" id="u5" data-titulo="Unidad 5. Clasificación: Bayes ingenuo, k-NN y SVM">
+<h1>Unidad 5. Clasificación: Bayes ingenuo, k-NN y SVM</h1>
+<p class="fuente-unidad">Fuentes: U5/Mineria_Datos_U5.pdf (76 diapositivas) y los notebooks de U5/U5_Practica: U5_BayesClassifier(_Heart), U5_KNNClassifier(_heart) y U5_SVMClassifier_wine.</p>
+
+<section class="tema" id="u5-t1">
+<h2>5.1 Bayes ingenuo</h2>
+<h3>Definición</h3>
+<p>Es un clasificador basado en la <b>probabilidad condicional</b> (diapositiva 2). Busca maximizar la verosimilitud del modelo y hace dos supuestos:</p>
+<ul>
+<li>Los predictores son <b>condicionalmente independientes</b> dada la clase.</li>
+<li>Todas las características contribuyen por igual.</li>
+</ul>
+<p>Estos supuestos suelen no cumplirse. Igual simplifican el cálculo: basta una probabilidad por variable. Funciona bien, sobre todo con muestras chicas.</p>
+<h3>Intuición</h3>
+<p>Se cuentan frecuencias en el entrenamiento. Para un ejemplo nuevo, se multiplican la probabilidad de cada clase y la de cada valor de atributo dada esa clase. Se elige la clase con el mayor producto.</p>
+<p><b>Ejemplo de la cátedra (diapositivas 4 a 10).</b> Hay 13 Pokémon de tipo Fuego (5), Siniestro (6) o Planta (2). Se describen con Ataque, Defensa, Velocidad y HP. Se clasifica uno nuevo con Ataque alto, Defensa media, Velocidad alta y HP medio:</p>
+<table>
+<tr><th>Clase</th><th>P(c)</th><th>Ataque alto</th><th>Defensa media</th><th>Velocidad alta</th><th>HP medio</th><th>Producto</th></tr>
+<tr><td>Fuego</td><td>5/13</td><td>2/5</td><td>2/5</td><td>4/5</td><td>2/5</td><td><b>0,0196</b></td></tr>
+<tr><td>Siniestro</td><td>6/13</td><td>1/6</td><td>1/6</td><td>5/6</td><td>2/6</td><td>0,0036</td></tr>
+<tr><td>Planta</td><td>2/13</td><td>1/2</td><td>0</td><td>1</td><td>0</td><td>0,0000</td></tr>
+</table>
+<p>El ejemplo se clasifica como «Fuego», que tiene la mayor verosimilitud. En Planta aparece el problema de la <b>frecuencia cero</b>: un solo 0 anula el producto.</p>
+<h3>Fórmulas clave</h3>
+<p>Probabilidad condicional (diapositiva 3):</p>
+<div class="eq">P(A|B) = \frac{P(A \cap B)}{P(B)}</div>
+<p>Regla de clasificación para d = (d<sub>1</sub>, …, d<sub>m</sub>) (diapositiva 6). P(c) y P(d<sub>i</sub>|c) se estiman con frecuencias relativas, es decir, por máxima verosimilitud:</p>
+<div class="eq">\mathrm{arg\,max}_c\, P(c|d_1,\ldots,d_m) = \mathrm{arg\,max}_c \frac{P(d_1,\ldots,d_m|c)\,P(c)}{P(d_1,\ldots,d_m)} \approx \mathrm{arg\,max}_c\, P(c)\prod_{i=1}^{m}P(d_i|c)</div>
+<p><b>Atributos continuos (diapositiva 7).</b> Hay dos opciones:</p>
+<ol>
+<li><b>Discretizar:</b> pasar los valores a intervalos y tratarlos como nominales.</li>
+<li><b>Suponer una gaussiana por clase:</b> μ<sub>c</sub> es la media de la clase c. La diapositiva describe σ<sub>c</sub><sup>2</sup> como «su desviación estándar».</li>
+</ol>
+<div class="eq">p(d = v\,|\,c) = \frac{1}{\sqrt{2\pi\sigma_c^2}}\,e^{-\frac{(v-\mu_c)^2}{2\sigma_c^2}}</div>
+<p><b>Suavizado (diapositiva 7).</b> Si en test aparece un par &lt;atributo, valor&gt; que no está en el entrenamiento, se puede usar p(c)/n como probabilidad condicional. n es el número de instancias de entrenamiento. La diapositiva 12 menciona el suavizado de Laplace.</p>
+<h3>Tipos (diapositiva 11)</h3>
+<ul>
+<li><b>GaussianNB:</b> para variables continuas con distribución normal. Ajusta la media y el desvío de cada clase.</li>
+<li><b>MultinomialNB:</b> para datos discretos, como conteos de frecuencia. Es típico en procesamiento de lenguaje natural.</li>
+<li><b>BernoulliNB:</b> para variables booleanas (0/1).</li>
+</ul>
+<h3>Ventajas y desventajas (diapositiva 12)</h3>
+<ul>
+<li><b>Ventajas:</b>
+<ul>
+<li>Es simple y sus parámetros se estiman fácil.</li>
+<li>Es rápido y escala bien.</li>
+<li>Ocupa poca memoria.</li>
+<li>Maneja alta dimensión, como en clasificación de documentos.</li>
+</ul></li>
+<li><b>Desventajas:</b>
+<ul>
+<li>El supuesto de independencia es poco realista.</li>
+<li>La frecuencia cero anula la probabilidad posterior.</li>
+</ul></li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Se usa como clasificador rápido con atributos categóricos o discretizados, o con atributos continuos gaussianos.</p>
+<p>Resultados de la cátedra con frutas y GaussianNB (diapositivas 15 y 16):</p>
+<ul>
+<li>Con 4 variables: precisión 0,674, recall 0,673 y exactitud 0,738.</li>
+<li>Con todas las variables: precisión 0,895, recall 0,903 y exactitud 0,911.</li>
+</ul>
+<p>En el notebook de infarto se comparan tres variantes. GaussianNB da accuracy 0,777, BernoulliNB 0,783 y MultinomialNB 0,788.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividad 5</a> (KBinsDiscretizer por cuantiles con MultinomialNB, comparado con GaussianNB).</p>
+</section>
+
+<section class="tema" id="u5-t2">
+<h2>5.2 k vecinos más cercanos (k-NN)</h2>
+<h3>Definición</h3>
+<p>k-NN es un clasificador supervisado <b>no paramétrico</b> (diapositiva 17). No genera un modelo durante el entrenamiento: todo el cálculo ocurre al clasificar. Por eso se lo llama método de <b>aprendizaje perezoso</b> (lazy learning), basado en instancias o en memoria.</p>
+<p>A medida que crece el conjunto de datos, se vuelve más ineficiente.</p>
+<h3>Intuición</h3>
+<p>Algoritmo (diapositivas 21 y 22):</p>
+<ol>
+<li>Calcular la distancia del punto nuevo a todos los puntos etiquetados y ordenarlas de menor a mayor.</li>
+<li>Tomar los k más cercanos.</li>
+<li>Asignar la clase por voto mayoritario.</li>
+</ol>
+<figure><img src="imagenes/u5/u5_p21.png" style="width:72%"><figcaption>k-NN con k = 3: se buscan los 3 vecinos más cercanos del punto nuevo entre las clases Siniestro y Agua. <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositiva 21.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Métricas de distancia (diapositivas 18 y 19):</p>
+<div class="eq">\mathrm{Euclidiana}\ (p=2):\ d(x,y) = \sqrt{\sum_{i=1}^{n}(y_i - x_i)^2} \qquad \mathrm{Manhattan}\ (p=1):\ d(x,y) = \sum_{i=1}^{n}|y_i - x_i|</div>
+<div class="eq">\mathrm{Minkowski}:\ d(x,y) = \left(\sum_{i=1}^{n}|y_i - x_i|^p\right)^{1/p}</div>
+<p><b>Hamming:</b> se usa con vectores booleanos o cadenas. Suma 1 en cada posición donde x<sub>i</sub> ≠ y<sub>i</sub> y 0 donde coinciden.</p>
+<p>La métrica debe tener en cuenta la importancia relativa de los atributos. Puede llevar pesos y debe ser eficiente, porque se calcula muchas veces (diapositiva 18).</p>
+<figure><img src="imagenes/u5/u5_p20.png" style="width:66%"><figcaption>Distancia Manhattan (recorrido en ángulo recto) frente a distancia euclidiana (línea recta). <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositiva 20.</span></figcaption></figure>
+<h3>Elección de k (diapositivas 23 a 26)</h3>
+<ul>
+<li><b>k pequeño:</b> el ruido pesa y hay sobreajuste. En el ejemplo, con k = 3 el punto queda como Siniestro aunque visualmente es Agua.</li>
+<li><b>k grande:</b> domina la clase mayoritaria y hay subajuste. En el ejemplo, con k = 12 también queda como Siniestro.</li>
+<li>Conviene un k impar o primo para evitar empates. Si igual hay empate, se puede no predecir o elegir la clase más frecuente entre las empatadas.</li>
+<li>Un valor inicial habitual es la raíz cuadrada del número de datos de entrenamiento. Después se prueban varios valores.</li>
+<li>Hay que <b>normalizar</b> los atributos para que sean comparables.</li>
+</ul>
+<figure class="par"><img src="imagenes/u5/u5_p24.png" style="width:46%"><img src="imagenes/u5/u5_p25.png" style="width:46%"><figcaption>Izquierda: k pequeño (k = 3) produce sobreajuste. Derecha: k alto (k = 12) produce subajuste. <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositivas 24 y 25.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa con conjuntos chicos o medianos, siempre con atributos normalizados. Es sensible a la maldición de la dimensionalidad (<a href="#u2-t1">tema 2.1</a>).</p>
+<p>Ejemplo de la cátedra con frutas (diapositivas 29 a 32):</p>
+<ul>
+<li>Con <code>n_neighbors=3, p=2</code>: precisión 0,850, recall 0,822 y exactitud 0,877.</li>
+<li>GridSearchCV eligió <code>n_neighbors=5, p=1, weights='distance'</code>: precisión 0,881, recall 0,864 y exactitud 0,905.</li>
+</ul>
+<p>En el notebook de infarto, la grilla eligió n_neighbors = 21, p = 1 y weights = 'uniform'. La accuracy subió de 0,81 a 0,84.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividad 6</a> (KNeighborsClassifier con k = 1, 3, 5, 7, 9 y métricas euclidean y manhattan).</p>
+</section>
+
+<section class="tema" id="u5-t3">
+<h2>5.3 SVM: hiperplano, margen y optimización</h2>
+<h3>Definición</h3>
+<p>Las máquinas de soporte vectorial (SVM) buscan el <b>hiperplano</b> que separa dos clases con el <b>margen máximo</b> (diapositiva 38). El margen es la distancia entre la frontera y los puntos más cercanos de cada clase. Esos puntos son los <b>vectores de soporte</b> y son los únicos que definen el modelo (diapositiva 36).</p>
+<p>El aporte de Vapnik fue cambiar el criterio (diapositiva 33):</p>
+<ul>
+<li>El enfoque tradicional minimiza el riesgo empírico.</li>
+<li>SVM minimiza el <b>riesgo estructural</b>, un concepto de Vapnik y Chervonenkis (1974).</li>
+</ul>
+<p>Busca predicciones con mucha confianza, no solo pocos errores.</p>
+<h3>Intuición</h3>
+<p>Si la frontera entre clases es compleja, SVM no construye un clasificador complejo. «Dobla» el espacio a una dimensión mayor, donde un solo corte separa las clases (diapositiva 33).</p>
+<p>Hay dos tipos (diapositiva 34):</p>
+<ul>
+<li><b>SVM lineal:</b> para datos perfectamente separables con una recta.</li>
+<li><b>SVM no lineal:</b> usa el truco del kernel. Es el caso más común en la práctica.</li>
+</ul>
+<figure class="par"><img src="imagenes/u5/u5_p38.png" style="width:34%"><img src="imagenes/u5/u5_p44.png" style="width:36%"><figcaption>Izquierda: hiperplano óptimo y vectores de soporte. Derecha: hiperplano w·x + b = 0 y margen d. <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositivas 38 y 44.</span></figcaption></figure>
+<p><b>Intuición matemática (diapositivas 39 a 43).</b> El producto escalar proyecta un vector sobre otro. Se toma un vector w perpendicular al hiperplano y se proyecta cada punto X sobre w. Así se compara la distancia de todos los puntos con una sola referencia:</p>
+<ul>
+<li>Si X·w &gt; c, el ejemplo es positivo.</li>
+<li>Si X·w &lt; c, el ejemplo es negativo.</li>
+<li>Si X·w = c, el punto está en la frontera.</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p>Hiperplano y regla de decisión (diapositiva 44). w es normal al hiperplano y b un desplazamiento:</p>
+<div class="eq">w \cdot x + b = 0 \qquad y = +1\ \mathrm{si}\ X\cdot w + b \geq 0, \quad y = -1\ \mathrm{si}\ X\cdot w + b < 0</div>
+<p>Restricción: ningún punto cruza el margen (diapositiva 46). Con y = −1 para «agua» y y = +1 para «fuego»:</p>
+<div class="eq">X\cdot w + b \leq -1\ (\mathrm{negativos}) \qquad X\cdot w + b \geq 1\ (\mathrm{positivos}) \;\Rightarrow\; y_i(X\cdot w + b) \geq 1</div>
+<p>Ancho del margen y problema de margen duro (diapositivas 47 y 48). x<sub>1</sub> y x<sub>2</sub> son vectores de soporte de cada lado:</p>
+<div class="eq">\frac{x_2\cdot w - x_1\cdot w}{\|w\|} = \frac{(1-b) - (-1-b)}{\|w\|} = \frac{2}{\|w\|} \qquad \mathrm{arg\,max}_{w^*,b^*}\ \frac{2}{\|w\|}\ \ \mathrm{tal\ que}\ \ y_i(X\cdot w + b) \geq 1</div>
+<p>Se resuelve con <b>multiplicadores de Lagrange</b> (diapositiva 49). Se optimiza f(x, y) − λ·g(x, y), donde λ es el costo de la restricción.</p>
+<p><b>Función de clasificación (diapositiva 59).</b> k es el kernel, c<sub>i</sub> ∈ {−1, 1} las etiquetas y w<sub>i</sub> los pesos aprendidos:</p>
+<div class="eq">h(z) = \mathrm{signo}\left(\sum_{i=1}^{n} w_i\, c_i\, k(x_i, z)\right)</div>
+<p><b>Algoritmo (diapositiva 58):</b></p>
+<ol>
+<li>Calcular la matriz de kernel K.</li>
+<li>Inicializar α<sub>i</sub> = 0.</li>
+<li>Mientras no haya convergencia, optimizar pares (α<sub>i</sub>, α<sub>j</sub>) y actualizar el sesgo.</li>
+<li>Identificar los vectores de soporte: los puntos con α<sub>i</sub> &gt; 0.</li>
+<li>Calcular w = Σ α<sub>i</sub> y<sub>i</sub> x<sub>i</sub>, en el caso del kernel lineal.</li>
+<li>Guardar el modelo.</li>
+</ol>
+<h3>Cuándo se usa</h3>
+<p>El margen duro solo sirve con datos perfectamente separables. En la práctica casi nunca se dan (diapositiva 48). Por eso se usa el margen blando del tema siguiente.</p>
+<p class="aplica">Se aplica en: <a href="#tp3-metodo">TP3, actividad 2</a> (SVC con kernel lineal).</p>
+</section>
+
+<section class="tema" id="u5-t4">
+<h2>5.4 Margen blando y el parámetro C</h2>
+<h3>Definición</h3>
+<p>El <b>margen blando</b> permite algunas clasificaciones erróneas (diapositiva 50). Agrega variables de holgura ζ<sub>i</sub> y un hiperparámetro C:</p>
+<ul>
+<li>Si el punto está bien clasificado, ζ<sub>i</sub> = 0.</li>
+<li>Si está mal clasificado, ζ<sub>i</sub> es su distancia al hiperplano de su clase (H<sub>sup</sub> o H<sub>inf</sub>, diapositiva 51).</li>
+</ul>
+<h3>Fórmulas clave</h3>
+<p>Maximizar 2/‖w‖ equivale a minimizar ‖w‖/2 (diapositiva 50):</p>
+<div class="eq">\mathrm{arg\,min}_{w^*,b^*}\ \frac{\|w\|}{2}\ \ \mathrm{tal\ que}\ \ y_i(X\cdot w + b) \geq 1 \qquad \mathrm{arg\,min}_{w^*,b^*}\ \frac{\|w\|}{2} + C\sum_{i=1}^{n}\zeta_i</div>
+<p>El error de la SVM es la suma de dos errores: error del margen y error de clasificación (diapositiva 52).</p>
+<h3>Intuición</h3>
+<ul>
+<li><b>C alto</b> (por ejemplo, 1000): se busca no clasificar mal ningún dato. El margen queda angosto.</li>
+<li><b>C bajo</b> (menor que 1): el margen queda amplio y se toleran errores (diapositiva 60).</li>
+</ul>
+<p>El C óptimo se busca con GridSearchCV y validación cruzada (diapositiva 53). Se elige de forma empírica, comparando el error de clasificación con distintos valores de C (diapositiva 61).</p>
+<figure><img src="imagenes/u5/u5_p53.png" style="width:72%"><figcaption>Margen duro (izquierda, sin errores y margen mínimo) frente a margen blando (derecha, margen máximo con dos errores). <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositiva 53.</span></figcaption></figure>
+<p><b>Costo computacional (diapositiva 61).</b> El ajuste usa una matriz n × n, donde n es la cantidad de observaciones. Por eso el tiempo depende sobre todo del número de observaciones, no del de predictores.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa siempre que los datos no sean perfectamente separables.</p>
+<p>Ejemplo de la cátedra (diapositivas 69 a 76):</p>
+<ul>
+<li>Un SVC lineal con C = 100 da 70 % de accuracy en test.</li>
+<li>GridSearchCV elige C ≈ 1,13 (accuracy CV 0,763).</li>
+<li>Con ese C, el test sube a 80 %.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp3-metodo">TP3, actividades 2 y 3</a> (C de 0,01 a 100 en escala logarítmica, con validación cruzada estratificada).</p>
+</section>
+
+<section class="tema" id="u5-t5">
+<h2>5.5 Kernels</h2>
+<h3>Definición</h3>
+<p>El <b>truco del kernel</b> lleva los datos a un espacio de mayor dimensión. Ahí un hiperplano puede separar datos que no eran linealmente separables (diapositivas 54 y 55). Las funciones que hacen esto se llaman kernels.</p>
+<figure><img src="imagenes/u5/u5_p55.png" style="width:70%"><figcaption>Un mapeo lleva el espacio de entrada, no separable linealmente, a un espacio de características donde un hiperplano separa las clases. <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositiva 55.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Diapositiva 56. Los parámetros cumplen u, v ∈ X, γ &gt; 0, b ≥ 0 y p &gt; 0:</p>
+<div class="eq">\mathrm{Lineal}:\ K(u,v) = u^T v \qquad \mathrm{Polinomial}:\ K(u,v) = (\gamma\, u^T v + b)^p</div>
+<div class="eq">\mathrm{Radial\ (RBF)}:\ K(u,v) = e^{-\gamma\|u - v\|^2} \qquad \mathrm{Sigmoidal}:\ K(u,v) = \tanh(\gamma\, u^T v + b)</div>
+<h3>Intuición</h3>
+<p>En el kernel RBF, γ es el ancho del kernel que pide el TP3. La teoría no explica el efecto de γ sobre la frontera. <span class="nf">[no está en los apuntes]</span></p>
+<figure class="par"><img src="imagenes/u5/u5_nbsvm_c34.png" style="width:31%"><img src="imagenes/u5/u5_nbsvm_c44.png" style="width:31%"><img src="imagenes/u5/u5_nbsvm_c48.png" style="width:31%"><figcaption>Fronteras de SVM sobre dos variables de vino (intensidad de color y flavonoides). De izquierda a derecha: kernel lineal, polinomial y RBF. Los círculos marcan los vectores de soporte. <span class="src">Fuente: U5/U5_Practica/U5_SVMClassifier_wine.ipynb, celdas 34, 44 y 48.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Criterios de la diapositiva 57:</p>
+<ul>
+<li>Empezar con el kernel <b>lineal</b>: es simple y menos complejo.</li>
+<li>Pasar a <b>RBF</b> si hace falta.</li>
+<li>El polinomial se usa poco por su baja eficiencia.</li>
+<li>Si lineal y RBF dan resultados parecidos, elegir el lineal.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp3-metodo">TP3, actividad 3</a> (SVC con kernel RBF y grilla de C y gamma).</p>
+</section>
+
+<section class="tema" id="u5-t6">
+<h2>5.6 SVM multiclase, ventajas y desventajas</h2>
+<h3>Definición</h3>
+<p>El hiperplano no se generaliza en forma natural a más de dos clases (diapositiva 62). Hay tres estrategias: one-versus-all, one-versus-one y DAGSVM.</p>
+<ul>
+<li><b>One-versus-all:</b> entrena K SVMs, cada una con una clase contra las demás. Puede dar inconsistencias si varios clasificadores salen positivos. Además, cada clasificador se entrena desbalanceado. Ejemplo: con 100 clases de 10 observaciones, cada uno ve 10 positivos y 990 negativos.</li>
+<li><b>One-versus-one (diapositivas 63 a 65):</b> entrena una SVM por cada par de clases, es decir, n(n−1)/2 clasificadores. Cada uno vota y gana la clase con más votos.
+<ul>
+<li>Ventajas: maneja mejor el desbalance y sus clasificadores son simples.</li>
+<li>Desventajas: hay que guardar más clasificadores, votar es costoso y puede haber empates.</li>
+</ul></li>
+</ul>
+<p class="nota"><b>Nota de contradicción.</b> Las diapositivas 63 a 65 asocian one-versus-one con «scikit-learn en Python». El notebook U5_SVMClassifier_wine (celda 55) dice que sklearn usa por defecto One-vs-Rest (OVR).</p>
+<figure class="par"><img src="imagenes/u5/u5_p64.png" style="width:44%"><img src="imagenes/u5/u5_nbsvm_c66.png" style="width:40%"><figcaption>Izquierda: esquema one-versus-one. Derecha: fronteras para las 3 clases de vino con kernel RBF (C = 1000, gamma = 0,001). <span class="src">Fuente: U5/Mineria_Datos_U5.pdf, diapositiva 64; U5/U5_Practica/U5_SVMClassifier_wine.ipynb, celda 66.</span></figcaption></figure>
+<h3>Intuición: ventajas y desventajas (diapositivas 35, 66 y 67)</h3>
+<table>
+<tr><th>Ventajas</th><th>Desventajas</th></tr>
+<tr><td>Maximiza el margen y es robusta ante datos nuevos.</td><td>Es lenta con conjuntos muy grandes.</td></tr>
+<tr><td>Maneja datos no lineales con kernels.</td><td>Cuesta elegir el kernel, C y gamma.</td></tr>
+<tr><td>Es eficaz cuando hay más dimensiones que muestras.</td><td>Le va mal con ruido y clases superpuestas.</td></tr>
+<tr><td>Resiste el sobreajuste.</td><td>Es difícil de interpretar, sobre todo con kernels no lineales.</td></tr>
+<tr><td>Es robusta ante outliers, porque se centra en los vectores de soporte.</td><td>Consume mucha memoria por los vectores de soporte.</td></tr>
+</table>
+<h3>Fórmulas clave</h3>
+<p>One-versus-one entrena <span class="ieq">n(n-1)/2</span> clasificadores. Con las 10 clases del TP3 son 45.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa en problemas multiclase como el TP3 (10 clases de cultivo). Se elige SVM cuando hay pocas observaciones y muchas dimensiones, o fronteras no lineales.</p>
+<p class="aplica">Se aplica en: <a href="#tp3-resultados">TP3, actividad 5</a> (comparación de SVM lineal, SVM RBF y Random Forest por métricas, estabilidad, interpretabilidad y tiempo).</p>
+</section>
+</section>

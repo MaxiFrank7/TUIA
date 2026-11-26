@@ -1,0 +1,320 @@
+<section class="unidad" id="u4" data-titulo="Unidad 4. Árboles de decisión y evaluación de modelos">
+<h1>Unidad 4. Árboles de decisión y evaluación de modelos</h1>
+<p class="fuente-unidad">Fuentes: U4/Mineria_Datos_U4.pdf (74 diapositivas), U4/U4_Practica/U4_DesicionTreeClassifier.ipynb (vinos) y U4/U4_Practica/U4_DecisionTreeRegresion.ipynb (tarifas de taxi). Los CSV de taxi no están en la carpeta. Se usan las salidas guardadas en el notebook.</p>
+
+<section class="tema" id="u4-t1">
+<h2>4.1 Árboles de decisión: definición, tipos y terminología</h2>
+<h3>Definición</h3>
+<p>Un árbol de decisión es un modelo jerárquico que describe decisiones y sus resultados posibles (diapositiva 2). Es una técnica de <b>aprendizaje supervisado no paramétrico</b>. Sirve para clasificación y regresión, pero se prefiere para clasificación.</p>
+<p>Es uno de los modelos más estudiados. No destaca por su capacidad predictiva: otros modelos más complejos suelen superarlo. Destaca por su <b>capacidad explicativa</b> y lo fácil que es interpretarlo.</p>
+<h3>Intuición</h3>
+<p>Funciona como una serie de preguntas sí/no. Cada camino de la raíz a una hoja es una regla de decisión.</p>
+<p><b>Algoritmos (diapositiva 3).</b> El antecedente es el algoritmo de Hunt (1960), creado para modelar el aprendizaje humano.</p>
+<ul>
+<li><b>ID3</b> (Quinlan, 1986): usa entropía y ganancia de información.</li>
+<li><b>C4.5</b> (Quinlan): evoluciona ID3. Usa ganancia de información o proporción de ganancia.</li>
+<li><b>CART</b> (Breiman): usa en general la impureza de Gini. Un Gini más bajo es mejor.</li>
+</ul>
+<p><b>Terminología (diapositiva 4):</b></p>
+<ul>
+<li><b>Nodo raíz:</b> donde empieza el árbol. Representa todo el conjunto.</li>
+<li><b>Nodo hoja:</b> salida final; no se divide más.</li>
+<li><b>División:</b> partir un nodo en subnodos según una condición.</li>
+<li><b>Rama o subárbol:</b> árbol que resulta de una división.</li>
+<li><b>Poda:</b> eliminar ramas no deseadas.</li>
+<li><b>Nodo padre e hijo:</b> el nodo que se divide es el padre y sus subnodos son los hijos.</li>
+</ul>
+<p>La <b>profundidad</b> es el camino más largo de la raíz a una hoja (diapositiva 21).</p>
+<figure><img src="imagenes/u4/u4_p04.png" style="width:50%"><figcaption>Terminología del árbol: nodo raíz, nodos de decisión, nodos hoja y subárbol. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 4.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Las fórmulas de impureza están en el tema 4.2.</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando importa explicar el modelo. Según el notebook de clasificación (celda 23), son robustos frente a outliers y no necesitan escalar los datos.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividades 2 y 4</a> (DecisionTreeRegressor y DecisionTreeClassifier).</p>
+</section>
+
+<section class="tema" id="u4-t2">
+<h2>4.2 Impureza, ganancia de información y construcción del árbol</h2>
+<h3>Definición</h3>
+<p>El árbol se construye minimizando la <b>impureza</b> de los nodos que resultan de cada división (diapositiva 5). p<sub>i</sub>(t) es la proporción de observaciones de la clase i en la hoja t:</p>
+<div class="eq">p_i(t) = \frac{n_i(t)}{n_t}</div>
+<h3>Fórmulas clave</h3>
+<p><b>Índice de Gini (diapositiva 6).</b> Es la probabilidad de clasificar mal un punto al azar, si se etiqueta según la distribución de clases. c es la cantidad de clases:</p>
+<div class="eq">Gini = 1 - \sum_{i=1}^{c} p_i^2</div>
+<p><b>Entropía (diapositiva 6).</b> Viene de la teoría de la información y mide la impureza de la muestra S:</p>
+<div class="eq">H(S) = -\sum_{i=1}^{c} p_i \log_2 p_i</div>
+<p><b>Ganancia de información (diapositiva 7).</b> Un atributo A divide S en {S<sub>1</sub>, …, S<sub>v</sub>}:</p>
+<div class="eq">IG(S, A) = H(S) - \sum_{j=1}^{v} H(S_j)\,\frac{|S_j|}{|S|} = H(S) - H(S, A)</div>
+<p><b>Relación de ganancia (gain ratio).</b> Se usa con atributos que tienen muchos valores:</p>
+<div class="eq">GR(S, A) = \frac{IG(S, A)}{-\sum_{j=1}^{v}\log_2\left(\frac{|S_j|}{|S|}\right)\frac{|S_j|}{|S|}}</div>
+<figure class="par"><img src="imagenes/u4/u4_p05.png" style="width:36%"><img src="imagenes/u4/u4_p23.png" style="width:50%"><figcaption>Izquierda: curva de entropía de dos clases según p. Derecha: índice Gini de nodos con distinta mezcla de clases. Vale 0 en nodos puros y 0,5 en una mezcla 50/50. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositivas 5 y 23.</span></figcaption></figure>
+<h3>Intuición: construcción conceptual (diapositivas 8 y 9)</h3>
+<ol>
+<li><b>Punto de partida:</b> ejemplos de entrenamiento, atributos predictores y un atributo objetivo.</li>
+<li><b>Homogeneidad:</b> si todos los ejemplos del nodo son de la misma clase, el nodo es una hoja.</li>
+<li><b>Sin atributos discriminantes:</b> si no quedan atributos y hay clases mezcladas, el nodo es una hoja con la clase mayoritaria.</li>
+<li><b>Mejor atributo:</b> se elige el de máxima ganancia de información, o según otra medida como Gini o χ². Busca reducir al máximo la incertidumbre.</li>
+<li><b>Ramas:</b> se crea una rama por cada valor del atributo.</li>
+<li><b>Casos vacíos:</b> si un valor no tiene ejemplos, se crea una hoja con la clase mayoritaria del padre. Si tiene ejemplos, el subárbol se construye en forma recursiva.</li>
+<li><b>Resultado:</b> todas las ramas terminan en hojas. Cada hoja es una regla interpretable.</li>
+</ol>
+<h3>Cuándo se usa</h3>
+<ul>
+<li>Gini: es el criterio de CART y el de <code>DecisionTreeClassifier(criterion='gini')</code>.</li>
+<li>Entropía e IG: los usa ID3.</li>
+<li>Gain ratio: lo usa C4.5 con atributos de muchos valores.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividad 4</a> (el árbol de clasificación usa la importancia de variables basada en la reducción de impureza).</p>
+</section>
+
+<section class="tema" id="u4-t3">
+<h2>4.3 Subajuste, sobreajuste, sesgo-varianza y poda</h2>
+<h3>Definición</h3>
+<ul>
+<li><b>Subajuste (diapositiva 10):</b> el árbol es demasiado simple. El error es alto en entrenamiento y en test. Causa: <b>alto sesgo</b>.</li>
+<li><b>Sobreajuste (diapositiva 11):</b> el árbol es demasiado complejo y aprende hasta el ruido. El error es muy bajo en entrenamiento y alto en test. Causa: <b>alta varianza</b>.</li>
+</ul>
+<h3>Intuición</h3>
+<ul>
+<li><b>Sesgo:</b> error por simplificar demasiado. Ejemplo: «todos los pacientes tienen la misma enfermedad».</li>
+<li><b>Varianza:</b> error por depender demasiado del entrenamiento. Ejemplo: «cada paciente es un caso único sin reglas generales».</li>
+</ul>
+<p>Si se reduce el sesgo, aumenta la varianza, y al revés. Hay que buscar el punto en que el modelo aprende patrones relevantes pero no el ruido (diapositiva 12).</p>
+<p>Las regiones muy chicas del espacio son un signo de sobreajuste. Un dato nuevo probablemente quede mal clasificado (diapositiva 32).</p>
+<figure class="par"><img src="imagenes/u4/u4_p12.png" style="width:44%"><img src="imagenes/u4/u4_p13.png" style="width:44%"><figcaption>Izquierda: compromiso sesgo-varianza según la complejidad del modelo. Derecha: poda de un árbol. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositivas 12 y 13.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><b>Poda (diapositiva 13).</b> Elimina las hojas que causan sobreajuste. Busca la partición o subárbol con menor cociente entre el aumento de profundidad media y la disminución del error global. Se eliminan las hojas que menos mejoran el árbol.</p>
+<p><span class="nf">[no está en los apuntes]</span> La teoría no da la fórmula de la poda por costo-complejidad ni explica el parámetro <code>ccp_alpha</code> que usa el TP2.</p>
+<h3>Cuándo se usa</h3>
+<p>En árboles, el compromiso se controla con tres herramientas (diapositiva 12):</p>
+<ul>
+<li>profundidad máxima (<code>max_depth</code>);</li>
+<li>mínimo de ejemplos por hoja (<code>min_samples_leaf</code>);</li>
+<li>poda.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividades 2 y 4</a> (grilla de max_depth, min_samples_leaf y min_samples_split, y post-poda con ccp_alpha).</p>
+</section>
+
+<section class="tema" id="u4-t4">
+<h2>4.4 CART para clasificación: ejemplo paso a paso</h2>
+<h3>Definición</h3>
+<p>CART genera <b>particiones binarias</b> sucesivas de la región de interés (diapositiva 16). Busca que cada partición deje subgrupos lo más homogéneos posible. La homogeneidad se mide con el índice Gini (diapositiva 23).</p>
+<h3>Intuición</h3>
+<p>El ejemplo usa 20 personajes de Dragon Ball Super: 10 malignos (rojos) y 10 buenos (verdes). Se describen con fuerza (x<sub>0</sub>) y letalidad (x<sub>1</sub>) (diapositivas 14 y 15).</p>
+<p>Cada condición parte el plano en dos. Se repite hasta lograr regiones casi puras. Esas particiones se dibujan como un árbol (diapositivas 17 a 19).</p>
+<figure><img src="imagenes/u4/u4_p19.png" style="width:62%"><figcaption>Particiones del plano fuerza-letalidad y su árbol de decisión equivalente. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 19.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>CART asigna a cada partición candidata una <b>función de costo</b>. El costo es el promedio de los Gini de los hijos, ponderado por la fracción de datos de cada hijo (diapositivas 26 y 27):</p>
+<div class="eq">Costo = \frac{n_{izq}}{n}\,Gini_{izq} + \frac{n_{der}}{n}\,Gini_{der}</div>
+<p>Ejemplo con dos umbrales candidatos (diapositivas 24 a 28):</p>
+<table>
+<tr><th>Condición</th><th>Nodo izquierdo</th><th>Nodo derecho</th><th>Costo</th></tr>
+<tr><td>x<sub>0</sub> ≤ 6,5</td><td>4 rojos, 0 verdes (Gini 0)</td><td>6 rojos, 10 verdes (Gini 0,469)</td><td>0 + 0,469·16/20 = <b>0,375</b></td></tr>
+<tr><td>x<sub>1</sub> ≤ 11</td><td>2 rojos, 0 verdes (Gini 0)</td><td>8 rojos, 10 verdes (Gini 0,494)</td><td>0 + 0,494·18/20 = <b>0,446</b></td></tr>
+</table>
+<p>Se elige la partición de <b>menor costo</b>: x<sub>0</sub> ≤ 6,5 (diapositiva 29). Su hijo izquierdo es puro, así que queda como hoja. El derecho se sigue partiendo. Ahí el mejor umbral es x<sub>0</sub> ≤ 17 (diapositiva 30).</p>
+<figure><img src="imagenes/u4/u4_p25.png" style="width:80%"><figcaption>Las dos particiones candidatas iniciales y el conteo de puntos de cada lado. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 25.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>CART es el algoritmo de los árboles de scikit-learn. El ejemplo de Python usa el trigo (diapositivas 48 a 54):</p>
+<ul>
+<li>Modelo: <code>DecisionTreeClassifier(max_depth=4, min_samples_leaf=5)</code>.</li>
+<li>Resultado: precisión macro 0,899, recall macro 0,907 y exactitud 0,904.</li>
+<li>Se repite con PCA previo y da las mismas métricas.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividad 4</a> (clasificación de Droga con DecisionTreeClassifier).</p>
+</section>
+
+<section class="tema" id="u4-t5">
+<h2>4.5 Métricas de clasificación</h2>
+<h3>Definición</h3>
+<p>La <b>matriz de confusión</b> cruza las clases reales con las predichas (diapositiva 33). En el caso binario tiene cuatro casillas:</p>
+<ul>
+<li>verdaderos negativos (TN);</li>
+<li>falsos positivos (FP, error tipo I);</li>
+<li>falsos negativos (FN, error tipo II);</li>
+<li>verdaderos positivos (TP).</li>
+</ul>
+<figure><img src="imagenes/u4/u4_p33.png" style="width:62%"><figcaption>Matriz de confusión y fórmulas de especificidad, recall, exactitud, precisión y F1. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 33.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Diapositiva 33:</p>
+<div class="eq">Exactitud = \frac{TP + TN}{TP + TN + FP + FN} \qquad Precisi\acute{o}n = \frac{TP}{TP + FP}</div>
+<div class="eq">Recall = \frac{TP}{TP + FN} \qquad Especificidad = \frac{TN}{TN + FP} \qquad F1 = 2\times\frac{Recall \times Precisi\acute{o}n}{Recall + Precisi\acute{o}n}</div>
+<p><b>Caso multiclase (diapositiva 38).</b> Se calcula la precisión y el recall de cada clase i. Después se promedian sobre las n clases. Ese promedio es el <b>macro</b> que pide el TP2.</p>
+<div class="eq">Precisi\acute{o}n_i = \frac{TP_i}{TP_i + FP_i} \qquad Exhaustividad_i = \frac{TP_i}{TP_i + FN_i}</div>
+<div class="eq">Precisi\acute{o}n = \frac{1}{n}\sum_{i=1}^{n} Precisi\acute{o}n_i \qquad Exhaustividad = \frac{1}{n}\sum_{i=1}^{n} Exhaustividad_i</div>
+<p><b>Ejemplo de frutas (diapositiva 39).</b> Hay 100 frutas. Las filas son la clase real y las columnas la predicción:</p>
+<table>
+<tr><th>Real \ Predicción</th><th>Manzana</th><th>Banana</th><th>Naranja</th><th>Recall</th></tr>
+<tr><td>Manzana</td><td>28</td><td>2</td><td>5</td><td>28/35 ≈ 0,80</td></tr>
+<tr><td>Banana</td><td>3</td><td>30</td><td>2</td><td>30/35 ≈ 0,86</td></tr>
+<tr><td>Naranja</td><td>4</td><td>1</td><td>25</td><td>25/30 ≈ 0,83</td></tr>
+<tr><td>Precisión</td><td>28/35 ≈ 0,80</td><td>30/33 ≈ 0,91</td><td>25/32 ≈ 0,78</td><td></td></tr>
+</table>
+<p>La precisión de una clase se calcula sobre su columna, es decir, sobre lo predicho. El recall se calcula sobre su fila, es decir, sobre lo real.</p>
+<h3>Intuición</h3>
+<p>Interpretación práctica (diapositiva 34):</p>
+<ul>
+<li><b>Recall o exhaustividad:</b> capacidad de detectar los positivos. En salud: detectar la enfermedad entre los enfermos.</li>
+<li><b>Precisión:</b> en términos de medición, poca dispersión entre mediciones repetidas.</li>
+<li><b>Exactitud:</b> cercanía al valor verdadero. Está relacionada con el sesgo.</li>
+</ul>
+<p class="nota"><b>Nota de contradicción.</b> En la diapositiva 34, la definición «en forma práctica» de exactitud es «porcentaje de predicciones positivas que fueron correctas». Eso coincide con la fórmula de <i>precisión</i> de las diapositivas 33 y 38. La precisión, a su vez, aparece como «porcentaje de casos positivos detectados», que se parece al recall. Para calcular, conviene usar las fórmulas de las diapositivas 33 y 38.</p>
+<figure class="par"><img src="imagenes/u4/u4_p35.png" style="width:40%"><img src="imagenes/u4/u4_p37.png" style="width:52%"><figcaption>Izquierda: diferencia entre exactitud y precisión con blancos de tiro. Derecha: curvas ROC con distintos AUC (100 %, 75 %, 50 % y 0 %). <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositivas 35 y 37.</span></figcaption></figure>
+<p><b>Curva ROC (diapositiva 36).</b> Grafica la tasa de verdaderos positivos (TPR o recall) contra la tasa de falsos positivos (FPR). Cada punto corresponde a un umbral de clasificación distinto.</p>
+<p><b>AUC (diapositiva 37).</b> Es el área bajo la curva ROC y va de 0 a 1. Según la diapositiva, 0 equivale a un modelo aleatorio y 1 a un modelo que generaliza muy bien.</p>
+<h3>Cuándo se usa</h3>
+<ul>
+<li>Exactitud: resume el acierto global.</li>
+<li>Precisión y recall: miran cada clase.</li>
+<li>Macro: da igual peso a cada clase.</li>
+<li>F1: combina precisión y recall.</li>
+<li>ROC y AUC: evalúan todos los umbrales de un clasificador binario.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp2-resultados">TP2</a> (precision y recall macro, accuracy y matriz de confusión) y <a href="#tp3-resultados">TP3</a> (precision y recall weighted, accuracy y matriz de confusión).</p>
+</section>
+
+<section class="tema" id="u4-t6">
+<h2>4.6 Validación cruzada, Monte Carlo y pipeline de evaluación</h2>
+<h3>Definición</h3>
+<p><b>Validación cruzada k-fold (diapositiva 40):</b></p>
+<ol>
+<li>Dividir los datos en k folds.</li>
+<li>Entrenar en k−1 folds y evaluar en el restante.</li>
+<li>Repetir k veces, cambiando el fold de evaluación.</li>
+<li>Promediar las k evaluaciones.</li>
+</ol>
+<p><b>Validación Monte Carlo (diapositiva 42):</b></p>
+<ol>
+<li>Generar m particiones aleatorias de entrenamiento y validación.</li>
+<li>Entrenar y evaluar en cada una.</li>
+<li>Promediar las métricas y su varianza.</li>
+</ol>
+<figure><img src="imagenes/u4/u4_p41.png" style="width:80%"><figcaption>Validación cruzada de 5 folds: en cada iteración un fold distinto (20 %) es test y el resto (80 %) es entrenamiento. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 41.</span></figcaption></figure>
+<h3>Intuición</h3>
+<p>Diferencias entre ambos métodos (diapositiva 43):</p>
+<table>
+<tr><th>K-fold</th><th>Monte Carlo</th></tr>
+<tr><td>Cada observación va una sola vez a test.</td><td>Particiones aleatorias repetidas.</td></tr>
+<tr><td>Aprovecha mejor pocos datos.</td><td>Da más flexibilidad en el tamaño de los conjuntos.</td></tr>
+<tr><td>La estimación es más estable.</td><td>Una observación puede repetirse en varias particiones.</td></tr>
+<tr><td>K suele valer 5 o 10.</td><td>M repeticiones, por ejemplo 100 o 1000.</td></tr>
+</table>
+<p>Monte Carlo sirve para medir la variabilidad del rendimiento. También conviene cuando los datos son muy grandes y k folds resulta costoso.</p>
+<p>Ambos métodos cumplen dos roles (diapositiva 42). Primero ayudan a elegir hiperparámetros. Después estiman la generalización antes del test final.</p>
+<h3>Fórmulas clave</h3>
+<p>El rendimiento final es el promedio de las métricas de las k (o m) evaluaciones. Los TP reportan además el desvío estándar entre folds.</p>
+<h3>Pipeline: validación interna y evaluación (diapositivas 44 a 47)</h3>
+<ol>
+<li><b>Esquema de partición:</b> k-fold o Monte Carlo. Cada iteración separa entrenamiento y test.</li>
+<li><b>Optimización de hiperparámetros:</b> dentro del entrenamiento se separa una porción de validación interna. Se ajusta, por ejemplo, la profundidad del árbol, el k de k-NN o C y γ de SVM.</li>
+<li><b>Entrenamiento:</b> con los mejores hiperparámetros, se entrena con todo el entrenamiento de la iteración.</li>
+<li><b>Evaluación global:</b> se evalúa en el test de la iteración, se repite en todas y se promedian las métricas.</li>
+</ol>
+<figure><img src="imagenes/u4/u4_p45.png" style="width:75%"><figcaption>Pipeline de evaluación: partición, división train/test, validación interna, optimización, entrenamiento final, evaluación y repetición. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 45.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>La validación cruzada tiene dos usos (diapositiva 40):</p>
+<ul>
+<li><b>Optimizar hiperparámetros:</b> se prueba cada combinación con CV y se elige la de mejor rendimiento medio.</li>
+<li><b>Evaluar el modelo final:</b> la estimación es más robusta que con una sola división.</li>
+</ul>
+<p>El notebook de clasificación usa <code>GridSearchCV</code> con max_depth ∈ {3, 4, 5, 6} y max_features ∈ {3, …, 13} (celda 33).</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2</a> (GridSearchCV con 5 folds sobre train) y <a href="#tp3-metodo">TP3</a> (StratifiedKFold con k=5 sobre todo el conjunto limpio, con media ± desvío).</p>
+</section>
+
+<section class="tema" id="u4-t7">
+<h2>4.7 Árboles de regresión con CART</h2>
+<h3>Definición</h3>
+<p>En regresión, CART hace particiones binarias del espacio de características (diapositiva 57). Busca regiones donde la variable continua sea lo más homogénea posible. La predicción de cada región es el promedio de sus datos.</p>
+<h3>Intuición</h3>
+<p>El ejemplo predice la efectividad (%) de un medicamento según la dosis en mg (diapositivas 55 y 56). Si la relación fuera lineal, alcanzaría una regresión lineal. Acá no lo es:</p>
+<ul>
+<li>en un rango de dosis la efectividad es baja;</li>
+<li>en otro rango es alta;</li>
+<li>en otro rango es media.</li>
+</ul>
+<p>El árbol aproxima la curva con escalones.</p>
+<p><b>Procedimiento (diapositivas 59 a 65):</b></p>
+<ol>
+<li>Ordenar los valores de la característica en forma ascendente.</li>
+<li>Calcular el punto medio entre cada par consecutivo: son los <b>umbrales candidatos</b>.</li>
+<li>Medir la dispersión de cada región con el error cuadrático medio.</li>
+<li>Calcular el costo de cada umbral y elegir el menor.</li>
+<li>Repetir en cada región.</li>
+</ol>
+<figure><img src="imagenes/u4/u4_p58.png" style="width:80%"><figcaption>Particiones sucesivas de la dosis y árbol de regresión con el promedio de efectividad en cada hoja. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 58.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p>Error cuadrático medio de una región. N es la cantidad de datos de la región (diapositiva 62):</p>
+<div class="eq">ECM = \frac{1}{N}\sum_{i=1}^{N}\left(dato_i - promedio_{regi\acute{o}n}\right)^2</div>
+<p>Costo del umbral: es la suma de los ECM de cada lado, ponderados por la fracción de datos (diapositiva 63):</p>
+<div class="eq">Costo = \frac{N_{izq}}{N}\,ECM_{izq} + \frac{N_{der}}{N}\,ECM_{der}</div>
+<p><b>Ejemplo (diapositivas 60 a 64).</b> Con el umbral «dosis ≤ 10 mg»:</p>
+<ul>
+<li>La región izquierda tiene un solo punto: ECM = 0.</li>
+<li>La derecha tiene 11 puntos, con promedio de 40 % y ECM = 1127,3.</li>
+<li>El costo es 1033,4.</li>
+</ul>
+<p>Al probar todos los umbrales, el mejor es «dosis ≤ 37,5 mg».</p>
+<figure><img src="imagenes/u4/u4_p64.png" style="width:52%"><figcaption>Costo de cada umbral candidato. El mínimo está en dosis ≤ 37,5 mg. <span class="src">Fuente: U4/Mineria_Datos_U4.pdf, diapositiva 64.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando la relación entre variables no es lineal. El ejemplo de la cátedra usa el dataset de diabetes (442 pacientes, diapositivas 71 a 74):</p>
+<ul>
+<li>Modelo: <code>DecisionTreeRegressor(max_depth=5, criterion='squared_error')</code>.</li>
+<li>Resultado: MAE = 48,1, MSE = 3613,8 y RMSE = 60,1.</li>
+</ul>
+<p>En el notebook de taxis, la variable más importante es trip_distance (0,88).</p>
+<figure class="par"><img src="imagenes/u4/u4_nbreg_c75.png" style="width:44%"><img src="imagenes/u4/u4_nbreg_c81.png" style="width:40%"><figcaption>Notebook de tarifas de taxi. Izquierda: importancia de variables. Derecha: valores reales frente a predicciones en test. <span class="src">Fuente: U4/U4_Practica/U4_DecisionTreeRegresion.ipynb, celdas 75 y 81.</span></figcaption></figure>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2, actividad 2</a> (estimación de Profit con DecisionTreeRegressor).</p>
+</section>
+
+<section class="tema" id="u4-t8">
+<h2>4.8 Métricas de regresión</h2>
+<h3>Definición</h3>
+<p>Miden la diferencia entre el valor real y el predicho (diapositivas 66 y 67). En las fórmulas, y<sub>i</sub> es el valor real y x<sub>i</sub> el predicho.</p>
+<h3>Fórmulas clave</h3>
+<p>Diapositiva 68:</p>
+<div class="eq">MAE = \frac{\sum_{i=1}^{n}|y_i - x_i|}{n} \qquad MSE = \frac{\sum_{i=1}^{n}(y_i - x_i)^2}{n} \qquad RMSE = \sqrt{\frac{\sum_{i=1}^{n}(y_i - x_i)^2}{n}}</div>
+<div class="eq">MAPE = \frac{100}{n}\sum_{i=1}^{n}\left|\frac{y_i - x_i}{y_i}\right| \qquad RMSLE = \sqrt{\frac{\sum_{i=1}^{n}\left(\log(y_i+1) - \log(x_i+1)\right)^2}{n}}</div>
+<div class="eq">R^2 = 1 - \frac{\sum (y_i - x_i)^2}{\sum (y_i - \mu_y)^2} \qquad R^2_{ajustado} = 1 - \frac{(1 - R^2)(N - 1)}{N - M - 1}</div>
+<h3>Intuición</h3>
+<ul>
+<li><b>MAE:</b> usa el valor absoluto para que los errores no se cancelen. Es más robusto ante outliers.</li>
+<li><b>MSE:</b> eleva al cuadrado y penaliza los errores grandes. Es diferenciable.</li>
+<li><b>RMSE:</b> devuelve el error en las unidades originales. Es el más usado.</li>
+<li><b>MAPE:</b> porcentual e independiente de la escala. Puede indefinirse con valores reales cercanos a 0.</li>
+<li><b>R²:</b> proporción de la variación explicada. Vale 1 en el mejor caso y 0 en el peor. Nunca baja al agregar variables, y eso puede engañar.</li>
+<li><b>R² ajustado:</b> penaliza las variables que no aportan.</li>
+<li><b>RMSLE:</b> usa logaritmos para atenuar el efecto de los outliers. Cuanto más cerca de 0, mejor.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Recomendaciones de la diapositiva 69:</p>
+<ul>
+<li>MAE conviene con outliers.</li>
+<li>RMSE conviene para comparar modelos de regresión, mejor que R².</li>
+<li>En MAE, MSE y RMSE, más chico es mejor. En R², más grande es mejor.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp2-resultados">TP2, actividad 2</a> (MAE, MSE y RMSE en los test 80/20 y 70/30; el RMSE es el criterio de selección).</p>
+</section>
+
+<section class="tema" id="u4-t9">
+<h2>4.9 Estandarización y separación de datos (fuga de datos)</h2>
+<h3>Definición</h3>
+<p>La estandarización se hace antes de entrenar, pero <b>después</b> de separar entrenamiento y prueba (diapositiva 70). Si se estandariza todo antes de dividir, la información de test se filtra al entrenamiento. Eso es <b>fuga de datos</b> (data leakage).</p>
+<h3>Intuición</h3>
+<p>En producción no se conocen los datos futuros. El modelo debe evaluarse en las mismas condiciones.</p>
+<p>El notebook de taxis da otra forma de fuga (celdas 24 a 32): usar variables que solo se conocen después del fenómeno a predecir. Ejemplos: la propina y el tiempo real del viaje, porque se conocen al terminar el viaje.</p>
+<h3>Fórmulas clave</h3>
+<p>Proceso correcto (diapositiva 70):</p>
+<ol>
+<li>Separar entrenamiento y prueba.</li>
+<li>Calcular la media y el desvío solo con entrenamiento.</li>
+<li>Estandarizar entrenamiento y prueba con esos mismos parámetros.</li>
+<li>Entrenar con el entrenamiento estandarizado.</li>
+<li>Evaluar con la prueba estandarizada.</li>
+</ol>
+<h3>Cuándo se usa</h3>
+<p>Se aplica siempre que haya escalado, imputación u otra transformación aprendida de los datos.</p>
+<p>Ejemplo del notebook de taxis: la optimización bajó el RMSE de validación de 3,23 a 3,06. El de test bajó a 4,48. El de train subió a 2,97. Según la celda 92, esto indica mejor generalización.</p>
+<p class="nota"><b>Nota de contradicción.</b> La tabla de la celda 91 muestra RMSE antes de optimizar de 0 en train y 6,52 en test. El texto de la celda 92 dice 2,71 en train y 4,56 en test.</p>
+<p class="aplica">Se aplica en: <a href="#tp2-metodo">TP2</a> (OneHotEncoder y StandardScaler ajustados solo con train) y <a href="#tp3-metodo">TP3</a> (StandardScaler dentro del pipeline de GridSearchCV).</p>
+</section>
+</section>

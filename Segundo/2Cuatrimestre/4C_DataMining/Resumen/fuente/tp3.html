@@ -1,0 +1,156 @@
+<section class="tp" id="tp3" data-titulo="TP3. SVM y Random Forest (recomendación de cultivos)">
+<h1>TP3. SVM y Random Forest (recomendación de cultivos)</h1>
+<p class="fuente-unidad">Fuentes: TPs/TP_MD_Frank_Winter/TP3/TP3.pdf (consigna que sigue el notebook), TPs/TP3/TP3.pdf (otra versión, ver nota en la <a href="#tps">introducción de los TPs</a>) y TPs/TP_MD_Frank_Winter/TP3/TP3_MD_Frank_Winter.ipynb (73 celdas). Todo usa random_state = 13.</p>
+
+<section class="tpsec" id="tp3-consigna">
+<h2>Consigna y objetivo</h2>
+<p>El objetivo es integrar las Unidades 5 y 6 en una clasificación multiclase: recomendar un cultivo a partir de parámetros de suelo y clima. El conjunto fue modificado a propósito. La consigna tiene cinco actividades:</p>
+<ol>
+<li><b>Preparación:</b> EDA. Reportar faltantes (dónde están y estrategia), duplicados (cuántos y qué se hace) y posibles outliers. StandardScaler, porque SVM es sensible a la escala, y LabelEncoder.</li>
+<li><b>SVM lineal:</b> C en escala logarítmica (0,01 a 100). Validación cruzada estratificada con k = 5 sobre todo el conjunto limpio. Reportar Precision y Recall weighted y Accuracy, con media ± desvío.</li>
+<li><b>SVM RBF:</b> C ∈ {0,1, 1, 10, 100} y gamma ∈ {0,001, 0,01, 0,1, 1}. Tabla o heatmap de la interacción.</li>
+<li><b>Random Forest:</b> n_estimators ∈ {50, 100, 200, 500} y max_depth ∈ {5, 10, 20, None}. Analizar feature_importances_.</li>
+<li><b>Comparación:</b> tabla de los tres modelos y matriz de confusión de cada uno. Elegir según métricas, estabilidad (desvío), interpretabilidad y tiempo.</li>
+</ol>
+<p>Se usa el promedio <b>weighted</b> porque hay un leve desbalance. Se valora especialmente detectar y tratar los faltantes y los duplicados.</p>
+</section>
+
+<section class="tpsec" id="tp3-datos">
+<h2>Datos usados</h2>
+<ul>
+<li><b>Archivo:</b> crop_recommendation_geo.csv, con 50004 filas y 17 columnas (celda 2).</li>
+<li><b>Predictoras (16):</b>
+<ul>
+<li>suelo: N, P, exch_bases, ph, soc, arcilla, arena y cec;</li>
+<li>clima y ubicación: temperatura, temp_min_mensual, temp_max_mensual, humedad, lluvia, estacionalidad_lluvias, radiacion_solar y elevacion.</li>
+</ul></li>
+<li><b>Objetivo:</b> clase, con 10 cultivos: algodón, arroz, banana, café, coco, frijol, garbanzo, lenteja, maíz y manzana.</li>
+</ul>
+<p class="nota"><b>Nota.</b> La consigna dice «50005 muestras». El notebook aclara que son 50004 filas más el encabezado.</p>
+<p><b>Problemas detectados (celdas 6 a 27):</b></p>
+<ul>
+<li>3 nulos en una sola fila de café (ph, cec y humedad).</li>
+<li>198 filas duplicadas: 109 de lenteja y 55 de manzana.</li>
+<li>2 filas con valores imposibles: una con ph de 25,3, y otra con ph de 18,0, arcilla de 142,4 % y humedad de 148,1 %.</li>
+<li>Colas derechas en soc (asimetría 4,74), P (3,90), elevacion (2,41), N (1,78) y lluvia (1,25).</li>
+<li>Clases balanceadas en el archivo original (razón 1,0).</li>
+</ul>
+<figure class="par"><img src="imagenes/tp3/tp3_c10.png" style="width:50%"><img src="imagenes/tp3/tp3_c17.png" style="width:44%"><figcaption>Izquierda: distribución de las 16 predictoras, con colas largas en N, P, soc, lluvia y elevacion, y dos picos en ph. Derecha: correlación de Pearson. temperatura con temp_min_mensual da 0,95 y ph con humedad da −0,78. <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celdas 10 y 17 (Figuras 1 y 3).</span></figcaption></figure>
+</section>
+
+<section class="tpsec" id="tp3-metodo">
+<h2>Método y decisiones</h2>
+<h3>1. Preparación</h3>
+<table>
+<tr><th>Decisión</th><th>Justificación en el notebook</th></tr>
+<tr><td>Eliminar la fila con 3 nulos.</td><td>Es 1 de 50004 filas. Imputarla reemplazaría 3 de sus 16 valores por constantes que no salen de ninguna medición (celda 21).</td></tr>
+<tr><td>Eliminar las 198 duplicadas y conservar la primera aparición.</td><td>Coinciden en las 16 variables continuas y en la clase, algo muy improbable entre dos mediciones. Si una copia queda en train y otra en test, las métricas salen infladas (celda 24).</td></tr>
+<tr><td>Eliminar las 2 filas con valores imposibles.</td><td>El pH no supera 14. Humedad y arcilla son porcentajes y no pasan de 100.</td></tr>
+<tr><td>Conservar los atípicos por IQR (soc 7,3 %, P 6,9 %, elevacion 5,6 %).</td><td>Un contenido alto de carbono o fósforo, o una altura grande, son valores posibles.</td></tr>
+<tr><td>No eliminar variables correlacionadas.</td><td>La consigna no pide selección de variables. En Random Forest la importancia se reparte entre ellas.</td></tr>
+<tr><td>Codificar clase en orden alfabético (0 = algodón, 9 = manzana).</td><td>Lo pide la consigna (LabelEncoder).</td></tr>
+<tr><td>Usar StandardScaler <b>dentro del pipeline</b> de cada fold. Random Forest va sin estandarizar.</td><td>Según U4, la estandarización se ajusta solo con entrenamiento para evitar la fuga de datos. Random Forest no depende de la escala.</td></tr>
+</table>
+<p>Quedan 49803 filas (se eliminaron 201). El desbalance es leve: de 4891 (lenteja) a 5000, con razón 1,022. Aparece recién al eliminar duplicados.</p>
+<h3>Esquema de evaluación común</h3>
+<ul>
+<li>Las actividades 2, 3 y 4 usan un mismo StratifiedKFold de 5 folds, con mezcla previa porque el CSV está ordenado por clase. Así las comparaciones usan los mismos folds.</li>
+<li>La búsqueda se hace con GridSearchCV sobre todo el conjunto limpio.</li>
+<li><b>Criterio de elección:</b> la configuración más rápida entre las que quedan a un desvío de la mejor accuracy media. Las diferencias menores a un desvío no se distinguen de la variación entre folds, y el tiempo es un criterio de la actividad 5.</li>
+</ul>
+<h3>2. SVM lineal</h3>
+<p>Se probó C ∈ {0,01, 0,1, 1, 10, 100}. La accuracy va de 0,605 a 0,623. La mejor media es C = 100 (0,623 ± 0,005), y C = 1 y C = 10 quedan dentro del desvío.</p>
+<p><b>Elegido: C = 1</b> (0,622). Entrena en 95 s por fold, frente a 161 s con C = 10 y 549 s con C = 100.</p>
+<h3>3. SVM RBF</h3>
+<p>Se probaron 16 combinaciones (80 entrenamientos). La mejor media es C = 10 y gamma = 1 (0,886). Dentro de su desvío queda C = 100 y gamma = 0,1 (0,885).</p>
+<p><b>Elegido: C = 100 y gamma = 0,1.</b> Entrena en 33 s frente a 89 s y tiene el menor desvío de la tabla (0,002). Queda en el borde de la grilla.</p>
+<h3>4. Random Forest</h3>
+<p>Se probaron 16 combinaciones. La mejor media es max_depth = None con 500 árboles (0,917). Seis configuraciones quedan dentro del desvío, todas con max_depth de 20 o None.</p>
+<p><b>Elegido: max_depth = None con 50 árboles</b> (0,914). Entrena en 8 s por fold frente a 69 s.</p>
+<h3>5. Matrices de confusión</h3>
+<p>Se usó el primer fold de la validación cruzada: cada configuración elegida se entrena con los otros 4 folds y predice ese fold.</p>
+</section>
+
+<section class="tpsec" id="tp3-resultados">
+<h2>Resultados y gráficos principales</h2>
+<figure><img src="imagenes/tp3/tp3_c44.png" style="width:46%"><figcaption>SVM lineal: métricas medias ± desvío según C. La accuracy se aplana desde C = 1 (de 1 a 100 gana solo 0,001). <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celda 44 (Figura 5).</span></figcaption></figure>
+<figure><img src="imagenes/tp3/tp3_c51.png" style="width:86%"><figcaption>SVM RBF: accuracy media (izquierda) y desvío (derecha) según C y gamma. Con gamma = 0,001 no pasa de 0,689 (subajuste). Los valores altos (0,824 a 0,886) aparecen con C ≥ 1 y gamma ≥ 0,1. <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celda 51 (Figura 6).</span></figcaption></figure>
+<figure><img src="imagenes/tp3/tp3_c58.png" style="width:86%"><figcaption>Random Forest: accuracy según n_estimators y max_depth. Ronda 0,64 con profundidad 5, 0,84 con 10 y 0,91 con 20 o None. n_estimators mueve 0,004 o menos. <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celda 58 (Figura 7).</span></figcaption></figure>
+<figure><img src="imagenes/tp3/tp3_c61.png" style="width:56%"><figcaption>Importancia de variables del Random Forest elegido. Las 8 variables de clima y ubicación suman 0,70. Lidera temp_min_mensual (0,110). Ninguna de suelo supera 0,041 y la menor es N (0,026). <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celda 61 (Figura 8).</span></figcaption></figure>
+<p><b>Tabla comparativa (celda 64):</b></p>
+<table>
+<tr><th>Algoritmo</th><th>Configuración</th><th>Precision w.</th><th>Recall w.</th><th>Accuracy</th><th>Tiempo por fold</th></tr>
+<tr><td>SVM lineal</td><td>C = 1</td><td>0,622 ± 0,005</td><td>0,622 ± 0,005</td><td>0,622 ± 0,005</td><td>94,6 s</td></tr>
+<tr><td>SVM RBF</td><td>C = 100, gamma = 0,1</td><td>0,884 ± 0,002</td><td>0,885 ± 0,002</td><td>0,885 ± 0,002</td><td>32,8 s</td></tr>
+<tr><td>Random Forest</td><td>max_depth = None, 50 árboles</td><td>0,913 ± 0,004</td><td>0,914 ± 0,004</td><td>0,914 ± 0,004</td><td>8,5 s</td></tr>
+</table>
+<figure><img src="imagenes/tp3/tp3_c68.png" style="width:96%"><figcaption>Matrices de confusión en el primer fold: SVM lineal (0,619), RBF (0,885) y Random Forest (0,911). El lineal confunde banana con café 205 veces. Maíz es la clase más difícil en los tres (recall de 0,391, 0,728 y 0,767). <span class="src">Fuente: TP3_MD_Frank_Winter.ipynb, celda 68 (Figura 9).</span></figcaption></figure>
+</section>
+
+<section class="tpsec" id="tp3-conclusiones">
+<h2>Conclusiones e interpretación</h2>
+<ul>
+<li><b>Limpieza.</b> Se eliminaron 201 filas: 198 duplicadas, 1 con nulos y 2 imposibles. Los atípicos por IQR se conservaron porque son colas posibles.</li>
+<li><b>SVM lineal (0,622).</b> El límite lo pone la frontera lineal: los cultivos se solapan y C cambia poco el resultado.</li>
+<li><b>SVM RBF (0,885).</b> Supera al lineal por 0,263. Con gamma chico subajusta.</li>
+<li><b>Modelo elegido: Random Forest (0,914).</b>
+<ul>
+<li>Supera al RBF por 0,029, más de siete veces su desvío.</li>
+<li>Entrena en 8 s frente a 33 s y 95 s.</li>
+<li>Da la importancia de las variables. U6 cuenta eso como ventaja, y U5 señala que un SVM no lineal es difícil de interpretar.</li>
+<li>El RBF es la segunda opción y el más estable (desvío 0,002).</li>
+</ul></li>
+<li><b>Profundidad e importancia.</b> max_depth pesa mucho más que n_estimators. El clima importa más que el suelo.</li>
+<li><b>Hipótesis.</b>
+<ul>
+<li>La de temperaturas se cumplió en parte: temp_min y temp_max solo correlacionan 0,52.</li>
+<li>La del desbalance no se cumplió en el archivo original: aparece recién al eliminar duplicados.</li>
+</ul></li>
+<li><b>Limitaciones.</b>
+<ul>
+<li>El RBF queda en el borde de la grilla (C = 100).</li>
+<li>Las matrices usan un solo fold.</li>
+<li>La importancia sale de un modelo entrenado con todos los datos.</li>
+<li>Los tiempos se midieron con folds en paralelo.</li>
+<li>Se usó una sola semilla.</li>
+</ul></li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp3-teoria">
+<h2>Temas de teoría que aplica</h2>
+<ul>
+<li>Limpieza y estandarización: <a href="#u1-t4">1.4</a>.</li>
+<li>Métricas y matriz de confusión: <a href="#u4-t5">4.5</a>.</li>
+<li>Validación cruzada: <a href="#u4-t6">4.6</a>.</li>
+<li>Fuga de datos y escalado dentro del fold: <a href="#u4-t9">4.9</a>.</li>
+<li>SVM lineal: <a href="#u5-t3">5.3</a>.</li>
+<li>Parámetro C: <a href="#u5-t4">5.4</a>.</li>
+<li>Kernel RBF y gamma: <a href="#u5-t5">5.5</a>.</li>
+<li>Multiclase e interpretabilidad de SVM: <a href="#u5-t6">5.6</a>.</li>
+<li>Random Forest e importancia de variables: <a href="#u6-t3">6.3</a>.</li>
+</ul>
+</section>
+
+<section class="tpsec" id="tp3-preguntas">
+<h2>Preguntas probables de defensa</h2>
+<div class="pregunta"><p class="q">1. ¿Por qué eliminaron la fila con nulos en lugar de imputarla?</p><p class="a">Es 1 de 50004 filas. Imputarla reemplazaría 3 de sus 16 valores por constantes que no salen de ninguna medición.</p></div>
+<div class="pregunta"><p class="q">2. ¿Cómo saben que las 198 filas son duplicados y no mediciones coincidentes?</p><p class="a">Coinciden en las 16 variables continuas y en la clase. Eso es muy improbable entre dos mediciones distintas.</p></div>
+<div class="pregunta"><p class="q">3. ¿Qué pasa si no se eliminan los duplicados?</p><p class="a">Una copia puede quedar en train y otra en test. El modelo se evalúa con ejemplos ya vistos y las métricas salen infladas.</p></div>
+<div class="pregunta"><p class="q">4. ¿Por qué eliminaron solo 2 filas por outliers si el IQR marca miles?</p><p class="a">Los atípicos de soc, P y elevacion son colas posibles. Solo se eliminaron valores físicamente imposibles: pH mayor que 14 y porcentajes mayores que 100.</p></div>
+<div class="pregunta"><p class="q">5. ¿Por qué el StandardScaler va dentro del pipeline?</p><p class="a">Así se ajusta con los 4 folds de entrenamiento y se aplica al fold de test. Evita la fuga de datos, como indica U4.</p></div>
+<div class="pregunta"><p class="q">6. ¿Por qué Random Forest no se estandariza?</p><p class="a">Los árboles cortan por umbrales y no dependen de la escala.</p></div>
+<div class="pregunta"><p class="q">7. ¿Por qué usaron promedio weighted?</p><p class="a">Lo pide la consigna por el leve desbalance. Después de limpiar, la razón es 1,022.</p></div>
+<div class="pregunta"><p class="q">8. ¿Por qué mezclaron antes de armar los folds?</p><p class="a">El CSV está ordenado por clase. Sin mezclar, los folds no serían representativos.</p></div>
+<div class="pregunta"><p class="q">9. ¿Por qué no eligieron siempre la configuración de mejor accuracy media?</p><p class="a">Las diferencias menores a un desvío no se distinguen de la variación entre folds. Entre esas, se eligió la más rápida, porque el tiempo es un criterio de la consigna.</p></div>
+<div class="pregunta"><p class="q">10. ¿Por qué el SVM lineal casi no mejora al subir C?</p><p class="a">El límite lo pone la frontera lineal, no la regularización. Los cultivos se solapan y un hiperplano no los separa.</p></div>
+<div class="pregunta"><p class="q">11. ¿Qué indica la columna gamma = 0,001 del heatmap?</p><p class="a">Subajuste. La accuracy no pasa de 0,689 aunque C llegue a 100.</p></div>
+<div class="pregunta"><p class="q">12. ¿Qué limitación tiene el RBF elegido?</p><p class="a">C = 100 está en el borde de la grilla. Valores mayores podrían rendir algo más.</p></div>
+<div class="pregunta"><p class="q">13. ¿Qué pesa más en Random Forest, max_depth o n_estimators?</p><p class="a">max_depth. La accuracy pasa de 0,64 a 0,91 según la profundidad. Pasar de 50 a 500 árboles suma solo 0,003.</p></div>
+<div class="pregunta"><p class="q">14. ¿Por qué la importancia se reparte entre las temperaturas?</p><p class="a">temperatura y temp_min_mensual tienen correlación de 0,95. Como no se eliminaron variables correlacionadas, comparten la importancia.</p></div>
+<div class="pregunta"><p class="q">15. ¿Por qué eligieron Random Forest si el RBF es más estable?</p><p class="a">Su ventaja de 0,029 supera siete veces su desvío. Además entrena casi 4 veces más rápido (8,5 s frente a 32,8 s) y da la importancia de las variables.</p></div>
+<div class="pregunta"><p class="q">16. ¿Por qué la matriz de confusión usa un solo fold y qué limita?</p><p class="a">La consigna permite un fold o un split adicional. La accuracy del fold queda dentro de un desvío de la media, pero es una sola muestra.</p></div>
+<div class="pregunta"><p class="q">17. ¿Cuál es la clase más difícil y con qué se confunde?</p><p class="a">Maíz, con recall de 0,391, 0,728 y 0,767 en los tres modelos. Además, garbanzo se confunde con lenteja en RBF y Random Forest (49 y 50 veces).</p></div>
+</section>
+<!--VOLVER-->
+</section>

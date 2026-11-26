@@ -1,0 +1,193 @@
+<section class="unidad" id="u6" data-titulo="Unidad 6. Métodos de ensamble">
+<h1>Unidad 6. Métodos de ensamble</h1>
+<p class="fuente-unidad">Fuentes: U6/Mineria_Datos_U6.pdf (33 diapositivas), U6/Practica/U6_Ensambles.ipynb, Ensambles_RandomForest.ipynb, RF_Insurance.ipynb, RF_heartBinomial.ipynb y U6/Practica/gas_detection.zip. El zip se leyó en memoria, sin descomprimirlo.</p>
+
+<section class="tema" id="u6-t1">
+<h2>6.1 Métodos de ensamble</h2>
+<h3>Definición</h3>
+<p>Un ensamble combina las decisiones de varios clasificadores para clasificar instancias nuevas (Dzeroski y Zenki, 2000; diapositiva 2). Busca un resultado mejor que el de cualquier modelo individual (diapositiva 3).</p>
+<p>La diapositiva 3 distingue tres tipos:</p>
+<ul>
+<li><b>Por promedio:</b> promedia los resultados. Se usa cuando los modelos dan resultados similares y con poca variación.</li>
+<li><b>Por votación:</b> cuenta los votos de los modelos. Se usa cuando los resultados son muy distintos.</li>
+<li><b>Por mezcla:</b> combina los resultados. Se usa cuando los resultados son similares, pero varían mucho.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Varios modelos que se equivocan en cosas distintas se corrigen entre sí. La diapositiva 2 da cuatro razones para ensamblar:</p>
+<ul>
+<li>Con pocos datos no se puede elegir un único mejor clasificador.</li>
+<li>Combinar clasificadores redundantes y complementarios mejora la robustez, la exactitud y la generalidad.</li>
+<li>Cada clasificador generaliza con patrones distintos.</li>
+<li>Los ensambles suelen ser más exactos que los clasificadores individuales.</li>
+</ul>
+<figure><img src="imagenes/u6/u6_p04.png" style="width:60%"><figcaption>Esquema de ensamble: N clasificadores base y un meta clasificador que produce las predicciones. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositiva 4.</span></figcaption></figure>
+<p><b>Dos formas de construirlos (diapositiva 7):</b></p>
+<ol>
+<li><b>En paralelo:</b> todos los clasificadores base usan el mismo algoritmo, por ejemplo árboles. Se altera el conjunto de entrenamiento para que sean distintos. Ejemplo: bagging.</li>
+<li><b>En secuencia:</b> se combinan clasificadores, incluso muy distintos, y cada uno usa los resultados del anterior.</li>
+</ol>
+<p>La combinación paralela de clasificadores similares tiene dos técnicas básicas: <b>bagging</b> y <b>boosting</b> (diapositiva 8). Se diferencian en cómo se arma el entrenamiento de cada clasificador y en el peso de cada uno.</p>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> La diapositiva no da una fórmula general de ensamble.</p>
+<h3>Ventajas y desventajas (diapositivas 5 y 6)</h3>
+<ul>
+<li><b>Ventajas:</b> son más robustos por la diversidad de modelos. La diapositiva también dice que son más fáciles de implementar, configurar y entrenar.</li>
+<li><b>Desventajas:</b>
+<ul>
+<li>Requieren muchos recursos computacionales.</li>
+<li>Pueden ser difíciles de entrenar y de interpretar.</li>
+<li>Pueden sobreajustar.</li>
+</ul></li>
+</ul>
+<p class="nota"><b>Nota.</b> La diapositiva 5 dice que los ensambles son «más fáciles de entrenar». La diapositiva 6 dice que «pueden ser difíciles de entrenar».</p>
+<h3>Cuándo se usa</h3>
+<p>Se usa en clasificación y en regresión cuando un solo modelo no alcanza la exactitud o la estabilidad buscadas (diapositiva 3).</p>
+</section>
+
+<section class="tema" id="u6-t2">
+<h2>6.2 Bagging</h2>
+<h3>Definición</h3>
+<p>Bagging (Breiman, 1996) genera cientos o miles de conjuntos de entrenamiento con <b>muestreo con reemplazo</b> (bootstrap) a partir del original (diapositivas 9 y 11). Entrena un clasificador por conjunto y combina las decisiones.</p>
+<h3>Intuición</h3>
+<p>El algoritmo tiene tres pasos (diapositiva 11):</p>
+<ol>
+<li><b>Bootstrap:</b> de N elementos se toman N' ≤ N al azar con reemplazo. En general N' = N, así que hay elementos repetidos. Con menos frecuencia también se usan d' ≤ d variables, lo que reduce la colinealidad.</li>
+<li><b>Entrenamiento en paralelo:</b> un clasificador base independiente por subconjunto. Lo típico son árboles de profundidad limitada.</li>
+<li><b>Agregación:</b> voto mayoritario con igual peso en clasificación, o promedio en regresión.</li>
+</ol>
+<p>Los clasificadores base no necesitan ser muy precisos. Sus errores quedan minimizados frente a la decisión de la mayoría (diapositiva 9).</p>
+<figure><img src="imagenes/u6/u6_p13.png" style="width:66%"><figcaption>Algoritmo bagging: varios modelos entrenados con muestras distintas y un meta clasificador que combina las predicciones. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositiva 13.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><b>Error out-of-bag (diapositiva 10).</b> Es el promedio de los errores de cada clasificador base sobre los elementos que no usó para entrenar. Permite usar todos los datos para construir el ensamble. Aun así, si hay datos suficientes, se recomienda un conjunto de test.</p>
+<h3>Ventajas y desventajas (diapositiva 12)</h3>
+<ul>
+<li><b>Ventajas:</b> es simple y efectivo, y <b>reduce la varianza</b>.</li>
+<li><b>Desventajas:</b> pierde interpretabilidad y tiene alto costo computacional. No es adecuado para tiempo real.</li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Se usa con modelos de alta varianza, como los árboles profundos. En el notebook U6_Ensambles (make_moons, celdas 13 a 18):</p>
+<ul>
+<li>Un árbol profundo da accuracy 1,000 en train y 0,875 en test.</li>
+<li>Bagging sube el test a 0,888, con F1 0,889 y accuracy OOB 0,866.</li>
+</ul>
+<figure><img src="imagenes/u6/u6_nb_c15.png" style="width:72%"><figcaption>Árbol profundo frente a ensamble sobre el conjunto sintético make_moons. <span class="src">Fuente: U6/Practica/U6_Ensambles.ipynb, celda 15.</span></figcaption></figure>
+</section>
+
+<section class="tema" id="u6-t3">
+<h2>6.3 Random Forest</h2>
+<h3>Definición</h3>
+<p>Random Forest (Breiman, 2001) genera muchos árboles de decisión sobre el conjunto de entrenamiento (diapositiva 16). Agrega dos fuentes de aleatoriedad:</p>
+<ul>
+<li>la muestra bootstrap de cada árbol;</li>
+<li>un subconjunto aleatorio de atributos.</li>
+</ul>
+<h3>Intuición</h3>
+<p>Un árbol chico tiene baja varianza y alto sesgo. Un árbol muy complejo sobreajusta y tiene varianza alta (diapositiva 14). El ensamble es una forma de manejar este compromiso entre sesgo y varianza.</p>
+<p>El notebook U6_Ensambles (celda 19) agrega un dato. En bagging todos los atributos compiten en cada división. Si una variable domina, los árboles se parecen. Random Forest evalúa en cada nodo solo un subconjunto de atributos, típicamente <span class="ieq">p \approx \sqrt{d}</span>. Así descorrelaciona los árboles.</p>
+<figure class="par"><img src="imagenes/u6/u6_p15.png" style="width:42%"><img src="imagenes/u6/u6_p17.png" style="width:40%"><figcaption>Izquierda: compromiso sesgo-varianza según la complejidad. Derecha: bootstrap, árboles de decisión y meta-clasificador. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositivas 15 y 17.</span></figcaption></figure>
+<p><b>Algoritmo (diapositiva 16):</b></p>
+<ol>
+<li>Tomar una muestra aleatoria de m observaciones con repetición (bootstrap).</li>
+<li>Hacer crecer un árbol con n atributos elegidos al azar. Cada árbol crece hasta su máxima extensión y maximiza la ganancia de información.</li>
+<li>Repetir los pasos 1 y 2 para k árboles.</li>
+<li>Predecir por voto mayoritario de los k árboles.</li>
+</ol>
+<h3>Fórmulas clave</h3>
+<p><b>Out-of-bag (diapositiva 18).</b> Alrededor de un tercio de los datos queda fuera de cada muestra bootstrap. Esas muestras OOB sirven como test. El OOB error es tan preciso como un test del mismo tamaño que el entrenamiento. Por eso se podría no usar un test adicional.</p>
+<p class="nota"><b>Nota de contradicción.</b> La diapositiva 18 dice que queda fuera «un tercio» de los datos. La diapositiva 20 da 63,25 % como tamaño de muestra por defecto. El notebook U6_Ensambles (celda 16) dice que la probabilidad de que una observación no sea elegida «tiende a 0.36%». Ese valor no coincide con «un tercio».</p>
+<figure><img src="imagenes/u6/u6_p18.png" style="width:66%"><figcaption>Muestras bootstrap y datos out-of-bag (en rojo) que quedan fuera de cada muestra. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositiva 18.</span></figcaption></figure>
+<p><b>Hiperparámetros (diapositiva 20, nombres de R):</b></p>
+<ul>
+<li><b>ntree:</b> número de árboles. Debe estabilizar el error sin ser ineficiente.</li>
+<li><b>mtry:</b> variables candidatas en cada división.</li>
+<li><b>sampsize:</b> tamaño de la muestra. El valor por defecto es 63,25 % y suele estar entre 60 y 80 %. Un valor menor puede sesgar; uno mayor puede sobreajustar.</li>
+<li><b>nodesize:</b> mínimo de muestras en los nodos terminales.</li>
+<li><b>maxnodes:</b> máximo de nodos terminales.</li>
+</ul>
+<p>En scikit-learn los equivalentes son <code>n_estimators</code>, <code>max_features</code>, <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code> y <code>max_leaf_nodes</code> (notebook U6_Ensambles, celda 27).</p>
+<h3>Ventajas y desventajas (diapositiva 21)</h3>
+<ul>
+<li><b>Ventajas:</b>
+<ul>
+<li>Es eficiente y certero en bases grandes.</li>
+<li>Maneja muchos atributos y estima cuáles son los más importantes. Por eso también sirve para reducir dimensionalidad.</li>
+<li>Mantiene la precisión aunque falten muchos datos.</li>
+</ul></li>
+<li><b>Desventajas:</b>
+<ul>
+<li>Es difícil de visualizar.</li>
+<li>Puede sobreajustar con ruido.</li>
+<li>Da poco control sobre lo que hace el modelo.</li>
+</ul></li>
+</ul>
+<figure><img src="imagenes/u6/u6_nb_c22.png" style="width:62%"><figcaption>Fronteras de cinco árboles individuales y del Random Forest que los combina, sobre make_moons. <span class="src">Fuente: U6/Practica/U6_Ensambles.ipynb, celda 22.</span></figcaption></figure>
+<h3>Cuándo se usa</h3>
+<p>Se usa en clasificación y regresión con muchos atributos, cuando importa la exactitud y además la importancia de variables.</p>
+<p><b>Ejemplos:</b></p>
+<ul>
+<li><b>Trigo (diapositivas 22 a 26):</b> el modelo por defecto da accuracy 0,976. RandomizedSearchCV eligió max_depth = 9 y n_estimators = 451: precisión macro 0,980, recall 0,976 y accuracy 0,976.</li>
+<li><b>make_moons (notebook):</b> Random Forest da accuracy 0,887 y OOB 0,884.</li>
+<li><b>gas_detection.zip:</b> se clasifican 4 gases con 7 sensores. Las métricas rondan 0,97. Los hiperparámetros se optimizan con Optuna.</li>
+</ul>
+<p class="aplica">Se aplica en: <a href="#tp3-metodo">TP3, actividad 4</a> (RandomForestClassifier con grilla de n_estimators y max_depth, y feature_importances_).</p>
+</section>
+
+<section class="tema" id="u6-t4">
+<h2>6.4 Boosting</h2>
+<h3>Definición</h3>
+<p>Boosting parte de clasificadores base débiles: solo deben acertar algo más que el azar (diapositiva 27). Los construye en <b>secuencia</b> y repondera los datos. Los mal clasificados por el clasificador anterior pesan más en el siguiente.</p>
+<h3>Intuición</h3>
+<p>Cada etapa intenta corregir los errores de la anterior sin estropear lo que ya estaba bien (diapositiva 28). El clasificador combinado pondera a cada clasificador base según su precisión.</p>
+<p>Los pesos suelen ser decrecientes. El proceso se detiene cuando un clasificador nuevo ya no aporta.</p>
+<ul>
+<li>El entrenamiento es secuencial.</li>
+<li>La evaluación final puede hacerse en paralelo.</li>
+</ul>
+<figure><img src="imagenes/u6/u6_p29.png" style="width:62%"><figcaption>Boosting: cada clasificador se entrena con pesos que destacan los errores del anterior y luego se combinan. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositiva 29.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span> La unidad no da las fórmulas de pesos de AdaBoost ni de gradient boosting.</p>
+<h3>Tipos (diapositiva 30)</h3>
+<ul>
+<li><b>AdaBoost</b> (Freund y Schapire): identifica los puntos mal clasificados y ajusta sus pesos para minimizar el error de entrenamiento.</li>
+<li><b>Gradient boosting</b> (Friedman): cada predictor se entrena sobre los <b>errores residuales</b> del anterior, en lugar de cambiar pesos. Combina descenso de gradiente y boosting.</li>
+<li><b>XGBoost:</b> implementación de gradient boosting pensada para velocidad y escalabilidad. Usa varios núcleos en paralelo.</li>
+</ul>
+<h3>Ventajas y desventajas (diapositiva 31)</h3>
+<ul>
+<li><b>Ventajas:</b>
+<ul>
+<li>Mejora la precisión.</li>
+<li>Resiste el sobreajuste al reponderar.</li>
+<li>Maneja datos desbalanceados.</li>
+<li>Según la diapositiva, mejora la interpretabilidad al dividir el proceso de decisión.</li>
+</ul></li>
+<li><b>Desventajas:</b>
+<ul>
+<li>Es vulnerable a outliers.</li>
+<li>Es difícil de usar en tiempo real.</li>
+<li>Es costoso con datos grandes.</li>
+</ul></li>
+</ul>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando los clasificadores débiles cometen errores sistemáticos y conviene enfocarse en los casos difíciles. Ningún TP usa boosting.</p>
+</section>
+
+<section class="tema" id="u6-t5">
+<h2>6.5 Stacking</h2>
+<h3>Definición</h3>
+<p>Stacking aprovecha la complementariedad entre modelos base para mejorar el rendimiento y la generalización (diapositiva 32). Tiene dos fases: entrenar los modelos base y entrenar un <b>metamodelo</b>.</p>
+<h3>Intuición</h3>
+<ol>
+<li>Se separan entrenamiento y prueba.</li>
+<li>Cada modelo base se entrena con validación cruzada k-fold sobre el entrenamiento. Cada parte se predice con un modelo entrenado en las k−1 partes restantes.</li>
+<li>Esas predicciones se reordenan como el entrenamiento original. Las de todos los modelos base forman el nuevo entrenamiento del metamodelo.</li>
+<li>Las predicciones de los modelos base sobre la prueba forman la prueba del metamodelo.</li>
+<li>Se entrena el metamodelo con ese nuevo conjunto.</li>
+</ol>
+<figure><img src="imagenes/u6/u6_p33.png" style="width:70%"><figcaption>Stacking de uno y de varios niveles: modelos base, predicciones y modelo final. <span class="src">Fuente: U6/Mineria_Datos_U6.pdf, diapositiva 33.</span></figcaption></figure>
+<h3>Fórmulas clave</h3>
+<p><span class="nf">[no está en los apuntes]</span></p>
+<h3>Cuándo se usa</h3>
+<p>Se usa cuando se combinan modelos de tipos distintos que se complementan. Ningún TP usa stacking.</p>
+</section>
+</section>
