@@ -417,7 +417,7 @@ pre { font-family: Consolas, monospace; font-size: 8.4pt; background: #f6f6f6; b
 <li><b>Distancias geodésicas:</b> D[i,j] es la distancia euclídea si i y j son vecinos, e ∞ si no lo son. Floyd-Warshall o Dijkstra dan los caminos más cortos.</li>
 <li><b>MDS clásico</b> sobre D: ubica los puntos en m dimensiones y preserva esas distancias.</li>
 </ol>
-<figure><img src="imagenes/u2/u2_p35.png" style="width:70%"><figcaption><b>Figura 16.</b> Pasos de ISOMAP sobre el rollo suizo: grafo de vecinos, camino geodésico y representación desenrollada. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 35 (Tenenbaum, Silva y Langford, 2000).</span></figcaption></figure>
+<figure><img src="imagenes/u2/u2_p35.png" style="width:70%"><figcaption><b>Figura 16.</b> ISOMAP sobre el rollo suizo. Izquierda: puntos en el espacio original. Centro: camino sobre el grafo de vecinos. Derecha: representación en 2D. <span class="src">Fuente: U2/Mineria_Datos_U2.pdf, diapositiva 35 (Tenenbaum, Silva y Langford, 2000).</span></figcaption></figure>
 <p><b>Detalles prácticos (diapositivas 38 y 41).</b></p>
 <ul>
 <li>Los árboles k-d aceleran la búsqueda de vecinos.</li>
@@ -848,7 +848,7 @@ pre { font-family: Consolas, monospace; font-size: 8.4pt; background: #f6f6f6; b
 <tr><td>Requiere dos parámetros.</td><td>Requiere un parámetro.</td></tr>
 </table>
 <p class="src" style="text-align:center;font-size:8.6pt;color:#777">Tabla basada en U3/Mineria_Datos_U3.pdf, diapositiva 53.</p>
-<figure class="par"><img src="imagenes/u3/u3_p53.png" style="width:50%"><img src="imagenes/u3/u3_nb_c69.png" style="width:36%"><figcaption><b>Figura 28.</b> Izquierda: DBSCAN frente a K-means en formas no convexas. Derecha: DBSCAN sobre el trigo (eps = 0,6, min_samples = 12) con 3 clusters y puntos de ruido. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 53; U3/U3_Practica/U3_Clustering.ipynb, celda 69.</span></figcaption></figure>
+<figure class="par"><img src="imagenes/u3/u3_p53.png" style="width:50%"><img src="imagenes/u3/u3_nb_c69.png" style="width:36%"><figcaption><b>Figura 28.</b> Izquierda: tabla comparativa y ejemplos de DBSCAN frente a K-means en distintas formas. Derecha: DBSCAN sobre el trigo (eps = 0,6, min_samples = 12) con 3 clusters y puntos de ruido. <span class="src">Fuente: U3/Mineria_Datos_U3.pdf, diapositiva 53; U3/U3_Practica/U3_Clustering.ipynb, celda 69.</span></figcaption></figure>
 <h3>Cuándo se usa</h3>
 <p>Se usa cuando no se conoce k, cuando hay ruido o cuando los clusters tienen formas no convexas. El ejemplo de la cátedra aplica <code>DBSCAN(eps=12.5, min_samples=4)</code> a edad, ingreso y gasto de clientes (diapositiva 54).</p>
 <p>Ningún TP usa DBSCAN.</p>
@@ -1510,7 +1510,7 @@ pre { font-family: Consolas, monospace; font-size: 8.4pt; background: #f6f6f6; b
 <li>Un árbol profundo da accuracy 1,000 en train y 0,875 en test.</li>
 <li>Bagging sube el test a 0,888, con F1 0,889 y accuracy OOB 0,866.</li>
 </ul>
-<figure><img src="imagenes/u6/u6_nb_c15.png" style="width:72%"><figcaption><b>Figura 51.</b> Árbol profundo frente a ensamble sobre el conjunto sintético make_moons. <span class="src">Fuente: U6/Practica/U6_Ensambles.ipynb, celda 15.</span></figcaption></figure>
+<figure><img src="imagenes/u6/u6_nb_c15.png" style="width:72%"><figcaption><b>Figura 51.</b> Dos árboles sobre el conjunto sintético make_moons: sin restricciones (izquierda) y con max_depth = 3 (derecha). El título del gráfico derecho dice «min_samples_leaf = 3», pero el código usa max_depth = 3. <span class="src">Fuente: U6/Practica/U6_Ensambles.ipynb, celda 15.</span></figcaption></figure>
 <p class="volver-p"><a class="volver" href="#indice">↑ Volver al índice</a> · <a class="volver" href="#u6-indice">Volver al subíndice</a></p></section>
 
 <section class="tema">
@@ -2200,6 +2200,7 @@ pre { font-family: Consolas, monospace; font-size: 8.4pt; background: #f6f6f6; b
 <tr><td><a href="#u4-t9">4.9 Fuga de datos</a></td><td>Notebook de taxis, celdas 91 y 92</td><td>RMSE previo de train y test distinto entre la tabla y el texto.</td></tr>
 <tr><td><a href="#u5-t6">5.6 SVM multiclase</a></td><td>U5, diapositivas 63 a 65, frente al notebook de SVM, celda 55</td><td>One-versus-one frente a One-vs-Rest como estrategia de scikit-learn.</td></tr>
 <tr><td><a href="#u6-t1">6.1 Ensambles</a></td><td>U6, diapositivas 5 y 6</td><td>«Más fáciles de entrenar» frente a «difíciles de entrenar».</td></tr>
+<tr><td><a href="#u6-t2">6.2 Bagging</a></td><td>Notebook U6_Ensambles, celda 15</td><td>El título del gráfico dice «min_samples_leaf = 3», pero el código usa max_depth = 3.</td></tr>
 <tr><td><a href="#u6-t3">6.3 Random Forest</a></td><td>U6, diapositivas 18 y 20, frente al notebook U6, celda 16</td><td>Fracción out-of-bag: «un tercio» y 63,25 % frente a «0.36%».</td></tr>
 <tr><td><a href="#tps">TP3</a></td><td>TPs/TP3/TP3.pdf frente a TP_MD_Frank_Winter/TP3/TP3.pdf</td><td>Dataset, cantidad de muestras, variables y clases distintas.</td></tr>
 <tr><td><a href="#tps">TPs</a></td><td>README.md frente a los notebooks</td><td>El README marca TP2 y TP3 como pendientes, pero están resueltos.</td></tr>
