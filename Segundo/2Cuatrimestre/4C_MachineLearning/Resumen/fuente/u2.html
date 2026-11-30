@@ -79,6 +79,13 @@
 <div class="tp">
 <h3>Aplicación en el TP</h3>
 <p><b>TP1:</b> MAE, RMSE y \(R^2\) en train y test. Modelo elegido, <code>LinearRegression</code>: MAE 4,20, RMSE 6,43 (miles de dólares) y \(R^2\) 0,62 en test.</p>
+<p><b>¿Por qué medir en train y en test?</b> (pregunta de la consigna). Train muestra cómo ajusta el modelo lo que ya vio. Test muestra cómo predice datos nuevos. El grupo lo usa como diagnóstico:</p>
+<table>
+<tr><th>Train</th><th>Test</th><th>Diagnóstico</th></tr>
+<tr><td>bueno</td><td>mucho peor</td><td>sobreajuste</td></tr>
+<tr><td>malo</td><td>malo</td><td>subajuste</td></tr>
+<tr><td>bueno</td><td>parecido</td><td>buen ajuste</td></tr>
+</table>
 </div>
 <!--VOLVER-->
 </section>
@@ -119,8 +126,17 @@
 <p>Con datasets grandes o funciones de costo sin solución cerrada (regresión logística, redes neuronales).</p>
 <div class="tp">
 <h3>Aplicación en el TP</h3>
-<p><b>TP1:</b> el grupo programó el gradiente batch (lr = 0,1, hasta 3000 épocas, tolerancia \(10^{-9}\)). Estandarizó las variables solo para el gradiente, porque las escalas mezcladas lo hacían diverger, y después devolvió los pesos a la escala original. Se detuvo a las 461 épocas y coincidió con <code>LinearRegression</code> hasta el cuarto decimal: el costo es convexo y tiene un único mínimo.</p>
-<p>Para la tasa calcularon el límite teórico \(lr_{max} = 2/\lambda_{max}\), con \(\lambda_{max}\) el mayor autovalor de \((2/n)X^TX\): dio 0,176. Con 0,001 el MSE seguía en 195,56 a las 300 épocas; con 0,1 y 0,167 llegó a 32,67; con 0,185, apenas sobre el límite, divergió. Conclusión del grupo: la mejor tasa es la más grande que todavía converge.</p>
+<p><b>TP1:</b> el grupo usó las funciones de descenso del gradiente del material de clase. Todas calculan \(\hat y = XW\), agregan una columna de unos y actualizan \(W = W - lr\cdot gradiente\). Corren una cantidad fija de épocas, sin criterio de corte. Entrenaron con variables estandarizadas y devolvieron los pesos a la escala original. El batch (lr = 0,1, 3000 épocas) coincidió con <code>LinearRegression</code> en los cuatro decimales: el costo es convexo y tiene un único mínimo.</p>
+<p><b>Tasa de aprendizaje:</b> el límite teórico es \(lr_{max} = 2/\lambda_{max}\), con \(\lambda_{max}\) el mayor autovalor de \((2/n)X^TX\). Dio 0,176. Se probaron cinco tasas en el batch, con 300 épocas:</p>
+<table>
+<tr><th class="n">lr</th><th class="n">MSE final (train)</th><th>Época en que queda a 1 % del MSE de LinearRegression</th></tr>
+<tr><td class="n">0,001</td><td class="n">182,99</td><td>no llega</td></tr>
+<tr><td class="n">0,01</td><td class="n">32,82</td><td>233</td></tr>
+<tr><td class="n">0,1</td><td class="n">32,67</td><td>24</td></tr>
+<tr><td class="n">0,167</td><td class="n">32,67</td><td>22</td></tr>
+<tr><td class="n">0,185</td><td class="n">diverge</td><td>no llega</td></tr>
+</table>
+<p>Conclusión del grupo: la mejor tasa es la más grande que todavía converge.</p>
 <figure class="chica">
 <img src="img/nb_tp1_c124_1.png" alt="lr TP1">
 <figcaption>MSE de train por época para cinco tasas de aprendizaje; 0,185 diverge.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 125.</span></figcaption>
@@ -157,14 +173,21 @@
 <p>Mini-batch es la opción práctica habitual. SGD sirve cuando cada paso debe ser muy barato. GD sirve con datasets chicos.</p>
 <div class="tp">
 <h3>Aplicación en el TP</h3>
-<p><b>TP1:</b> tres variantes propias. Estocástico con lr = 0,0005 y 100 épocas (MSE de train 32,686). Mini-batch con lr = 0,01, 300 épocas y lotes de 64 (32,672). Batch, 32,666. Las tres llegaron a la misma solución. Lección del grupo: cuantas más actualizaciones por época hace una variante, más chica debe ser la tasa.</p>
+<p><b>TP1:</b> tres variantes, cada una con su tasa. Train tiene 417 filas.</p>
+<table>
+<tr><th>Variante</th><th class="n">lr</th><th class="n">Épocas</th><th class="n">Actualizaciones por época</th><th class="n">MSE train</th><th class="n">MSE test</th></tr>
+<tr><td>Batch</td><td class="n">0,1</td><td class="n">3000</td><td class="n">1</td><td class="n">32,6660</td><td class="n">41,3026</td></tr>
+<tr><td>Estocástico</td><td class="n">0,0005</td><td class="n">100</td><td class="n">417</td><td class="n">32,6796</td><td class="n">41,4420</td></tr>
+<tr><td>Mini-batch (lote 64)</td><td class="n">0,01</td><td class="n">300</td><td class="n">7</td><td class="n">32,6661</td><td class="n">41,2723</td></tr>
+</table>
+<p>Las tres llegaron casi a la misma solución. El mini-batch se aparta de <code>LinearRegression</code> como mucho 0,014 en un coeficiente; el estocástico, 0,19 (ambos en <code>CHAS</code>). Lección del grupo: cuantas más actualizaciones por época, más chica debe ser la tasa.</p>
 <p>Efecto del tamaño de lote (lr = 0,01, 100 épocas):</p>
 <table>
 <tr><th>Lote</th><th class="n">1</th><th class="n">8</th><th class="n">32</th><th class="n">128</th><th class="n">417</th></tr>
-<tr><td>MSE train</td><td class="n">36,93</td><td class="n">32,98</td><td class="n">32,91</td><td class="n">32,82</td><td class="n">43,37</td></tr>
-<tr><td>MSE test</td><td class="n">43,45</td><td class="n">41,92</td><td class="n">42,18</td><td class="n">42,55</td><td class="n">56,44</td></tr>
+<tr><td>MSE train</td><td class="n">39,36</td><td class="n">32,89</td><td class="n">32,67</td><td class="n">32,79</td><td class="n">42,31</td></tr>
+<tr><td>MSE test</td><td class="n">63,31</td><td class="n">42,91</td><td class="n">41,31</td><td class="n">41,69</td><td class="n">55,10</td></tr>
 </table>
-<p>El lote de 417 (todo train) no llegó a converger. El de 1 quedó rebotando. Los intermedios dieron los menores errores.</p>
+<p>El lote completo (417) no converge en 100 épocas: 55,10 en test. El lote de 1 rebota y termina en 63,31, peor que el lote completo. El de 32 es el mejor (41,31). Con lotes más chicos conviene bajar la tasa.</p>
 <figure class="chica">
 <img src="img/nb_tp1_c127_1.png" alt="Lotes TP1">
 <figcaption>MSE de test por época según el tamaño de lote (lr = 0,01).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 128.</span></figcaption>
@@ -172,6 +195,17 @@
 <figure class="chica">
 <img src="img/nb_tp1_c101_1.png" alt="3 variantes">
 <figcaption>MSE de test por época para las tres variantes del TP1 (escala logarítmica).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 102.</span></figcaption>
+</figure>
+<p><b>Error contra iteraciones, "¿algún cambio?"</b> (pregunta de la consigna). Con los parámetros de clase (200 épocas, lr = 0,01, lote 11):</p>
+<table>
+<tr><th>Variante</th><th class="n">MSE train</th><th class="n">MSE test</th><th>Comportamiento</th></tr>
+<tr><td>Batch</td><td class="n">33,20</td><td class="n">42,50</td><td>Baja suave; no llega al mínimo en 200 épocas.</td></tr>
+<tr><td>Estocástico</td><td class="n">43,26</td><td class="n">80,65</td><td>Oscila sin asentarse.</td></tr>
+<tr><td>Mini-batch</td><td class="n">32,71</td><td class="n">42,08</td><td>Converge; oscila menos que el estocástico.</td></tr>
+</table>
+<figure class="chica">
+<img src="img/nb_tp1_c108_1.png" alt="SGD parametros de clase">
+<figcaption>MSE de train y test por iteración del estocástico con los parámetros de clase.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 109.</span></figcaption>
 </figure>
 </div>
 <!--VOLVER-->
@@ -199,6 +233,7 @@
 <div class="tp">
 <h3>Aplicación en el TP</h3>
 <p><b>TP1:</b> pipeline con <code>StandardScaler</code> y <code>RidgeCV</code> (\(\alpha\) entre \(10^{-4}\) y \(10^{6}\)). La validación cruzada eligió \(\alpha\) = 67,48. RMSE en test 6,51, peor que la regresión lineal (6,43). Sin varianza que corregir, regularizar solo agregó sesgo.</p>
+<p><code>RidgeCV</code> usa por defecto validación <i>leave-one-out</i>. Los coeficientes regularizados están en escala estandarizada: se comparan entre sí, no con los de la regresión lineal. Sin escalar, el castigo dependería de las unidades de cada variable. Ridge: \(R^2\) 0,603 en train y 0,608 en test.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -267,15 +302,16 @@
 <p>Comparación final del TP1, ordenada por RMSE en test:</p>
 <table>
 <tr><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">\(R^2\)</th></tr>
+<tr><td>GD mini-batch</td><td class="n">4,1995</td><td class="n">6,4244</td><td class="n">0,6177</td></tr>
 <tr><td>LinearRegression</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
 <tr><td>GD batch</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
-<tr><td>GD estocástico</td><td class="n">4,1891</td><td class="n">6,4359</td><td class="n">0,6163</td></tr>
-<tr><td>GD mini-batch</td><td class="n">4,2114</td><td class="n">6,4559</td><td class="n">0,6140</td></tr>
+<tr><td>GD estocástico</td><td class="n">4,2127</td><td class="n">6,4375</td><td class="n">0,6161</td></tr>
 <tr><td>ElasticNet</td><td class="n">4,2167</td><td class="n">6,4774</td><td class="n">0,6114</td></tr>
 <tr><td>Lasso</td><td class="n">4,2354</td><td class="n">6,4793</td><td class="n">0,6112</td></tr>
 <tr><td>Ridge</td><td class="n">4,2078</td><td class="n">6,5089</td><td class="n">0,6076</td></tr>
 </table>
-<p>Se eligió <code>LinearRegression</code>: menor RMSE, solución exacta y sin hiperparámetros. Entre el mejor y el peor hay 0,08 de RMSE (unos 80 dólares sobre un error típico de 6400). Con diferencias así, otra partición podría cambiar el orden.</p>
+<p>El <b>mini-batch quedó primero</b>, con 0,002 menos de RMSE que <code>LinearRegression</code> (unos 2 dólares). En train empatan (5,7154). El grupo atribuye la ventaja al último paso de la oscilación: con otra semilla, el orden puede cambiar. Eligió <b><code>LinearRegression</code></b>: empata en la práctica, es exacta, no tiene hiperparámetros ni azar. Entre el mejor y el peor hay menos de 0,1 de RMSE (unos 85 dólares sobre un error típico de 6.400).</p>
+<div class="nota"><b>Nota.</b> El informe <i>Informe_TP1_AA1.docx</i> no coincide con el notebook final. El informe se creó el 26/09. El notebook cambió el 06/10 ("descenso del gradiente de la cátedra"). El informe describe un batch que corta por tolerancia a las 461 épocas. Da otras métricas del estocástico y del mini-batch, otros MSE por lote y por tasa, y ubica primero a <code>LinearRegression</code>. También deja sin justificar la codificación de <code>RAD</code>. Este resumen usa las cifras del notebook.</div>
 </div>
 <!--VOLVER-->
 </section>

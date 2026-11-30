@@ -26,14 +26,18 @@ def leer_partes():
         ruta = os.path.join(FUENTE, p)
         if os.path.exists(ruta):
             txt += open(ruta, encoding='utf-8').read() + '\n'
-    return txt
+    # Las secciones de los TP van después de la Unidad 6, antes del resumen de contradicciones
+    tps = open(os.path.join(FUENTE, 'tp.html'), encoding='utf-8').read()
+    marca = '<section class="extra" id="contradicciones">'
+    assert txt.count(marca) == 1
+    return txt.replace(marca, tps + '\n' + marca)
 
 
 def estructura(txt):
     unidades = []
-    for m in re.finditer(r'<section class="unidad" id="(u\d)">\s*<h1>(.*?)</h1>', txt, re.S):
+    for m in re.finditer(r'<section class="unidad" id="((?:u|tp)\d)">\s*<h1>(.*?)</h1>', txt, re.S):
         unidades.append({'id': m.group(1), 'titulo': m.group(2), 'temas': []})
-    for m in re.finditer(r'<section class="tema" id="((u\d)-t\d+)">\s*<h2>(.*?)</h2>', txt, re.S):
+    for m in re.finditer(r'<section class="tema" id="(((?:u|tp)\d)-t\d+)">\s*<h2>(.*?)</h2>', txt, re.S):
         for u in unidades:
             if u['id'] == m.group(2):
                 u['temas'].append({'id': m.group(1), 'titulo': m.group(3)})
@@ -70,15 +74,16 @@ def armar(txt, pags):
         sub.append('</ul></nav>')
         txt = txt.replace(f'<!--SUBINDICE:{u["id"]}-->', '\n'.join(sub))
     # Enlace "Volver al índice" al final de cada tema
-    partes = re.split(r'(<section class="tema" id="(u\d)-t\d+">)', txt)
+    partes = re.split(r'(<section class="tema" id="((?:u|tp)\d)-t\d+">)', txt)
     out = partes[0]
     i = 1
     while i < len(partes):
         cab, uid, cuerpo = partes[i], partes[i + 1], partes[i + 2]
+        destino = 'del TP' if uid.startswith('tp') else 'de la unidad'
         cuerpo = cuerpo.replace(
             '<!--VOLVER-->',
             f'<p class="volver"><a href="#indice">Volver al índice</a>'
-            f' · <a href="#{uid}">Volver al inicio de la unidad</a></p>', 1)
+            f' · <a href="#{uid}">Volver al inicio {destino}</a></p>', 1)
         out += cab + cuerpo
         i += 3
     return out, unidades, extras

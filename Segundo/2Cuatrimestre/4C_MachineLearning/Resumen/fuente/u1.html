@@ -203,6 +203,9 @@
 <h3>Aplicación en el TP</h3>
 <p><b>TP1:</b> la regresión lineal dio \(R^2\) = 0,611 en train y 0,617 en test. Train y test parecidos descartan el sobreajuste. El grupo concluyó que hay algo de <b>subajuste</b>: el modelo deja sin explicar cerca del 40 % de la variabilidad. Por eso la regularización no mejoró nada.</p>
 <p><b>TP2:</b> la brecha de AUC entre train y test creció con la flexibilidad: 0,009 en la logística, 0,017 en la red y 0,037 en CatBoost. Ninguna brecha se consideró grande.</p>
+<p><b>TP1, causas posibles del subajuste:</b> relaciones no lineales o el techo de 50 en <code>MEDV</code>. El grupo no lo comprobó con un gráfico de residuos: queda como hipótesis. Propone términos polinómicos o interacciones; más regularización no ayuda.</p>
+<p><b>TP2, fitting de la logística:</b> con el umbral elegido, F1 0,603 en train y 0,601 en test; AUC 0,859 y 0,851. No hay sobreajuste. El grupo cree que hay <b>algo de subajuste</b> (sesgo alto, varianza baja): un hiperplano no separa clases que se superponen.</p>
+<p><b>TP2, fitting de la red base:</b> AUC 0,896 en train, 0,879 en validación y 0,879 en test. Ajusta mejor que la logística, sin un sobreajuste preocupante.</p>
 </div>
 <!--VOLVER-->
 </section>

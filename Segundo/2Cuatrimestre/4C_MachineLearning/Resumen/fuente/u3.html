@@ -34,6 +34,7 @@
 <h3>Aplicación en el TP</h3>
 <p><b>TP1:</b> train y test (80/20) se separaron antes de escalar o imputar. El escalador, el KNNImputer y los CatBoost de imputación se ajustaron solo con train.</p>
 <p><b>TP2:</b> se quitó <code>RainfallTomorrow</code>: a las 23:59 no se conoce y <code>RainTomorrow</code> es exactamente <code>RainfallTomorrow &gt; 1</code>. El corte fue por fecha (70 % train, 15 % validación, 15 % test), porque el <code>RainToday</code> de un día es el <code>RainTomorrow</code> del anterior: un corte al azar le daría a train respuestas del test. No se interpoló entre días vecinos, porque usaría el valor del día siguiente.</p>
+<p><b>Salvedad del TP1:</b> el análisis de coherencia de outliers usó el dataset completo, antes del split. El grupo lo declara y por eso no eliminó filas de test.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -99,6 +100,7 @@
 <div class="tp">
 <h3>Aplicación en el TP</h3>
 <p><b>TP2 (ítem 2):</b> dos regresiones logísticas: una por defecto y otra con <code>class_weight='balanced'</code>. Con la proporción de clases del TP, equivocarse en un día de lluvia pesa unas 3,4 veces más que en uno seco. El grupo concluyó que optimizar no mejora la logística porque su límite es separar las clases con un hiperplano.</p>
+<p><b>Coeficientes de mayor peso:</b> <code>Humidity3pm</code> (1,249), <code>Pressure3pm</code> (−1,148), <code>Pressure9am</code> (0,743), <code>WindGustSpeed</code> (0,663), <code>RainToday</code> (0,520), <code>MinTemp</code> (0,339), <code>Mes_cos</code> (−0,315), <code>Latitud</code> (−0,228), <code>WindSpeed3pm</code> (−0,223) y <code>Mes_sin</code> (−0,201). Las presiones tienen correlación 0,96 y signos opuestos. El grupo interpreta que el modelo usa cuánto bajó la presión en el día: cada signo no se lee solo.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -126,6 +128,7 @@
 <div class="tp">
 <h3>Aplicación en el TP</h3>
 <p><b>TP2 (ítem 4):</b> en scikit-learn la regularización se controla con <code>C</code>, la <b>inversa</b> de la fuerza del castigo: con <code>C</code> chico los coeficientes se achican mucho. <code>l1_ratio</code> elige el tipo: 0 es L2, 1 es L1. Con <code>C</code> = 0,001 el AUC de validación cae a 0,853 con L2 y a 0,846 con L1. Desde <code>C</code> = 1 todas las combinaciones balanceadas dan 0,85639: no había sobreajuste que frenar.</p>
+<p><b>Configuración:</b> <code>solver='saga'</code>, que acepta los tres tipos de castigo, y <code>max_iter=1000</code>. En la versión de scikit-learn del TP, <code>l1_ratio</code> reemplaza a <code>penalty</code>.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -195,11 +198,12 @@
 <h3>Aplicación en el TP</h3>
 <p><b>TP2:</b> clase positiva "llueve mañana". Además se calculó la especificidad (recall de la clase 0). Con umbral 0,5, en test:</p>
 <table>
-<tr><th>Modelo</th><th class="n">Accuracy</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">FN</th></tr>
-<tr><td>Logística sin balancear</td><td class="n">0,832</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td><td class="n">2.563</td></tr>
-<tr><td>Logística balanceada</td><td class="n">0,772</td><td class="n">0,765</td><td class="n">—</td><td class="n">0,614</td><td class="n">1.182</td></tr>
+<tr><th>Modelo</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">AUC</th><th class="n">FN</th><th class="n">FP</th></tr>
+<tr><td>Sin balancear</td><td class="n">0,832</td><td class="n">0,711</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td><td class="n">0,850</td><td class="n">2.563</td><td class="n">1.008</td></tr>
+<tr><td>Balanceada</td><td class="n">0,772</td><td class="n">0,513</td><td class="n">0,765</td><td class="n">0,774</td><td class="n">0,614</td><td class="n">0,851</td><td class="n">1.182</td><td class="n">3.659</td></tr>
 </table>
-<p>El accuracy del modelo sin balancear es alto porque acierta casi todos los días secos, que son mayoría. Se le escapa más de la mitad de las lluvias. Un FN significa salir sin paraguas un día que llueve.</p>
+<p>El accuracy del modelo sin balancear es alto porque acierta casi todos los días secos, que son mayoría. Se le escapa más de la mitad de las lluvias.</p>
+<p><b>Qué significa cada error</b> (pregunta de la consigna). FN: decir que no llueve y que llueva; la persona sale sin paraguas. FP: anunciar lluvia y que no llueva; es una falsa alarma. El grupo considera más grave el FN. No quiere un modelo que anuncie lluvia todos los días: por eso mira recall y F1 juntos.</p>
 <figure class="chica">
 <img src="img/nb_tp2_c87_1.png" alt="Matrices TP2">
 <figcaption>Matrices de confusión en test de las dos regresiones logísticas del TP2 (umbral 0,5).<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 88.</span></figcaption>
@@ -258,6 +262,15 @@
 <img src="img/nb_tp2_c91_1.png" alt="ROC umbral">
 <figcaption>Curvas ROC en validación con el umbral elegido marcado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 92.</span></figcaption>
 </figure>
+<p><b>¿Es 0,5 el mejor umbral?</b> Depende del costo de cada error. Resultados en test:</p>
+<table>
+<tr><th>Modelo y umbral</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th></tr>
+<tr><td>Sin balancear, 0,5</td><td class="n">0,832</td><td class="n">0,711</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td></tr>
+<tr><td>Sin balancear, 0,193</td><td class="n">0,743</td><td class="n">0,475</td><td class="n">0,803</td><td class="n">0,724</td><td class="n">0,597</td></tr>
+<tr><td>Balanceada, 0,5</td><td class="n">0,772</td><td class="n">0,513</td><td class="n">0,765</td><td class="n">0,774</td><td class="n">0,614</td></tr>
+<tr><td>Balanceada, 0,458</td><td class="n">0,749</td><td class="n">0,482</td><td class="n">0,798</td><td class="n">0,733</td><td class="n">0,601</td></tr>
+</table>
+<p>Los dos umbrales caen casi en el mismo punto de la curva (en validación: FPR 0,21-0,22 y TPR 0,76-0,77). Conclusión del grupo: <code>class_weight='balanced'</code> hace algo muy parecido a bajar el umbral. Con el umbral elegido se detectan 8 de cada 10 lluvias, con más falsas alarmas. El mayor F1 en test sigue siendo el de la balanceada con 0,5.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -303,6 +316,7 @@
 <img src="img/nb_tp2_c43_1.png" alt="Clases TP2">
 <figcaption>Cantidad de días de cada clase de <code>RainTomorrow</code> en train.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 44.</span></figcaption>
 </figure>
+<p><b>¿Está balanceado? ¿Por qué importa la pregunta?</b> No. En train hay 3,43 días secos por cada día con lluvia (<i>Imbalance Ratio</i>). La clase minoritaria es el 29 % de la mayoritaria: desbalance moderado. Importa porque cambia la evaluación y el entrenamiento. La logística minimiza el error total y tiende a favorecer la clase grande.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -350,6 +364,18 @@
 <figcaption>Beeswarm de la logística sobre test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 136.</span></figcaption>
 </figure>
 </div>
+<p><b>Método:</b> <code>LinearExplainer</code> con train como referencia. Las variables numéricas aparecen en desvíos de train. El valor base más la suma de los SHAP da la predicción, en log-odds. Se usaron gráficos <i>force</i> y <i>waterfall</i> (locales), y barras y <i>beeswarm</i> (globales).</p>
+<p><b>Local, detalle:</b> en el acierto suman <code>WindGustSpeed</code> (+0,73) y <code>WindSpeed3pm</code> (+0,35, porque ese viento fue bajo). <code>Pressure3pm</code> resta 0,51 y <code>Pressure9am</code> suma 0,26. En el error restan <code>WindGustSpeed</code> (−0,68), <code>Pressure3pm</code> (−0,66) y <code>Humidity3pm</code> (−0,60); solo <code>Pressure9am</code> empuja a favor (+0,53).</p>
+<p><b>Lo que muestra el beeswarm:</b> humedad alta, ráfagas fuertes y mínimas altas empujan hacia lluvia. La presión alta de las 15 empuja hacia no lluvia; la de las 9, al revés. Si llovió hoy, suma. Los meses cercanos a diciembre y enero y las ciudades del norte empujan hacia no lluvia. El viento fuerte de las 15 empuja hacia no lluvia. <code>Rainfall</code> pesa poco en promedio, pero un día muy lluvioso llega a +3,5.</p>
+<p><b>Variables menos importantes:</b> <code>WindDir9am_sin</code> (0,008), <code>WindGustDir_sin</code> (0,019), <code>Temp3pm</code> (0,021), <code>WindSpeed9am</code> (0,039) y <code>Rainfall</code> (0,056). Un valor bajo indica que el modelo usa poco la variable. Con variables correlacionadas, el peso se reparte. SHAP no prueba causalidad.</p>
+<h3>SHAP de la red neuronal (ítem 7)</h3>
+<p><b>Método:</b> la red no es lineal, así que se usó <code>shap.Explainer</code> sobre su función de predicción. Referencia: 100 días de train. Se explicaron 1.000 días de test al azar y los dos días de Albury. Los valores están en <b>probabilidad</b>: se comparan rankings y direcciones, no cifras.</p>
+<p><b>Local:</b> valor base 0,209. En el acierto la red da 0,759: <code>Humidity3pm</code> suma 0,38, <code>WindGustSpeed</code> 0,08 y <code>MaxTemp</code> resta 0,05. En el error da 0,055 y tampoco lo detecta: las mediciones no mostraban señales de lluvia.</p>
+<p><b>Global:</b> las cinco variables principales coinciden con la logística (<code>Humidity3pm</code>, <code>Pressure3pm</code>, <code>WindGustSpeed</code>, <code>Pressure9am</code> y <code>MinTemp</code>). Cambian las temperaturas y la ubicación: <code>MaxTemp</code> sube del puesto 15 al 6, <code>Temp3pm</code> del 21 al 7, <code>Temp9am</code> del 12 al 8 y <code>Longitud</code> del 17 al 9. <code>RainToday</code> cae del 8 al último y <code>Mes_cos</code> del 6 al 14. En la red, un mismo valor de una variable recibe contribuciones distintas según el resto: muestra no linealidad e interacciones.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c172_1.png" alt="Beeswarm de la red">
+<figcaption>Beeswarm de la red neuronal sobre 1.000 días de test y los dos de Albury.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 173.</span></figcaption>
+</figure>
 </div>
 <!--VOLVER-->
 </section>

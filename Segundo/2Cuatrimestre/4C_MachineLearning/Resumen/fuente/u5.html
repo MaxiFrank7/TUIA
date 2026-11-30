@@ -63,6 +63,13 @@
 <div class="tp">
 <h3>Aplicación en el TP</h3>
 <p><b>TP2 (ítem 7):</b> red base con dos capas ocultas de 32 y 16 neuronas con ReLU y una salida con sigmoide, que da la probabilidad de lluvia. Entrada: las mismas 23 columnas escaladas que la logística.</p>
+<p><b>Cantidad de parámetros en el TP2</b> (23 entradas):</p>
+<table>
+<tr><th>Modelo</th><th>Cuenta</th><th class="n">Parámetros</th></tr>
+<tr><td>Regresión logística</td><td>\(23 + 1\)</td><td class="n">24</td></tr>
+<tr><td>Red base (32 y 16)</td><td>\((23\cdot 32+32)+(32\cdot 16+16)+(16+1)\)</td><td class="n">1.313</td></tr>
+<tr><td>Red optimizada (114 y 115)</td><td>\((23\cdot 114+114)+(114\cdot 115+115)+(115+1)\)</td><td class="n">16.077</td></tr>
+</table>
 </div>
 <!--VOLVER-->
 </section>
@@ -102,6 +109,7 @@
 <img src="img/nb_tp2_c150_1.png" alt="Perdida red">
 <figcaption>Pérdida de la red base en train y validación según la época.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 151.</span></figcaption>
 </figure>
+<p>La pérdida de validación se aplana, pero no llega a subir. Las curvas se cruzan cerca de la época 11. El grupo fijó la semilla y operaciones deterministas. La red no usó pesos por clase.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -285,12 +293,15 @@
 <h3>Aplicación en el TP</h3>
 <p><b>TP2:</b> k-folds no correspondía (ver 4.1), así que se entrenó con train y se midió el AUC en validación. Se usó Optuna con 20 pruebas: 1 a 3 capas, 4 a 128 neuronas, dropout de 0 a 0,5 y learning rate de 0,0001 a 0,01 en escala logarítmica. Mejor: dos capas de 114 y 115 neuronas, dropout 0,19 y learning rate 0,0024 (AUC de validación 0,885). Las peores pruebas, con una primera capa muy chica y learning rate bajo, quedaron cerca de la logística (0,857).</p>
 <table>
-<tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Umbral</th><th class="n">Recall</th><th class="n">Precision</th><th class="n">F1</th></tr>
-<tr><td>Red base</td><td class="n">0,879</td><td class="n">0,176</td><td class="n">—</td><td class="n">—</td><td class="n">0,627</td></tr>
-<tr><td>Red optimizada</td><td class="n">0,882</td><td class="n">0,206</td><td class="n">0,833</td><td class="n">0,515</td><td class="n">0,637</td></tr>
-<tr><td>Logística balanceada</td><td class="n">0,851</td><td class="n">0,458</td><td class="n">0,798</td><td class="n">0,482</td><td class="n">0,601</td></tr>
+<tr><th>Modelo y umbral</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">AUC</th></tr>
+<tr><td>Red base, 0,5</td><td class="n">0,847</td><td class="n">0,730</td><td class="n">0,561</td><td class="n">0,935</td><td class="n">0,634</td><td class="n">0,879</td></tr>
+<tr><td>Red base, 0,176</td><td class="n">0,764</td><td class="n">0,502</td><td class="n">0,836</td><td class="n">0,741</td><td class="n">0,627</td><td class="n">0,879</td></tr>
+<tr><td>Red optimizada, 0,5</td><td class="n">0,851</td><td class="n">0,764</td><td class="n">0,538</td><td class="n">0,948</td><td class="n">0,631</td><td class="n">0,882</td></tr>
+<tr><td>Red optimizada, 0,206</td><td class="n">0,774</td><td class="n">0,515</td><td class="n">0,833</td><td class="n">0,756</td><td class="n">0,637</td><td class="n">0,882</td></tr>
+<tr><td>Logística balanceada, 0,458</td><td class="n">0,749</td><td class="n">0,482</td><td class="n">0,798</td><td class="n">0,733</td><td class="n">0,601</td><td class="n">0,851</td></tr>
 </table>
-<p>La mejora grande vino de pasar a un modelo no lineal; optimizar le sumó solo 0,003 de AUC a la red. Con SHAP, la red usó las mismas cinco variables principales que la logística, pero les dio más peso a las temperaturas y a la longitud.</p>
+<p><b>¿Mejor fitting que la logística?</b> Sí. La red optimizada mejora a la vez recall y precision con el umbral elegido. Con 0,5 es conservadora, porque se entrenó sin pesos por clase. La mejora grande vino de pasar a un modelo no lineal; optimizar sumó solo 0,003 de AUC. Las redes de dos o tres capas anchas, con learning rate entre 0,001 y 0,0035, quedaron entre 0,881 y 0,885: otra zona plana.</p>
+<p><b>Diferencias con la logística:</b> la red ajusta mejor, con una brecha train-test algo mayor (0,017 contra 0,009). Cuesta más cómputo: SHAP tardó unos 9 minutos para 1.000 días. No tiene coeficientes legibles. Tiene 16.077 parámetros contra 24. La comparación de SHAP está en 3.10.</p>
 </div>
 <!--VOLVER-->
 </section>

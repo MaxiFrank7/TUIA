@@ -39,6 +39,14 @@
 <h3>Aplicación en el TP</h3>
 <p><b>TP1:</b> split 80/20 con <code>random_state = 42</code>. <code>RidgeCV</code>, <code>LassoCV</code> (5 particiones) y <code>ElasticNetCV</code> (10 particiones) eligieron \(\alpha\) con validación cruzada dentro de train.</p>
 <p><b>TP2 (ítem 4):</b> el grupo decidió que k-folds <b>no corresponde</b>: con partes al azar, el modelo aprende de días futuros para predecir el pasado. Lo probó igual: k-folds con 5 partes dio AUC 0,8581 (desvío 0,0019) y el corte por fecha 0,8549. La diferencia es chica, pero va en el sentido esperado: k-folds al azar da una medida más optimista que la de producción.</p>
+<p><b>División del TP2 por fecha:</b></p>
+<table>
+<tr><th>Conjunto</th><th class="n">Filas</th><th>Período</th><th class="n">Días con lluvia</th></tr>
+<tr><td>Train (70 %)</td><td class="n">99.293</td><td>nov. 2007 a ene. 2015</td><td class="n">22,5 %</td></tr>
+<tr><td>Validación (15 %)</td><td class="n">21.298</td><td>ene. 2015 a abr. 2016</td><td class="n">20,5 %</td></tr>
+<tr><td>Test (15 %)</td><td class="n">21.232</td><td>abr. 2016 a jun. 2017</td><td class="n">23,7 %</td></tr>
+</table>
+<p>A validación le falta Melbourne, que no tiene datos en ese período. En el TP1, <code>RidgeCV</code> usa <i>leave-one-out</i> por defecto.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -67,6 +75,7 @@
 <img src="img/nb_tp2_c102_1.png" alt="Baseline TP2">
 <figcaption>Matriz de confusión del modelo base del TP2 en test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 103.</span></figcaption>
 </figure>
+<p>El F1 es parecido en train (0,466), validación (0,447) y test (0,451): el baseline no aprende nada de train.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -91,7 +100,7 @@
 <p>Al elegir el modelo final entre varios candidatos.</p>
 <div class="tp">
 <h3>Aplicación en el TP</h3>
-<p><b>TP1:</b> siete modelos ordenados por RMSE en test (ver 2.8). Ganó <code>LinearRegression</code>; la diferencia con el peor fue de 0,08.</p>
+<p><b>TP1:</b> siete modelos ordenados por RMSE en test (ver 2.8). Métrica: RMSE, en las unidades del precio; castiga más los errores grandes. El \(R^2\) no agrega: sobre el mismo test ordena igual. El mini-batch quedó primero por 0,002. El grupo eligió <code>LinearRegression</code> por simplicidad: es exacta y sin hiperparámetros.</p>
 <p><b>TP2 (ítem 8):</b> cuatro modelos con el mismo train y el mismo test. Métrica: AUC en test, definida en ítems anteriores.</p>
 <table>
 <tr><th>Modelo</th><th class="n">AUC test</th><th class="n">Brecha train-test</th></tr>
@@ -105,6 +114,9 @@
 <img src="img/nb_tp2_c179_1.png" alt="ROC comparadas">
 <figcaption>Curvas ROC en test de los cuatro modelos comparados en el TP2.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 180.</span></figcaption>
 </figure>
+<p><b>Por qué la red y no CatBoost:</b> CatBoost tiene el mejor AUC y sigue siendo una alternativa válida. A CatBoost no se le buscó umbral: con 0,5 detecta el 56,6 % de las lluvias (precision 0,752, F1 0,646). La red, con 0,206, detecta el 83,3 % (precision 0,515, F1 0,637). Son puntos de operación distintos. El umbral de la red favorece detectar lluvias, el error que el grupo considera más grave.</p>
+<p><b>Límites declarados (ítem 10):</b> un solo corte de datos y una sola semilla. El contenedor solo acepta las 49 ciudades. El umbral no asigna un costo distinto a cada error. La precision de 0,515 implica que casi la mitad de las lluvias anunciadas no ocurren.</p>
+<p><b>Por qué la red no supera a CatBoost:</b> el grupo no lo midió. Explicaciones probables: datos tabulares, poco entrenamiento (10 épocas, 20 pruebas, sin parada temprana). A CatBoost tampoco se le optimizaron hiperparámetros.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -175,7 +187,8 @@
 <p>Grid: pocos hiperparámetros y recursos suficientes. Random: espacio amplio o presupuesto limitado. Bayesiana: cada entrenamiento es caro (por ejemplo, redes).</p>
 <div class="tp">
 <h3>Aplicación en el TP</h3>
-<p><b>TP2 (ítem 4):</b> grid search con 36 combinaciones de <code>C</code> (0,001 a 100), <code>l1_ratio</code> (0; 0,5; 1) y <code>class_weight</code>. Mejor: <code>C</code> = 10, <code>l1_ratio</code> = 1, balanceado, AUC de validación 0,85639. No hubo un ganador claro: desde <code>C</code> = 1 todo daba 0,85639. Optuna, con 50 pruebas y rangos continuos, llegó al mismo AUC con otra combinación (<code>C</code> ≈ 3,5, <code>l1_ratio</code> ≈ 0,79). Dos búsquedas distintas en la misma "zona plana" confirman que ninguna combinación es mejor. En un espacio chico, Optuna no ahorró entrenamientos.</p>
+<p><b>TP2 (ítem 4):</b> grid search con 36 combinaciones de <code>C</code> (0,001 a 100), <code>l1_ratio</code> (0; 0,5; 1) y <code>class_weight</code>. Mejor: <code>C</code> = 10, <code>l1_ratio</code> = 1, balanceado, AUC de validación 0,85639. No hubo un ganador claro: <b>con el modelo balanceado</b>, desde <code>C</code> = 1 todas dan 0,85639. Sin balancear, esa zona plana queda en 0,8549. Optuna, con 50 pruebas y rangos continuos, llegó al mismo AUC con otra combinación (<code>C</code> ≈ 3,5, <code>l1_ratio</code> ≈ 0,79). En un espacio chico, Optuna no ahorró entrenamientos. El grupo se quedó con la combinación de la grilla.</p>
+<p><b>Justificación:</b> grid search porque son pocos valores y se pueden probar todos. <code>C</code> en escala logarítmica porque importa el orden de magnitud. <code>class_weight</code> porque balancear cambió el resultado en el ítem 2. <code>GridSearchCV</code> recibió un único corte por fecha en vez de k-folds, con <code>refit=False</code> para no usar validación en el entrenamiento final.</p>
 <figure class="chica">
 <img src="img/nb_tp2_c111_1.png" alt="Grid TP2">
 <figcaption>AUC en validación de la grilla según <code>C</code>, sin balancear y balanceado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 112.</span></figcaption>
@@ -216,6 +229,9 @@
 <tr><td>Dummy (clase mayoritaria)</td><td class="n">0,5</td></tr>
 </table>
 <p>En test, CatBoost dio AUC 0,887 contra 0,851 de la logística, y F1 0,646 contra 0,614. El grupo lo atribuye, como explicación probable, a que los ensambles de árboles captan relaciones no lineales.</p>
+<p>PyCaret comparó 14 modelos en 3,2 minutos. <code>lda</code> dio 0,8569. <code>svm</code> y <code>ridge</code> figuran con AUC 0: no devuelven probabilidades y no es un resultado real. Se ordenó por AUC y no por accuracy, que premia casi no predecir lluvia. Test se usó una sola vez, con umbral 0,5.</p>
+<p><b>CatBoost en test:</b> accuracy 0,853, precision 0,752, recall 0,566, especificidad 0,942, F1 0,646 y AUC 0,887. Es un ensamble de muchos árboles, más difícil de explicar que la logística.</p>
+<p><b>Salvedad del grupo:</b> el AUC de validación cruzada de <code>lr</code> (0,8585) es casi el del k-folds al azar (0,8581). El grupo no revisó cómo arma PyCaret sus partes. Por eso comparó los modelos en test.</p>
 </div>
 <!--VOLVER-->
 </section>

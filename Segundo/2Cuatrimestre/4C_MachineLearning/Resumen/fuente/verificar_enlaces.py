@@ -105,7 +105,7 @@ def main():
         errores.append('Los marcadores no coinciden con los títulos de las secciones')
     bien = 0
     for (nivel, titulo, pg, det), id_ in zip(toc, titulos):
-        nivel_ok = nivel == (2 if re.match(r'u\d-t\d+$', id_) else 1)
+        nivel_ok = nivel == (2 if re.match(r'(?:u|tp)\d-t\d+$', id_) else 1)
         y = det['to'].y
         zona = pymupdf.Rect(0, y, doc[pg - 1].rect.width, y + 60)
         texto = re.sub(r'\s+', ' ', doc[pg - 1].get_textbox(zona))

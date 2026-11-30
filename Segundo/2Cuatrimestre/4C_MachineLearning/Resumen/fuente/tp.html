@@ -1,0 +1,716 @@
+<section class="unidad" id="tp1">
+<h1>Trabajo Práctico 1 · Regresión: precios de casas</h1>
+<p class="fuentes">Fuentes: consigna <i>TrabajoPrácticoRegresiónAA1_2026C2.pdf</i> y notebook <i>TP1/TP-regresion-AA1.ipynb</i> (texto, código y salidas). Grupo Civetta, Frank, Fucci y Winter. Las cifras salen del notebook.</p>
+<!--SUBINDICE:tp1-->
+
+<section class="tema" id="tp1-t1">
+<h2>TP1.1 Objetivo, datos y recorrido</h2>
+<h3>Qué pedía la consigna</h3>
+<ul>
+  <li>Hacer un análisis descriptivo: faltantes, gráficos, codificación, correlación, escalado y división de datos.</li>
+  <li>Resolver con regresión lineal múltiple: <code>LinearRegression</code>, descenso del gradiente y regularización.</li>
+  <li>Medir en train y test, y decidir si hay un buen ajuste.</li>
+  <li>Optimizar hiperparámetros, comparar los modelos y escribir una conclusión.</li>
+</ul>
+<h3>El problema</h3>
+<p>Se predice <code>MEDV</code>, el valor mediano de las viviendas en miles de dólares. Es una <b>regresión</b>: el target es numérico y continuo. Hay 556 filas y 14 columnas, basadas en Boston Housing. Entradas: 11 continuas, <code>CHAS</code> (0 o 1) y <code>RAD</code> (índice de 1 a 8, o 24).</p>
+<h3>Recorrido completo</h3>
+<table>
+<tr><th>Paso</th><th>Decisión del grupo</th><th>Motivo</th></tr>
+<tr><td>1. Limpieza</td><td>Quitar filas sin target y filas casi vacías.</td><td>No inventar respuestas ni datos.</td></tr>
+<tr><td>2. Exploración</td><td>IQR, Spearman y <code>RobustScaler</code>.</td><td>Variables asimétricas y no normales.</td></tr>
+<tr><td>3. Outliers</td><td>Revisar la coherencia de cada uno.</td><td>No borrar valores reales en bloque.</td></tr>
+<tr><td>4. División y preparación</td><td>Dividir antes de escalar e imputar.</td><td>Evitar la fuga de datos.</td></tr>
+<tr><td>5. Modelos</td><td>Regresión lineal, 3 gradientes y 3 regularizados.</td><td>Pide la consigna.</td></tr>
+<tr><td>6. Elección</td><td><code>LinearRegression</code>, comparando RMSE en test.</td><td>Empata con el mejor y es la más simple.</td></tr>
+</table>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t2">
+<h2>TP1.2 Limpieza y análisis exploratorio</h2>
+<h3>Limpieza, en orden</h3>
+<ol>
+  <li>Había <b>306 celdas nulas</b> (3,93 %).</li>
+  <li><code>MEDV</code> tenía 21 nulos. Se eliminaron esas filas: imputar el target es inventar respuestas. Quedaron 535.</li>
+  <li><code>RAD</code> traía valores inválidos, como 10,55. Se redondeó y se marcó como nulo lo que quedó fuera de {1,…,8, 24}.</li>
+  <li>Después de esos pasos, las celdas nulas eran el 1,68 %. <code>RAD</code> quedó con 23 nulos.</li>
+  <li>Quedaban 506 filas completas, 25 con 1 a 7 nulos y 4 con 8 o más. Se eliminaron esas 4: tendrían más datos imputados que medidos. Quedaron <b>531 filas</b>.</li>
+</ol>
+<h3>Distribuciones</h3>
+<p>Casi todas las variables son asimétricas: la media se aleja de la mediana.</p>
+<table>
+<tr><th>Variable</th><th>Qué se observó</th></tr>
+<tr><td><code>CRIM</code></td><td>Va de 0,01 a 88,98. Media 4,99 y mediana 0,29 (asimetría 4,14).</td></tr>
+<tr><td><code>ZN</code></td><td>Mediana 0: la mayoría de las filas vale cero.</td></tr>
+<tr><td><code>INDUS</code>, <code>RM</code></td><td>Casi simétricas (0,30 y 0,26).</td></tr>
+<tr><td><code>AGE</code>, <code>PTRATIO</code></td><td>Cola hacia valores bajos (−0,56 y −0,79).</td></tr>
+<tr><td><code>DIS</code>, <code>LSTAT</code>, <code>MEDV</code></td><td>Cola hacia valores altos (1,07, 0,96 y 1,07). <code>MEDV</code> tiene un pico en 50 que parece un techo.</td></tr>
+<tr><td><code>TAX</code></td><td>Bimodal, con un grupo entre 666 y 711.</td></tr>
+<tr><td><code>B</code></td><td>Cola fuerte hacia valores bajos (−2,57).</td></tr>
+<tr><td><code>CHAS</code></td><td>Muy desbalanceada: 480 filas en 0 y 45 en 1.</td></tr>
+<tr><td><code>RAD</code></td><td>Se concentra en 4 (110 filas), 5 (116) y 24 (132).</td></tr>
+</table>
+<figure>
+<img src="img/nb_tp1_c25_1.png" alt="Distribuciones TP1">
+<figcaption>Histogramas de las variables continuas del TP1, con media y mediana.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 26.</span></figcaption>
+</figure>
+<p>Las pruebas de Shapiro-Wilk y D'Agostino-Pearson rechazaron la normalidad en las 12 variables continuas. Por eso se usó IQR en lugar del z-score.</p>
+<h3>Correlación</h3>
+<p>Se calcularon Pearson y Spearman. Se tomó <b>Spearman</b>: usa rangos y no lo distorsionan outliers ni asimetrías.</p>
+<ul>
+  <li>Con <code>MEDV</code>: <code>LSTAT</code> (−0,80) es la relación más fuerte; sigue <code>RM</code> (0,58).</li>
+  <li><code>RAD</code> y <code>TAX</code>: 0,90 en Pearson y 0,70 en Spearman. Hay multicolinealidad.</li>
+  <li><code>CRIM</code>: en Pearson parece aislada. En Spearman se relaciona con <code>NOX</code> (0,80) y <code>TAX</code> (0,72).</li>
+</ul>
+<p>Teoría relacionada: <a href="#u0-t3">Correlación</a>.</p>
+<figure>
+<img src="img/nb_tp1_c37_1.png" alt="Spearman TP1">
+<figcaption>Matriz de correlación de Spearman del TP1.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 38.</span></figcaption>
+</figure>
+<h3>Codificación</h3>
+<p><code>CHAS</code> ya venía en 0 y 1. <code>RAD</code> es ordinal y quedó numérica, para no sumar ocho columnas con pocas filas cada una. Solo se trató como categórica al imputar.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t3">
+<h2>TP1.3 Outliers y análisis de coherencia</h2>
+<h3>El problema</h3>
+<p>La regla del IQR marcó muchos outliers. Muchos eran la cola de distribuciones asimétricas, no errores de carga.</p>
+<table>
+<tr><th>Variable</th><th class="n">B</th><th class="n">CRIM</th><th class="n">ZN</th><th class="n">RM</th><th class="n">MEDV</th><th class="n">LSTAT</th><th class="n">DIS</th></tr>
+<tr><td>Outliers</td><td class="n">86</td><td class="n">64</td><td class="n">54</td><td class="n">41</td><td class="n">37</td><td class="n">11</td><td class="n">10</td></tr>
+</table>
+<h3>La solución del grupo</h3>
+<ol>
+  <li>Elegir las tres variables con más casos: <code>CRIM</code>, <code>ZN</code> y <code>B</code>.</li>
+  <li>Fijar el signo esperado de cada relación, según la correlación.</li>
+  <li>Comparar cada outlier con la mediana de las variables relacionadas.</li>
+  <li>Contar cuántas relaciones rompe sobre las que se pueden evaluar. Un nulo no se evalúa.</li>
+  <li>Marcarlo como <b>incoherente</b> si rompe el 50 % o más.</li>
+</ol>
+<table>
+<tr><th>Variable</th><th>Relaciones esperadas</th><th class="n">Incoherentes</th></tr>
+<tr><td><code>CRIM</code></td><td>Negativa con <code>MEDV</code> y <code>RM</code>; positiva con <code>LSTAT</code>.</td><td class="n">10 de 64</td></tr>
+<tr><td><code>ZN</code></td><td>Positiva con <code>MEDV</code>; negativa con <code>INDUS</code> y <code>LSTAT</code>.</td><td class="n">6 de 54</td></tr>
+<tr><td><code>B</code></td><td>Positiva con <code>MEDV</code>; negativa con <code>LSTAT</code>.</td><td class="n">21 de 86</td></tr>
+</table>
+<figure class="chica">
+<img src="img/nb_tp1_c48_1.png" alt="Coherencia CRIM">
+<figcaption>Outliers de CRIM respecto de MEDV: coherentes e incoherentes.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 49.</span></figcaption>
+</figure>
+<h3>Resultado</h3>
+<p><b>Triangulación:</b> se buscaron filas incoherentes en dos o más variables. Fueron ocho: 14, 23, 264, 298, 316, 458, 520 y 554. Se eliminaron las siete de train. La fila 520 cayó en test y se conservó: test queda como los datos reales.</p>
+<p><b>Límite:</b> este análisis usó el dataset completo, antes de dividir. El grupo lo declara. Teoría relacionada: <a href="#u0-t5">Valores atípicos</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t4">
+<h2>TP1.4 División, escalado e imputación</h2>
+<h3>División</h3>
+<p><code>train_test_split</code> con 80 % y 20 %, <code>random_state=42</code>. Después de quitar las siete filas quedaron <b>417 en train y 107 en test</b>. La división se hizo antes de escalar e imputar: el escalador y los imputadores aprenden solo de train.</p>
+<h3>Escalado</h3>
+<p><code>RobustScaler</code> sobre las 11 continuas. Usa mediana e IQR, así que no lo arrastran los outliers conservados. Se ajusta con train y se aplica a test.</p>
+<figure>
+<img src="img/nb_tp1_c56_1.png" alt="Escalado TP1">
+<figcaption>Variables de train antes y después de RobustScaler.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 57.</span></figcaption>
+</figure>
+<h3>Elegir <i>k</i> para KNNImputer</h3>
+<p>El número de vecinos <i>k</i> es un hiperparámetro. El grupo lo eligió así:</p>
+<ol>
+  <li>Tomar las 405 filas completas de train.</li>
+  <li>Ocultar al azar el 5 % de las celdas.</li>
+  <li>Imputarlas con cada <i>k</i> de {1, 2, 3, 4, 5, 7, 10, 15, 20, 25, 30}.</li>
+  <li>Medir el NRMSE: error normalizado por el desvío de cada columna.</li>
+  <li>Repetir 15 veces y promediar.</li>
+  <li>Elegir el <i>k</i> con mayor derivada segunda en valor absoluto (el codo).</li>
+</ol>
+<table>
+<tr><th><i>k</i></th><th class="n">1</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th><th class="n">30</th></tr>
+<tr><td>NRMSE</td><td class="n">0,739</td><td class="n">0,648</td><td class="n">0,631</td><td class="n">0,625</td><td class="n">0,623</td><td class="n">0,681</td></tr>
+</table>
+<p>La mayor curvatura está en <i>k</i> = 2 (0,075, contra 0,0097 en <i>k</i> = 3). Se eligió <b><i>k</i> = 2</b>. El grupo aclara que <i>k</i> = 5 daría un error algo menor.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c71_1.png" alt="Codo KNN">
+<figcaption>NRMSE promedio según la cantidad de vecinos.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 72.</span></figcaption>
+</figure>
+<h3>Imputación final</h3>
+<ul>
+  <li><b>Continuas:</b> <code>KNNImputer</code> ajustado con train. Test se completa con vecinos de train.</li>
+  <li><b><code>RAD</code> y <code>CHAS</code>:</b> un <code>CatBoostClassifier</code> por columna (500 iteraciones, tasa 0,05, profundidad 4, semilla 42). Aprende con las filas de train que tienen el dato. El mismo modelo completa test.</li>
+</ul>
+<p>Promediar vecinos daría valores inexistentes, como <code>CHAS</code> = 0,3. Por eso son una clasificación. Las distribuciones casi no cambiaron. Teoría relacionada: <a href="#u0-t4">Valores faltantes</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t5">
+<h2>TP1.5 Regresión lineal y descenso del gradiente</h2>
+<h3>LinearRegression</h3>
+<table>
+<tr><th>Conjunto</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">\(R^2\)</th></tr>
+<tr><td>Train</td><td class="n">3,7005</td><td class="n">5,7154</td><td class="n">0,6113</td></tr>
+<tr><td>Test</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+</table>
+<p>Intercepto: 22,1959. Coeficientes:</p>
+<table>
+<tr><th>Variable</th><th class="n">Coef.</th><th>Variable</th><th class="n">Coef.</th></tr>
+<tr><td><code>CHAS</code></td><td class="n">4,9313</td><td><code>B</code></td><td class="n">0,2276</td></tr>
+<tr><td><code>RM</code></td><td class="n">2,6648</td><td><code>RAD</code></td><td class="n">0,0738</td></tr>
+<tr><td><code>LSTAT</code></td><td class="n">−4,3599</td><td><code>CRIM</code></td><td class="n">0,0214</td></tr>
+<tr><td><code>DIS</code></td><td class="n">−3,5160</td><td><code>NOX</code></td><td class="n">−0,1377</td></tr>
+<tr><td><code>AGE</code></td><td class="n">−2,8003</td><td><code>INDUS</code></td><td class="n">−0,4300</td></tr>
+<tr><td><code>PTRATIO</code></td><td class="n">−2,6829</td><td><code>ZN</code></td><td class="n">0,6522</td></tr>
+<tr><td><code>TAX</code></td><td class="n">−2,2760</td><td></td><td></td></tr>
+</table>
+<h3>Cómo funciona el código del gradiente</h3>
+<p>El grupo usó las funciones del material de clase. El proceso es:</p>
+<ol>
+  <li>Agregar una columna de unos, para el intercepto.</li>
+  <li>Iniciar los pesos \(W\) al azar. Se fija <code>np.random.seed(42)</code> antes de cada llamada.</li>
+  <li>Predecir \(\hat y = XW\).</li>
+  <li>Calcular el gradiente del MSE y actualizar \(W = W - lr\cdot gradiente\).</li>
+  <li>Repetir una cantidad fija de épocas, sin criterio de corte.</li>
+</ol>
+<table>
+<tr><th>Función</th><th>Datos en cada actualización</th><th>Detalle del código</th></tr>
+<tr><td><code>gradient_descent</code></td><td>Las 417 filas</td><td>Una actualización por época.</td></tr>
+<tr><td><code>stochastic_gradient_descent</code></td><td>Una fila</td><td>Mezcla las filas en cada época: 417 actualizaciones.</td></tr>
+<tr><td><code>mini_batch_gradient_descent</code></td><td>Un lote</td><td>Divide por <code>batch_size</code> también en el último lote, que es más chico.</td></tr>
+</table>
+<p><b>Escalado propio:</b> <code>RAD</code> llega a 24 y <code>CHAS</code> vale 0 o 1. Con escalas tan mezcladas, una sola tasa no sirve. Se aplicó <code>StandardScaler</code> para entrenar. Luego los pesos volvieron a la escala original:</p>
+\[ \text{coef}_j = \frac{W_j}{\sigma_j} \qquad\qquad \text{intercepto} = W_0 - \sum_j \frac{W_j\,\mu_j}{\sigma_j} \]
+<h3>Entrenamiento principal</h3>
+<table>
+<tr><th>Variante</th><th class="n">lr</th><th class="n">Épocas</th><th class="n">Actualizaciones totales</th><th class="n">MSE train</th><th class="n">MSE test</th></tr>
+<tr><td>Batch</td><td class="n">0,1</td><td class="n">3000</td><td class="n">3000</td><td class="n">32,6660</td><td class="n">41,3026</td></tr>
+<tr><td>Estocástico</td><td class="n">0,0005</td><td class="n">100</td><td class="n">41700</td><td class="n">32,6796</td><td class="n">41,4420</td></tr>
+<tr><td>Mini-batch (lote 64)</td><td class="n">0,01</td><td class="n">300</td><td class="n">2100</td><td class="n">32,6661</td><td class="n">41,2723</td></tr>
+</table>
+<p>Los cuatro métodos llegan casi a la misma solución: el costo es convexo, con un único mínimo. El batch coincide con <code>LinearRegression</code> en cuatro decimales. El MSE de test queda a menos del 1 % de su final desde la época 32 (batch) y 57 (mini-batch).</p>
+<figure class="chica">
+<img src="img/nb_tp1_c101_1.png" alt="Tres variantes">
+<figcaption>MSE de test por época de las tres variantes.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 102.</span></figcaption>
+</figure>
+<h3>Error contra iteraciones: ¿algún cambio?</h3>
+<p>La consigna pide estos gráficos. Se usaron los parámetros de clase: 200 épocas, lr = 0,01 y lote 11.</p>
+<table>
+<tr><th>Variante</th><th class="n">MSE train</th><th class="n">MSE test</th><th>Qué pasa</th></tr>
+<tr><td>Batch</td><td class="n">33,20</td><td class="n">42,50</td><td>Baja suave y no llega al mínimo.</td></tr>
+<tr><td>Estocástico</td><td class="n">43,26</td><td class="n">80,65</td><td>Oscila sin asentarse.</td></tr>
+<tr><td>Mini-batch</td><td class="n">32,71</td><td class="n">42,08</td><td>Converge con menos ruido que el estocástico.</td></tr>
+</table>
+<p><b>Lección:</b> cuantas más actualizaciones por época, más chica debe ser la tasa. Teoría relacionada: <a href="#u2-t5">SGD y mini-batch</a>.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c108_1.png" alt="SGD de clase">
+<figcaption>Estocástico con los parámetros de clase: MSE de train y test por iteración.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 109.</span></figcaption>
+</figure>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t6">
+<h2>TP1.6 Regularización: Ridge, Lasso y ElasticNet</h2>
+<h3>Cómo se armó</h3>
+<p>Cada modelo va en un pipeline con <code>StandardScaler</code>. La versión <code>CV</code> elige la penalización con validación cruzada dentro de train. Sin escalar, el castigo dependería de las unidades.</p>
+<table>
+<tr><th>Modelo</th><th>Búsqueda</th><th>Elegido</th></tr>
+<tr><td><code>RidgeCV</code></td><td>200 valores de α entre \(10^{-4}\) y \(10^{6}\); <i>leave-one-out</i>.</td><td>α = 67,48</td></tr>
+<tr><td><code>LassoCV</code></td><td>200 valores de α entre \(10^{-4}\) y \(10^{2}\); 5 folds.</td><td>α = 0,111</td></tr>
+<tr><td><code>ElasticNetCV</code></td><td>200 valores de α entre \(10^{-3}\) y \(10^{6}\); <code>l1_ratio</code> en {0,1; 0,5; 0,7; 0,9; 0,95; 0,99}; 10 folds.</td><td>α = 0,1482 y <code>l1_ratio</code> = 0,5</td></tr>
+</table>
+<p>Se excluyó <code>l1_ratio</code> = 0: equivale a Ridge y no converge bien.</p>
+<h3>Resultados</h3>
+<table>
+<tr><th>Modelo</th><th class="n">RMSE train</th><th class="n">RMSE test</th><th class="n">\(R^2\) train</th><th class="n">\(R^2\) test</th><th>Coeficientes en cero</th></tr>
+<tr><td>Lineal</td><td class="n">5,7154</td><td class="n">6,4267</td><td class="n">0,6113</td><td class="n">0,6174</td><td>ninguno</td></tr>
+<tr><td>Ridge</td><td class="n">5,7791</td><td class="n">6,5089</td><td class="n">0,6026</td><td class="n">0,6076</td><td>ninguno</td></tr>
+<tr><td>Lasso</td><td class="n">5,7393</td><td class="n">6,4793</td><td class="n">0,6080</td><td class="n">0,6112</td><td><code>CRIM</code>, <code>NOX</code>, <code>RAD</code></td></tr>
+<tr><td>ElasticNet</td><td class="n">5,7602</td><td class="n">6,4774</td><td class="n">0,6052</td><td class="n">0,6114</td><td><code>NOX</code>, <code>RAD</code></td></tr>
+</table>
+<p>Ninguno mejora a la regresión lineal. No hay sobreajuste que corregir. Lasso simplifica el modelo: descarta tres variables. Teoría relacionada: <a href="#u2-t7">Lasso y comparación L1 contra L2</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t7">
+<h2>TP1.7 Optimización de hiperparámetros</h2>
+<p>El grupo varió un hiperparámetro por vez y dejó fijo el resto.</p>
+<h3>Tasa de aprendizaje</h3>
+<p>El límite de convergencia del batch es \(lr_{max} = 2/\lambda_{max}\), con \(\lambda_{max}\) el mayor autovalor de \((2/n)X^TX\). Dio <b>0,176</b>. Se probaron tres tasas chicas y dos alrededor del límite, con 300 épocas.</p>
+<table>
+<tr><th class="n">lr</th><th class="n">MSE final</th><th>Resultado</th></tr>
+<tr><td class="n">0,001</td><td class="n">182,99</td><td>No llega.</td></tr>
+<tr><td class="n">0,01</td><td class="n">32,82</td><td>Queda a 1 % del mínimo en la época 233.</td></tr>
+<tr><td class="n">0,1</td><td class="n">32,67</td><td>En la época 24.</td></tr>
+<tr><td class="n">0,167</td><td class="n">32,67</td><td>En la época 22.</td></tr>
+<tr><td class="n">0,185</td><td class="n">—</td><td>Diverge.</td></tr>
+</table>
+<p><b>Qué se observa:</b> conviene la tasa más grande que todavía converge.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c124_1.png" alt="Tasas">
+<figcaption>MSE de train por época para las cinco tasas.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 125.</span></figcaption>
+</figure>
+<h3>Tamaño del lote</h3>
+<table>
+<tr><th>Lote (lr = 0,01, 100 épocas)</th><th class="n">1</th><th class="n">8</th><th class="n">32</th><th class="n">128</th><th class="n">417</th></tr>
+<tr><td>MSE train</td><td class="n">39,36</td><td class="n">32,89</td><td class="n">32,67</td><td class="n">32,79</td><td class="n">42,31</td></tr>
+<tr><td>MSE test</td><td class="n">63,31</td><td class="n">42,91</td><td class="n">41,31</td><td class="n">41,69</td><td class="n">55,10</td></tr>
+</table>
+<p><b>Qué se observa:</b> los lotes chicos bajan más rápido. El lote 417 no converge a tiempo. El lote 1 rebota. El mejor es 32.</p>
+<figure class="chica">
+<img src="img/nb_tp1_c127_1.png" alt="Lotes">
+<figcaption>MSE de test por época según el tamaño del lote.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 128.</span></figcaption>
+</figure>
+<h3>α de Ridge y Lasso</h3>
+<p>Se recorrieron 60 valores en escala logarítmica. Con α chico, ambos equivalen a la regresión lineal. Al crecer α, Ridge achica sin anular. Lasso anula hasta predecir solo el promedio. El error de train sube siempre. El de test nunca baja: no aparece la U del sobreajuste. Sin varianza de sobra, regularizar solo suma sesgo.</p>
+<figure>
+<img src="img/nb_tp1_c130_1.png" alt="Alphas">
+<figcaption>Coeficientes y RMSE de train y test según α.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP1/TP-regresion-AA1.ipynb, celda 131.</span></figcaption>
+</figure>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp1-t8">
+<h2>TP1.8 Comparación de modelos y conclusión</h2>
+<h3>Métrica elegida</h3>
+<p><b>RMSE en test.</b> Test mide datos nuevos. El RMSE está en miles de dólares y castiga más los errores grandes. El \(R^2\) ordena igual sobre el mismo test.</p>
+<table>
+<tr><th>Modelo</th><th class="n">MAE</th><th class="n">RMSE</th><th class="n">\(R^2\)</th></tr>
+<tr><td>GD mini-batch</td><td class="n">4,1995</td><td class="n">6,4244</td><td class="n">0,6177</td></tr>
+<tr><td>LinearRegression</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD batch</td><td class="n">4,2010</td><td class="n">6,4267</td><td class="n">0,6174</td></tr>
+<tr><td>GD estocástico</td><td class="n">4,2127</td><td class="n">6,4375</td><td class="n">0,6161</td></tr>
+<tr><td>ElasticNet</td><td class="n">4,2167</td><td class="n">6,4774</td><td class="n">0,6114</td></tr>
+<tr><td>Lasso</td><td class="n">4,2354</td><td class="n">6,4793</td><td class="n">0,6112</td></tr>
+<tr><td>Ridge</td><td class="n">4,2078</td><td class="n">6,5089</td><td class="n">0,6076</td></tr>
+</table>
+<h3>Elección</h3>
+<p>El mini-batch queda primero por 0,002 (unos 2 dólares). La ventaja sale del último paso de la oscilación. Se eligió <b><code>LinearRegression</code></b>: empata en la práctica, es exacta, sin hiperparámetros ni azar. Los siete modelos quedan a menos de 0,1 de RMSE. Otra división podría cambiar el orden.</p>
+<h3>¿Hay un buen fitting?</h3>
+<ul>
+  <li><b>No hay sobreajuste:</b> \(R^2\) de 0,61 en train y 0,62 en test.</li>
+  <li><b>Hay algo de subajuste:</b> cerca del 40 % de la variabilidad queda sin explicar. En test, el error va de 4.200 dólares (MAE) a 6.400 (RMSE).</li>
+  <li><b>Causas posibles:</b> relaciones no lineales o el techo de 50 en <code>MEDV</code>. No se comprobó con un gráfico de residuos.</li>
+  <li><b>Mejora propuesta:</b> términos polinómicos o interacciones. Más regularización no ayuda.</li>
+</ul>
+<p>El informe <i>.docx</i> tiene otras cifras. La nota completa está en <a href="#u2-t8">Normas Lp y ElasticNet</a>.</p>
+<!--VOLVER-->
+</section>
+</section>
+
+<section class="unidad" id="tp2">
+<h1>Trabajo Práctico 2 · Clasificación: lluvia en Australia</h1>
+<p class="fuentes">Fuentes: consigna <i>2026C2 - TrabajoPrácticoClasificacionAA1.pdf</i>, notebook <i>TP2/TP-clasificacion-AA1.ipynb</i> (texto, código y salidas) y carpeta <i>TP2/docker</i>.</p>
+<!--SUBINDICE:tp2-->
+
+<section class="tema" id="tp2-t1">
+<h2>TP2.1 Objetivo, datos y recorrido</h2>
+<h3>Qué pedía la consigna</h3>
+<p>Predecir a las 23:59 si mañana llueve y entregar un ejecutable en Docker. Ítems técnicos: análisis (1), regresión logística (2), modelo base (3), hiperparámetros (4), explicabilidad (5), AutoML (6), red neuronal (7), comparación (8), MLOps (9) y conclusión (10).</p>
+<h3>El problema</h3>
+<p>El target es <code>RainTomorrow</code> (Yes/No): vale Yes si mañana llueve más de 1 mm. Es una <b>clasificación binaria</b>. La clase positiva es "llueve mañana". El dataset tiene 145.412 filas y 24 columnas: un día por ciudad, de 49 ciudades, entre noviembre de 2007 y junio de 2017.</p>
+<table>
+<tr><th>Tipo</th><th>Columnas</th></tr>
+<tr><td>Numéricas continuas</td><td>Temperaturas, lluvia, evaporación, horas de sol, velocidades de viento, humedad y presión.</td></tr>
+<tr><td>Numéricas discretas</td><td><code>Cloud9am</code> y <code>Cloud3pm</code>, en octas de 0 a 8.</td></tr>
+<tr><td>Categóricas</td><td><code>Location</code>, tres direcciones de viento y <code>RainToday</code>.</td></tr>
+<tr><td>Fecha y targets</td><td><code>Date</code>, <code>RainTomorrow</code> y <code>RainfallTomorrow</code>.</td></tr>
+</table>
+<h3>Recorrido completo</h3>
+<table>
+<tr><th>Paso</th><th>Decisión del grupo</th><th>Motivo</th></tr>
+<tr><td>Fuga</td><td>Quitar <code>RainfallTomorrow</code>.</td><td>Contiene la respuesta.</td></tr>
+<tr><td>División</td><td>Por fecha: 70, 15 y 15 %.</td><td>No predecir el pasado con el futuro.</td></tr>
+<tr><td>Imputación</td><td>Mediana por ciudad y mes.</td><td>Simple y sin usar días futuros.</td></tr>
+<tr><td>Modelos</td><td>Base, logística, AutoML y red.</td><td>Pide la consigna.</td></tr>
+<tr><td>Métrica final</td><td>AUC en test.</td><td>No depende del umbral.</td></tr>
+<tr><td>Producción</td><td>Red optimizada en Docker.</td><td>Casi empata con el mejor y tiene menos brecha.</td></tr>
+</table>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t2">
+<h2>TP2.2 Datos faltantes, fuga y división temporal</h2>
+<h3>Faltantes</h3>
+<p>Muchas ciudades nunca miden algunas variables: 19 no registran <code>Sunshine</code>. La limpieza siguió este orden:</p>
+<ol>
+  <li>Quitar columnas con 30 % o más de nulos: <code>Sunshine</code>, <code>Evaporation</code>, <code>Cloud3pm</code> y <code>Cloud9am</code> (38 % a 48 %). Las presiones, con cerca del 10 %, quedan.</li>
+  <li>Quitar filas con 50 % o más de nulos: 1.275 filas.</li>
+  <li>Quitar filas sin target: 2.314 filas.</li>
+</ol>
+<p>En total se fueron 3.589 filas (2,47 %). Entre 10 % y 38 % no hay columnas: cualquier corte en ese rango da igual. El orden importa: con filas primero se perdían 2.109 en ese paso.</p>
+<p>Borrar filas dejó huecos: los saltos de fecha pasaron de 143 a 1.672. Melbourne perdió el 23,8 % de sus filas. Los huecos no afectan al modelo, porque mira cada día por separado.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c12_1.png" alt="Nulos TP2">
+<figcaption>Porcentaje de nulos por columna y corte del 30 %.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 13.</span></figcaption>
+</figure>
+<h3>Fuga de datos</h3>
+<p><code>RainfallTomorrow</code> no se conoce a las 23:59. Además, el código verificó que <code>RainTomorrow</code> es igual a <code>RainfallTomorrow &gt; 1</code>. Se eliminó. Quedaron 141.823 filas.</p>
+<h3>División por fecha</h3>
+<p>Se cortó con los cuantiles 0,70 y 0,85 de <code>Date</code>. Hay dos motivos:</p>
+<ul>
+  <li>Un corte al azar entrena con días posteriores a los de test.</li>
+  <li>El <code>RainToday</code> de un día es el <code>RainTomorrow</code> del anterior. Train tendría respuestas de test.</li>
+</ul>
+<table>
+<tr><th>Conjunto</th><th class="n">Filas</th><th>Fechas</th><th class="n">Ciudades</th><th class="n">Con lluvia</th></tr>
+<tr><td>Train</td><td class="n">99.293</td><td>2007-11-01 a 2015-01-11</td><td class="n">49</td><td class="n">22,5 %</td></tr>
+<tr><td>Validación</td><td class="n">21.298</td><td>2015-01-12 a 2016-04-07</td><td class="n">48</td><td class="n">20,5 %</td></tr>
+<tr><td>Test</td><td class="n">21.232</td><td>2016-04-08 a 2017-06-24</td><td class="n">49</td><td class="n">23,7 %</td></tr>
+</table>
+<p>Todo lo aprendido (medianas, modas, media y desvío) sale de train. Teoría relacionada: <a href="#u3-t1">Fuga de datos</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t3">
+<h2>TP2.3 Análisis exploratorio, balance y correlación</h2>
+<h3>Estadísticas</h3>
+<ul>
+  <li>Temperaturas de −9,7 a 49,1 °C: rangos posibles.</li>
+  <li><code>Rainfall</code>: mediana 0, máximo 371 mm; 63 % de días sin lluvia. Su asimetría es 9,97.</li>
+  <li>Humedades de 0 a 100 %. A las 9 hay 2.683 días con 100 %.</li>
+  <li>Tres registros tienen 9 octas, un valor fuera de la escala. No se corrigieron.</li>
+</ul>
+<h3>Qué separa las clases</h3>
+<p>La diferencia más clara es <code>Humidity3pm</code>: la mediana pasa de 47 % a 70 % antes de un día de lluvia. También separan <code>Humidity9am</code>, las presiones, <code>WindGustSpeed</code> y <code>Rainfall</code>. Si hoy llovió, mañana llueve el 46,9 % de las veces; si no, el 15,2 %. Los valores extremos se conservaron: son reales.</p>
+<figure>
+<img src="img/nb_tp2_c35_1.png" alt="Boxplots por clase">
+<figcaption>Variables numéricas de train separadas por RainTomorrow.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 36.</span></figcaption>
+</figure>
+<h3>¿Está balanceado?</h3>
+<p><b>No.</b> En train llueve el 22,5 % de los días: 3,43 días secos por cada día con lluvia. Predecir siempre "no llueve" da 77,5 % de accuracy sin aprender. Por eso se miran recall, precision y F1 de la clase "llueve".</p>
+<figure class="chica">
+<img src="img/nb_tp2_c43_1.png" alt="Clases">
+<figcaption>Cantidad de días de cada clase en train.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 44.</span></figcaption>
+</figure>
+<h3>Correlación</h3>
+<ul>
+  <li>Pares muy parecidos: <code>MaxTemp</code>-<code>Temp3pm</code> (0,98) y <code>Pressure9am</code>-<code>Pressure3pm</code> (0,96).</li>
+  <li>Con el target: <code>Humidity3pm</code> (0,45), <code>Humidity9am</code> (0,26), <code>Rainfall</code> (0,24) y <code>WindGustSpeed</code> (0,23).</li>
+  <li>Presiones: −0,25 y −0,23. Con presión baja hay más chance de lluvia.</li>
+</ul>
+<p>No se quitó ninguna variable correlacionada: cada una aporta una parte propia.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t4">
+<h2>TP2.4 Escalado, imputación y codificación</h2>
+<h3>Escalado</h3>
+<p><code>StandardScaler</code> sobre las 12 numéricas, ajustado con train. Deja media 0 y desvío 1. Se escaló antes de imputar: la mediana no cambia por el orden.</p>
+<h3>Imputación elegida</h3>
+<ul>
+  <li><b>Numéricas:</b> mediana por ciudad y mes. Si falta, mediana de la ciudad. Si falta, mediana de train.</li>
+  <li><b>Categóricas:</b> moda de la ciudad. Si falta, moda de train.</li>
+</ul>
+<p>No se interpoló con días vecinos: usaría el día siguiente.</p>
+<h3>Comparación con ARIMA</h3>
+<p><b>Regla fijada antes:</b> otro método reemplaza a la mediana solo si mejora el AUC de validación en 0,001 o más. Se midió con una logística balanceada.</p>
+<p>Se ajustó un ARIMA(1,0,1) por ciudad y variable, con seno y coseno anuales. El código usa la clase <code>SARIMAX</code> sin parte estacional. El filtro de Kalman completa cada hueco solo con días anteriores. Se ajustaron 529 de 539 series.</p>
+<table>
+<tr><th>Método</th><th class="n">Error al reconstruir</th><th class="n">AUC validación</th><th class="n">F1 validación</th></tr>
+<tr><td>Mediana por ciudad y mes</td><td class="n">0,747</td><td class="n">0,85641</td><td class="n">0,59837</td></tr>
+<tr><td>ARIMA</td><td class="n">0,635</td><td class="n">0,85634</td><td class="n">0,59841</td></tr>
+</table>
+<p>ARIMA reconstruye mejor, pero la logística casi no lo nota. Ganó la mediana: es más simple y solo necesita ciudad y mes. De los 30.661 nulos de train, 20.317 están en series sin ajustar.</p>
+<ul>
+  <li><b>SARIMA</b> se descartó por tiempo de ajuste.</li>
+  <li><b>SARIMAX con otras variables</b> se descartó: ellas también tienen nulos.</li>
+  <li><b>KNN</b> se descartó: ignora la fecha y puede usar días futuros.</li>
+</ul>
+<p><b>Costo:</b> cuatro ciudades nunca miden presión en train. Reciben la mediana global y aparece un pico en el histograma.</p>
+<h3>Codificación</h3>
+<table>
+<tr><th>Variable</th><th>Codificación</th><th class="n">Columnas</th></tr>
+<tr><td><code>RainToday</code></td><td>1 (Yes) y 0 (No).</td><td class="n">1</td></tr>
+<tr><td><code>Location</code></td><td>Latitud y longitud estandarizadas. Dummies usarían 48 columnas.</td><td class="n">2</td></tr>
+<tr><td>Mes de <code>Date</code></td><td>Seno y coseno de \(2\pi\cdot mes/12\).</td><td class="n">2</td></tr>
+<tr><td>Tres direcciones de viento</td><td>16 puntos como ángulos; seno y coseno.</td><td class="n">6</td></tr>
+</table>
+<p>Con las 12 numéricas, la matriz final tiene <b>23 columnas</b>. La función <code>armar_X</code> las construye. Teoría relacionada: <a href="#u0-t7">Codificación de variables categóricas</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t5">
+<h2>TP2.5 Regresión logística: métricas, umbral y fitting</h2>
+<h3>Los dos modelos</h3>
+<p>La logística combina las variables, aplica la sigmoide y devuelve una probabilidad. Ambos modelos usan <code>max_iter=1000</code> y semilla 42. Uno no balancea. El otro usa <code>class_weight='balanced'</code>: errar en un día de lluvia cuesta unas 3,4 veces más.</p>
+<h3>Métricas con umbral 0,5</h3>
+<table>
+<tr><th>Modelo y conjunto</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">AUC</th></tr>
+<tr><td>Sin balancear, train</td><td class="n">0,842</td><td class="n">0,721</td><td class="n">0,490</td><td class="n">0,945</td><td class="n">0,583</td><td class="n">0,859</td></tr>
+<tr><td>Sin balancear, validación</td><td class="n">0,850</td><td class="n">0,718</td><td class="n">0,435</td><td class="n">0,956</td><td class="n">0,542</td><td class="n">0,855</td></tr>
+<tr><td>Sin balancear, test</td><td class="n">0,832</td><td class="n">0,711</td><td class="n">0,491</td><td class="n">0,938</td><td class="n">0,581</td><td class="n">0,850</td></tr>
+<tr><td>Balanceada, train</td><td class="n">0,782</td><td class="n">0,512</td><td class="n">0,761</td><td class="n">0,789</td><td class="n">0,612</td><td class="n">0,859</td></tr>
+<tr><td>Balanceada, validación</td><td class="n">0,801</td><td class="n">0,509</td><td class="n">0,726</td><td class="n">0,820</td><td class="n">0,598</td><td class="n">0,856</td></tr>
+<tr><td>Balanceada, test</td><td class="n">0,772</td><td class="n">0,513</td><td class="n">0,765</td><td class="n">0,774</td><td class="n">0,614</td><td class="n">0,851</td></tr>
+</table>
+<p>En test, los falsos negativos bajan de 2.563 a 1.182 al balancear. Los falsos positivos suben de 1.008 a 3.659.</p>
+<ul>
+  <li><b>Falso negativo:</b> anuncia que no llueve y llueve. El grupo lo considera más grave.</li>
+  <li><b>Falso positivo:</b> anuncia lluvia y no llueve. Es una falsa alarma.</li>
+</ul>
+<figure>
+<img src="img/nb_tp2_c87_1.png" alt="Matrices">
+<figcaption>Matrices de confusión en test con umbral 0,5.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 88.</span></figcaption>
+</figure>
+<h3>Umbral</h3>
+<p>Se eligió en <b>validación</b>: el punto de la ROC más cercano a (0, 1). El código minimiza \(\sqrt{FPR^2 + (1-TPR)^2}\). Dio <b>0,193</b> sin balancear y <b>0,458</b> balanceada.</p>
+<table>
+<tr><th>Modelo y umbral (test)</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th></tr>
+<tr><td>Sin balancear, 0,193</td><td class="n">0,475</td><td class="n">0,803</td><td class="n">0,724</td><td class="n">0,597</td></tr>
+<tr><td>Balanceada, 0,458</td><td class="n">0,482</td><td class="n">0,798</td><td class="n">0,733</td><td class="n">0,601</td></tr>
+</table>
+<p>Balancear hace algo muy parecido a bajar el umbral. El AUC casi no cambia (0,850 y 0,851). El mejor F1 sigue siendo el de la balanceada con 0,5.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c91_1.png" alt="Umbral">
+<figcaption>Curvas ROC en validación con el umbral elegido.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 92.</span></figcaption>
+</figure>
+<h3>¿Hay un buen fitting?</h3>
+<p>Con el umbral elegido, la balanceada da F1 0,603 en train y 0,601 en test. El AUC es 0,859 y 0,851. <b>No hay sobreajuste</b>. El grupo cree que hay algo de <b>subajuste</b>: el hiperplano no separa clases superpuestas.</p>
+<h3>Coeficientes</h3>
+<p>El código tomó los coeficientes del modelo <b>sin balancear</b>.</p>
+<table>
+<tr><th><code>Humidity3pm</code></th><th><code>Pressure3pm</code></th><th><code>Pressure9am</code></th><th><code>WindGustSpeed</code></th><th><code>RainToday</code></th></tr>
+<tr><td class="n">1,249</td><td class="n">−1,148</td><td class="n">0,743</td><td class="n">0,663</td><td class="n">0,520</td></tr>
+</table>
+<p>Las dos presiones tienen correlación 0,96 y signos opuestos. Cada signo no se lee solo.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t6">
+<h2>TP2.6 Modelo base y optimización de hiperparámetros</h2>
+<h3>Modelo base</h3>
+<p>Pronóstico ingenuo: "mañana llueve si hoy llovió". No entrena. El código usa la columna <code>RainToday</code> como predicción.</p>
+<table>
+<tr><th>Conjunto</th><th class="n">Accuracy</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">F1</th><th class="n">AUC</th></tr>
+<tr><td>Train</td><td class="n">0,761</td><td class="n">0,469</td><td class="n">0,464</td><td class="n">0,466</td><td class="n">0,655</td></tr>
+<tr><td>Validación</td><td class="n">0,775</td><td class="n">0,449</td><td class="n">0,446</td><td class="n">0,447</td><td class="n">0,653</td></tr>
+<tr><td>Test</td><td class="n">0,741</td><td class="n">0,453</td><td class="n">0,449</td><td class="n">0,451</td><td class="n">0,640</td></tr>
+</table>
+<p>En test hay 2.777 falsos negativos y 2.727 falsas alarmas. La logística lo supera.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c102_1.png" alt="Modelo base">
+<figcaption>Matriz de confusión del modelo base en test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 103.</span></figcaption>
+</figure>
+<h3>¿Corresponde k-folds?</h3>
+<p><b>No:</b> las partes al azar mezclan futuro y pasado. Para comparar, se probó con 5 partes: AUC 0,8581 (desvío 0,0019). El corte por fecha dio 0,8549. k-folds resulta más optimista.</p>
+<h3>Grid search</h3>
+<table>
+<tr><th>Hiperparámetro</th><th>Valores</th><th>Qué controla</th></tr>
+<tr><td><code>C</code></td><td>0,001; 0,01; 0,1; 1; 10; 100</td><td>Inversa de la fuerza del castigo.</td></tr>
+<tr><td><code>l1_ratio</code></td><td>0; 0,5; 1</td><td>L2, ElasticNet o L1.</td></tr>
+<tr><td><code>class_weight</code></td><td>ninguno; balanced</td><td>Peso de cada clase.</td></tr>
+</table>
+<p>Son 36 combinaciones, así que se prueban todas. El código fija <code>solver='saga'</code> y <code>max_iter=1000</code>. <code>GridSearchCV</code> recibe un único corte train-validación y <code>refit=False</code>.</p>
+<p><b>Resultado:</b> <code>C</code> = 10, <code>l1_ratio</code> = 1, balanceada: AUC 0,85639. No hay un ganador claro. Balanceada y con <code>C</code> desde 1, todas empatan. Regularizar fuerte empeora: con <code>C</code> = 0,001 el AUC cae a 0,853 (L2) y 0,846 (L1).</p>
+<figure>
+<img src="img/nb_tp2_c111_1.png" alt="Grilla">
+<figcaption>AUC en validación de la grilla según C.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 112.</span></figcaption>
+</figure>
+<h3>Optuna</h3>
+<p>Búsqueda bayesiana de control: 50 pruebas, <code>TPESampler</code> con semilla 42 y rangos continuos. Llegó al mismo AUC con <code>C</code> cerca de 3,5 y <code>l1_ratio</code> cerca de 0,79. No ahorró entrenamientos. Se conservó la combinación de la grilla.</p>
+<h3>Modelo optimizado en test</h3>
+<p>Con umbral 0,458: precision 0,483, recall 0,798, F1 0,601 y AUC 0,850. Con 0,5: F1 0,614. <b>No mejora</b> a la balanceada. El límite es el modelo lineal.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t7">
+<h2>TP2.7 Explicabilidad con SHAP en la logística</h2>
+<h3>Idea</h3>
+<p>SHAP reparte la diferencia entre una predicción y la predicción promedio. Asigna una parte a cada variable.</p>
+<ul>
+  <li><b>Valor base:</b> −0,42 en log-odds (probabilidad 0,40).</li>
+  <li><b>SHAP positivo:</b> empuja hacia lluvia. <b>Negativo:</b> hacia no lluvia.</li>
+  <li><b>Suma:</b> valor base más todos los SHAP da la predicción.</li>
+</ul>
+<p>Se explicó la logística balanceada con <code>LinearExplainer</code> y train como referencia. SHAP no prueba causalidad.</p>
+<h3>Local: dos días de Albury</h3>
+<table>
+<tr><th>Día</th><th class="n">Probabilidad</th><th>Qué pesó</th></tr>
+<tr><td>29/04/2016, acierto</td><td class="n">0,913</td><td>De los 2,77 que sube, 2,39 son de <code>Humidity3pm</code>. Siguen <code>WindGustSpeed</code> (+0,73) y <code>WindSpeed3pm</code> (+0,35). <code>Pressure3pm</code> resta 0,51.</td></tr>
+<tr><td>17/04/2016, error</td><td class="n">0,109</td><td>Llovió. Restan <code>WindGustSpeed</code> (−0,68), <code>Pressure3pm</code> (−0,66) y <code>Humidity3pm</code> (−0,60). <code>Pressure9am</code> suma 0,53.</td></tr>
+</table>
+<p>El error es esperable: las mediciones del día no mostraban señales de lluvia.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c128_1.png" alt="Waterfall">
+<figcaption>Waterfall del día acertado.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 129.</span></figcaption>
+</figure>
+<h3>Global</h3>
+<table>
+<tr><th>Más importantes</th><th class="n">|SHAP| medio</th><th>Menos importantes</th><th class="n">|SHAP| medio</th></tr>
+<tr><td><code>Humidity3pm</code></td><td class="n">0,998</td><td><code>WindDir9am_sin</code></td><td class="n">0,008</td></tr>
+<tr><td><code>Pressure3pm</code></td><td class="n">0,926</td><td><code>WindGustDir_sin</code></td><td class="n">0,019</td></tr>
+<tr><td><code>Pressure9am</code></td><td class="n">0,597</td><td><code>Temp3pm</code></td><td class="n">0,021</td></tr>
+<tr><td><code>WindGustSpeed</code></td><td class="n">0,581</td><td><code>WindSpeed9am</code></td><td class="n">0,039</td></tr>
+<tr><td><code>MinTemp</code></td><td class="n">0,285</td><td><code>Rainfall</code></td><td class="n">0,056</td></tr>
+</table>
+<p>Las cuatro primeras suman cerca del 60 %. Humedad alta, ráfagas fuertes y mínimas altas empujan hacia lluvia. Presión alta a las 15 empuja hacia no lluvia. Con variables correlacionadas, el peso se reparte.</p>
+<div class="fila">
+<figure>
+<img src="img/nb_tp2_c133_1.png" alt="Barras SHAP">
+<figcaption>Importancia media de cada variable en test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 134.</span></figcaption>
+</figure>
+<figure>
+<img src="img/nb_tp2_c135_1.png" alt="Beeswarm">
+<figcaption>Beeswarm de la logística sobre test.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 136.</span></figcaption>
+</figure>
+</div>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t8">
+<h2>TP2.8 AutoML con PyCaret</h2>
+<h3>Configuración</h3>
+<ul>
+  <li><b>Datos:</b> las mismas 23 columnas ya preparadas. Así la diferencia viene del modelo.</li>
+  <li><b>Métrica:</b> AUC, elegida antes de ver resultados. El accuracy premia casi no predecir lluvia.</li>
+  <li><b>Test:</b> PyCaret no lo ve. Se usa una vez, con umbral 0,5.</li>
+  <li><b>Versión:</b> PyCaret 4.0; la 3.3.2 fallaba al importarse.</li>
+</ul>
+<h3>Comparación (validación cruzada en train)</h3>
+<p><code>compare_models</code> probó 14 modelos en 3,2 minutos. Principales:</p>
+<table>
+<tr><th>Modelo</th><th class="n">Accuracy</th><th class="n">AUC</th><th class="n">Recall</th><th class="n">F1</th></tr>
+<tr><td>CatBoost</td><td class="n">0,8636</td><td class="n">0,8960</td><td class="n">0,5606</td><td class="n">0,6495</td></tr>
+<tr><td>Extra Trees</td><td class="n">0,8558</td><td class="n">0,8872</td><td class="n">0,4951</td><td class="n">0,6074</td></tr>
+<tr><td>Random Forest</td><td class="n">0,8562</td><td class="n">0,8853</td><td class="n">0,5115</td><td class="n">0,6159</td></tr>
+<tr><td>Gradient Boosting</td><td class="n">0,8515</td><td class="n">0,8727</td><td class="n">0,5012</td><td class="n">0,6034</td></tr>
+<tr><td>Regresión logística</td><td class="n">0,8423</td><td class="n">0,8585</td><td class="n">0,4904</td><td class="n">0,5836</td></tr>
+<tr><td>Árbol de decisión</td><td class="n">0,7873</td><td class="n">0,7025</td><td class="n">0,5480</td><td class="n">0,5375</td></tr>
+<tr><td>Dummy</td><td class="n">0,7745</td><td class="n">0,5000</td><td class="n">0,0000</td><td class="n">0,0000</td></tr>
+</table>
+<p><code>svm</code> y <code>ridge</code> muestran AUC 0 porque no devuelven probabilidades.</p>
+<h3>Qué se observa</h3>
+<p>En test, CatBoost da accuracy 0,853, precision 0,752, recall 0,566, F1 0,646 y AUC <b>0,887</b>. La logística balanceada da AUC 0,851. Explicación probable: los ensambles de árboles captan relaciones no lineales. El costo: es más difícil de explicar.</p>
+<p><b>Salvedad:</b> el grupo no revisó cómo PyCaret arma sus folds. Por eso compara en test.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t9">
+<h2>TP2.9 Red neuronal</h2>
+<h3>Cómo se arma</h3>
+<p>La función <code>armar_red</code> crea un modelo secuencial de Keras:</p>
+<ol>
+  <li>Por cada capa oculta: una capa densa con ReLU y una capa <code>Dropout</code>.</li>
+  <li>Salida: una neurona con sigmoide, que da la probabilidad de lluvia.</li>
+  <li>Compilación: Adam y pérdida <code>binary_crossentropy</code>.</li>
+</ol>
+<p>Usa las 23 columnas y no pondera clases. Fija la semilla 42 y operaciones deterministas. Sin activación, apilar capas daría un modelo lineal.</p>
+<h3>Red base</h3>
+<p>Capas de 32 y 16, sin dropout, Adam 0,001, 30 épocas y lotes de 256. Tiene 1.313 parámetros. La pérdida de train baja de 0,39 a 0,32. La de validación se aplana cerca de la época 11 (0,328), sin subir.</p>
+<figure class="chica">
+<img src="img/nb_tp2_c150_1.png" alt="Perdida">
+<figcaption>Pérdida de la red base en train y validación.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 151.</span></figcaption>
+</figure>
+<p>Con umbral 0,176, el AUC es 0,896 en train y 0,879 en validación y test. El F1 es 0,636, 0,612 y 0,627. Ajusta mejor que la logística sin sobreajuste preocupante.</p>
+<h3>Optimización con Optuna</h3>
+<p>k-folds no corresponde. Grid search sería caro. Se hicieron 20 pruebas de 10 épocas.</p>
+<table>
+<tr><th>Hiperparámetro</th><th>Rango</th><th>Mejor valor</th></tr>
+<tr><td>Capas ocultas</td><td>1 a 3</td><td>2</td></tr>
+<tr><td>Neuronas por capa</td><td>4 a 128</td><td>114 y 115</td></tr>
+<tr><td>Dropout</td><td>0 a 0,5</td><td>0,19</td></tr>
+<tr><td>Learning rate (escala log)</td><td>0,0001 a 0,01</td><td>0,0024</td></tr>
+</table>
+<p>AUC de validación: 0,885. La red optimizada tiene 16.077 parámetros.</p>
+<table>
+<tr><th>Test, modelo y umbral</th><th class="n">Precision</th><th class="n">Recall</th><th class="n">Especificidad</th><th class="n">F1</th><th class="n">AUC</th></tr>
+<tr><td>Red base, 0,176</td><td class="n">0,502</td><td class="n">0,836</td><td class="n">0,741</td><td class="n">0,627</td><td class="n">0,879</td></tr>
+<tr><td>Red optimizada, 0,5</td><td class="n">0,764</td><td class="n">0,538</td><td class="n">0,948</td><td class="n">0,631</td><td class="n">0,882</td></tr>
+<tr><td>Red optimizada, 0,206</td><td class="n">0,515</td><td class="n">0,833</td><td class="n">0,756</td><td class="n">0,637</td><td class="n">0,882</td></tr>
+<tr><td>Logística balanceada, 0,458</td><td class="n">0,482</td><td class="n">0,798</td><td class="n">0,733</td><td class="n">0,601</td><td class="n">0,851</td></tr>
+</table>
+<p>Optimizar sumó solo 0,003 de AUC. La mejora grande viene de usar un modelo no lineal.</p>
+<h3>SHAP de la red</h3>
+<p>Se usó <code>shap.Explainer</code> sobre la función de predicción. Referencia: 100 días de train. Se explicaron 1.000 días de test y los dos de Albury. Los valores están en probabilidad.</p>
+<ul>
+  <li><b>Local:</b> valor base 0,209. El acierto da 0,759 (<code>Humidity3pm</code> +0,38). El error da 0,055.</li>
+  <li><b>Global:</b> las cinco principales coinciden con la logística.</li>
+  <li><b>Suben:</b> <code>MaxTemp</code> (del 15 al 6), <code>Temp3pm</code> (del 21 al 7), <code>Temp9am</code> (del 12 al 8) y <code>Longitud</code> (del 17 al 9).</li>
+  <li><b>Bajan:</b> <code>RainToday</code> (del 8 al 23) y <code>Mes_cos</code> (del 6 al 14).</li>
+  <li><b>No linealidad:</b> un mismo valor aporta distinto según las demás variables.</li>
+</ul>
+<figure class="chica">
+<img src="img/nb_tp2_c172_1.png" alt="Beeswarm red">
+<figcaption>Beeswarm de la red neuronal.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 173.</span></figcaption>
+</figure>
+<h3>Diferencias con la logística</h3>
+<p>La red ajusta mejor. Su brecha train-test es mayor: 0,017 contra 0,009. Cuesta más calcularla y explicarla: SHAP tardó unos 9 minutos.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t10">
+<h2>TP2.10 Comparación y modelo elegido</h2>
+<h3>Criterio</h3>
+<p>Los cuatro modelos usan el mismo train y el mismo test. La métrica es el <b>AUC en test</b>. No depende del umbral. La brecha train-test muestra el ajuste a train.</p>
+<table>
+<tr><th>Modelo</th><th class="n">AUC train</th><th class="n">AUC test</th><th class="n">Brecha</th></tr>
+<tr><td>CatBoost (AutoML)</td><td class="n">0,924</td><td class="n">0,887</td><td class="n">0,037</td></tr>
+<tr><td>Red neuronal optimizada</td><td class="n">0,899</td><td class="n">0,882</td><td class="n">0,017</td></tr>
+<tr><td>Logística balanceada</td><td class="n">0,859</td><td class="n">0,851</td><td class="n">0,009</td></tr>
+<tr><td>Modelo base</td><td class="n">0,655</td><td class="n">0,640</td><td class="n">0,015</td></tr>
+</table>
+<figure class="chica">
+<img src="img/nb_tp2_c179_1.png" alt="ROC final">
+<figcaption>Curvas ROC en test de los cuatro modelos.<span class="origen">Origen: TPs/TP_AA1_Civetta_Fucci_Frank_Winter/TP2/TP-clasificacion-AA1.ipynb, celda 180.</span></figcaption>
+</figure>
+<h3>Elegido: la red neuronal optimizada</h3>
+<ul>
+  <li>Casi empata con CatBoost (0,882 contra 0,887) y tiene menos brecha.</li>
+  <li>Con umbral 0,206 detecta el 83,3 % de las lluvias, con precision 0,515.</li>
+  <li>Ese umbral favorece evitar el error más grave: no avisar una lluvia.</li>
+  <li>CatBoost sigue siendo válido: tiene el mejor AUC. No se le buscó umbral.</li>
+</ul>
+<p><b>Por qué la red no supera a CatBoost</b> (no se midió): datos tabulares, poco entrenamiento y sin parada temprana. CatBoost tampoco se optimizó. La diferencia de 0,005 puede ser ruido.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t11">
+<h2>TP2.11 MLOps: inferencia con Docker</h2>
+<h3>Archivos de la carpeta docker</h3>
+<table>
+<tr><th>Archivo</th><th>Función</th></tr>
+<tr><td><code>inferencia.py</code></td><td>Prepara los datos, predice y guarda el resultado.</td></tr>
+<tr><td><code>preprocesamiento.joblib</code></td><td>Escaladores, medianas, modas, ángulos, coordenadas, orden de columnas y umbral.</td></tr>
+<tr><td><code>modelo.keras</code></td><td>La red optimizada.</td></tr>
+<tr><td><code>requirements.txt</code></td><td>Librerías de inferencia con versiones fijas.</td></tr>
+<tr><td><code>Dockerfile</code></td><td>Receta de la imagen, sobre <code>python:3.12-slim</code>.</td></tr>
+<tr><td><code>readme.md</code></td><td>Instrucciones de construcción y ejecución.</td></tr>
+<tr><td><code>entrada_ejemplo.csv</code></td><td>20 días de test sin los targets.</td></tr>
+</table>
+<h3>Qué hace inferencia.py, en orden</h3>
+<ol>
+  <li>Recibir dos argumentos: CSV de entrada y CSV de salida.</li>
+  <li>Cargar el preprocesamiento con <code>joblib.load</code> y la red con Keras.</li>
+  <li>Verificar las ciudades. Si una es desconocida, avisar y terminar.</li>
+  <li>Escalar las numéricas con <code>transform</code>, sin <code>fit</code>.</li>
+  <li>Imputar: ciudad y mes, luego ciudad, luego global. Categóricas con modas.</li>
+  <li>Codificar <code>RainToday</code>, vientos, mes y coordenadas.</li>
+  <li>Ordenar las 23 columnas y predecir la probabilidad.</li>
+  <li>Comparar con el umbral 0,206. Guardar <code>prob_lluvia</code> y <code>RainTomorrow_predicha</code>.</li>
+</ol>
+<h3>Comandos del readme</h3>
+<p><code>docker build -t lluvia-australia .</code></p>
+<p><code>docker run --rm -v "$(pwd):/datos" lluvia-australia /datos/entrada_ejemplo.csv /datos/salida.csv</code></p>
+<p><code>-v</code> monta la carpeta actual como <code>/datos</code>. Para predecir otros días no hace falta reconstruir la imagen. En PowerShell, el readme indica usar <code>${PWD}</code>. El grupo informa que las 20 probabilidades coinciden con el notebook. Teoría relacionada: <a href="#u6-t3">Serialización, inferencia y Docker</a>.</p>
+<!--VOLVER-->
+</section>
+
+<section class="tema" id="tp2-t12">
+<h2>TP2.12 Conclusión y límites</h2>
+<h3>Conclusión del grupo</h3>
+<ul>
+  <li>Con 22,5 % de lluvia, el accuracy engaña. Se compara con AUC y se miran recall y F1.</li>
+  <li>El modelo base llega a AUC 0,640. La logística balanceada, a 0,851.</li>
+  <li>Optimizar la logística no la mejoró. Cambiar de modelo sí.</li>
+  <li>CatBoost llega a 0,887 y la red a 0,882. Se desplegó la red.</li>
+</ul>
+<h3>Límites declarados</h3>
+<ul>
+  <li>Se midió con un solo corte de datos y una sola semilla.</li>
+  <li>La diferencia entre CatBoost y la red puede ser ruido.</li>
+  <li>El contenedor solo acepta las 49 ciudades del dataset.</li>
+  <li>El umbral no asigna un costo distinto a cada error.</li>
+  <li>La precision de 0,515 implica muchas falsas alarmas.</li>
+</ul>
+<!--VOLVER-->
+</section>
+</section>

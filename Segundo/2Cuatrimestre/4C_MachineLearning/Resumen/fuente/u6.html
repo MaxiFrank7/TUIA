@@ -83,6 +83,7 @@
   <li><code>Dockerfile</code> (Python 3.12), <code>requirements.txt</code> con versiones fijas y <code>entrada_ejemplo.csv</code> con 20 días de test.</li>
 </ul>
 <p>La inferencia no entrena. Si llega una ciudad desconocida, avisa cuál y termina sin predecir. Para predecir otros días alcanza con cambiar el CSV montado, sin reconstruir la imagen.</p>
+<p><b>Verificación del grupo:</b> con 20 días de test, las probabilidades del contenedor coinciden con las del notebook. La imagen no entrena. Los datos entran y salen por una carpeta montada como volumen.</p>
 </div>
 <!--VOLVER-->
 </section>
@@ -199,9 +200,11 @@
 <p>Cada fila enlaza al tema donde está la nota completa.</p>
 <table>
 <tr><th>Tema</th><th>Fuentes</th><th>Diferencia</th></tr>
+<tr><td><a href="#u0-t1">0.1 Dataset</a></td><td>Consigna TP2 vs notebook</td><td>Archivo 2026C1 o 2026C2.</td></tr>
 <tr><td><a href="#u0-t4">0.4 Faltantes</a></td><td>Cap. 0 vs PRÁCTICA EDA</td><td>KNN imputer como no supervisado o como algoritmo de predicción.</td></tr>
 <tr><td><a href="#u0-t7">0.7 Codificación</a></td><td>Cap. 0 (interna)</td><td>Tabla de codificación binaria: "Amarillo" = 4 con solo dos bits.</td></tr>
 <tr><td><a href="#u2-t5">2.5 SGD</a></td><td>PDF §2.4.6 vs PDF §2.4.4 y Clase 4</td><td>SGD como lote igual al dataset o como un solo ejemplo.</td></tr>
+<tr><td><a href="#u2-t8">2.8 Informe</a></td><td>Informe TP1 vs notebook</td><td>Gradiente, métricas, MSE y orden de modelos. Vale el notebook.</td></tr>
 <tr><td><a href="#u3-t1">3.1 Fuga de datos</a></td><td>PDF vs cursada</td><td>Capítulo 1 en el PDF; Unidad 3 en la cursada.</td></tr>
 <tr><td><a href="#u3-t3">3.3 Logística</a></td><td>PDF pág. 32 vs pág. 33 y Clase 7</td><td>Regla de clasificación con "1 − umbral" o con un único umbral.</td></tr>
 <tr><td><a href="#u4-t1">4.1 Validación</a></td><td>PDF vs Clase 2</td><td>Prueba de 20 %-30 % o de 15 %-30 %.</td></tr>
