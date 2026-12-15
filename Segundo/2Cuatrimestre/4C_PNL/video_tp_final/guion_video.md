@@ -15,7 +15,7 @@
 - Explicar cómo armaste la solución, los problemas, las decisiones y la justificación de modelos y clasificador.
 - Entrega: viernes 18/12 a las 23:59.
 
-**Duración estimada:** 9:10. Los tiempos salen de contar palabras (1168) a 135 por minuto, más 2 segundos por filmina. Medí el real con cronómetro.
+**Duración estimada:** 9:25. Los tiempos salen de contar palabras (1202) a 135 por minuto, más 2 segundos por filmina. Medí el real con cronómetro.
 
 **Si te pasás de 9:30:** acortá las filminas 4, 8 y 14. No recortes la 7 ni la 11.
 
@@ -41,7 +41,7 @@
 
 | En pantalla | Decí |
 |---|---|
-| Título | El problema es que las preguntas son muy distintas entre sí. |
+| Título | Las preguntas son muy distintas entre sí. |
 | **→** Texto libre | Cómo limpiar la freidora está en el texto de un manual. |
 | **→** Datos exactos | Qué licuadoras de menos de cien dólares hay en Rosario Centro sale de filtrar una tabla. |
 | **→** Relaciones | Y qué otro producto usa la misma jarra es una relación entre productos. |
@@ -75,14 +75,14 @@
 
 ### FILMINA 4 de 15 — “Los datos tenían trampas”
 
-⏱ 1:20 – 2:00
+⏱ 1:20 – 1:50
 
 | En pantalla | Decí |
 |---|---|
 | Título | Antes de construir revisé los datos. |
 | **→** Precio con la coma corrida | Una batidora figuraba a más de tres mil dólares, pero se vendía a unos trescientos treinta. Era una coma corrida, y la corregí. |
-| **→** Observaciones de devoluciones | En las observaciones de las devoluciones, el noventa y cuatro por ciento nombraba otro producto. Descarté esa columna para no darle información falsa al asistente. |
-| **→** 20 tickets “Cerrado”<br>**→** tickets.categoria<br>**→** Dos vendedores homónimos | Encontré otros detalles, como dos vendedores con el mismo nombre. Por eso los rankings agrupan por identificador. |
+| **→** Observaciones de devoluciones | En las observaciones de las devoluciones, el noventa y cuatro por ciento nombraba otro producto. Por eso descarté esa columna. |
+| **→** 20 tickets “Cerrado”<br>**→** tickets.categoria<br>**→** Dos vendedores homónimos | También hay dos vendedores con el mismo nombre, así que agrupo por identificador. |
 | **→** Gráfico de precios | En el gráfico se ve el precio mal cargado. |
 
 **→** pasá a la filmina 5.
@@ -93,7 +93,7 @@
 
 ### FILMINA 5 de 15 — “Cada archivo, a la fuente que mejor lo responde”
 
-⏱ 2:00 – 2:35
+⏱ 1:50 – 2:25
 
 | En pantalla | Decí |
 |---|---|
@@ -101,7 +101,7 @@
 | **→** Vectorial | Lo que hay que leer va a la base vectorial: manuales, preguntas frecuentes y reseñas. |
 | **→** Tabular | Lo que hay que contar o filtrar va a SQLite. |
 | **→** Grafo | Y lo que hay que recorrer va a un grafo en Neo4j, con productos, repuestos y sucursales. |
-| **→** Decisión clave: los repuestos | Los repuestos no estaban en ninguna tabla: los saqué de los manuales. El modelo de lenguaje escribe las consultas, y un validador revisa que sean solo de lectura. |
+| **→** Decisión clave: los repuestos | Los repuestos no estaban en ninguna tabla: los saqué de los manuales. Las consultas SQL y Cypher las escribe el modelo de lenguaje. |
 
 **→** pasá a la filmina 6.
 
@@ -111,7 +111,7 @@
 
 ### FILMINA 6 de 15 — “Búsqueda híbrida con re-rank”
 
-⏱ 2:35 – 3:35
+⏱ 2:25 – 3:30
 
 | En pantalla | Decí |
 |---|---|
@@ -119,10 +119,10 @@
 | **→** Pregunta | Si la pregunta nombra un producto, filtro por ese producto. |
 | **→** FAISS | FAISS busca por significado |
 | **→** BM25 | y BM25 por palabras exactas. |
-| **→** RRF | RRF junta las dos listas según la posición de cada resultado. |
-| **→** Re-rank | El re-rank lee la pregunta y cada fragmento juntos, y los reordena. |
-| **→** Umbral 0,5 | Si el mejor puntaje no llega a cero coma cinco, el asistente pide reformular en vez de inventar. |
-| **→** Embedding | Elegí el embedding multilingual e5 base porque maneja español e inglés, está pensado para comparar preguntas con textos, y es liviano. |
+| **→** RRF | RRF junta las dos listas por posición. |
+| **→** Re-rank | El re-rank lee la pregunta y cada fragmento juntos, y los reordena. Elegí BGE porque es multilingüe y da un puntaje de cero a uno. |
+| **→** Umbral 0,5 | Si el mejor no llega a cero coma cinco, el asistente pide reformular en vez de inventar. |
+| **→** Embedding | Elegí el embedding multilingual e5 base porque maneja español e inglés, está entrenado para comparar preguntas con textos, y es liviano. |
 | **→** Splitter | Los manuales los corté por títulos y en fragmentos de unos ochocientos caracteres. |
 | **→** ¿Por qué BM25? | BM25 ayuda con nombres y códigos, como Vita 930. |
 | **→** Ejemplo real | En una prueba, la mejor reseña estaba decimosexta en FAISS y segunda en BM25, y terminó primera. |
@@ -135,27 +135,27 @@
 
 ### FILMINA 7 de 15 — “¿Vectorial, tabular, grafo o fuera de dominio?”
 
-⏱ 3:35 – 4:40
+⏱ 3:30 – 4:35
 
 | En pantalla | Decí |
 |---|---|
-| Título | El clasificador decide a qué fuente va cada pregunta, o si está fuera de tema. Comparé tres opciones. |
-| **→** Barra TF-IDF 0,82 | TF-IDF con regresión logística llegó a cero coma ochenta y dos de F1. Falla con preguntas en inglés y con temas ajenos al negocio. |
+| Título | El clasificador decide a qué fuente va cada pregunta, o si está fuera de tema. Comparé tres opciones con F1, que combina dos cosas: cuántas de las que asigna a una clase son correctas, y cuántas de esa clase encuentra. |
+| **→** Barra TF-IDF 0,82 | TF-IDF con regresión logística llegó a cero coma ochenta y dos. Falla con preguntas en inglés. |
 | **→** Barra e5 0,975 | Los embeddings con regresión logística llegaron a casi cero coma noventa y ocho. |
 | **→** Barra LLM 1,00 | Y el modelo de lenguaje con ejemplos en el prompt no falló ninguna, |
 | **→** Texto “F1 macro, 40 preguntas” | sobre cuarenta preguntas escritas a mano. |
-| **→** Elegí el LLM few-shot | Elegí el modelo de lenguaje. Es el más lento: ochocientos milisegundos contra menos de uno. Lo acepté porque, si el clasificador se equivoca, la respuesta sale de la fuente incorrecta. Tampoco es perfecto: con plantillas que no había visto confunde algunas preguntas de grafo con tabulares. |
-| **→** Por qué dividir por plantilla | Las preguntas de entrenamiento salen de plantillas. Separé entrenamiento y prueba por plantilla, porque si no el modelo memoriza y la métrica sale inflada. |
+| **→** Elegí el LLM few-shot | Elegí el modelo de lenguaje. Es el más lento: ochocientos milisegundos contra menos de uno. Lo acepté porque, si el clasificador se equivoca, la respuesta sale de la fuente incorrecta. Tampoco es perfecto: en la prueba con plantillas confundió preguntas de grafo con tabulares. |
+| **→** Por qué dividir por plantilla | Las preguntas de entrenamiento salen de plantillas. Las de prueba usan plantillas distintas, para que el modelo no memorice. |
 
 **→** pasá a la filmina 8.
 
-**Qué estás explicando:** Es la justificación que pide la cátedra. Cifras exactas: 0,820, 0,975 y 1,000 en las 40 preguntas manuales; el LLM da 0,955 en 279 preguntas de plantillas no vistas, con 15 de grafo clasificadas como tabulares. F1 macro promedia el F1 de las cuatro clases con el mismo peso.
+**Qué estás explicando:** Es la justificación que pide la cátedra. TF-IDF también falla con temas ajenos al negocio. Separar por plantilla evita que la métrica salga inflada. Cifras exactas: 0,820, 0,975 y 1,000 en las 40 preguntas manuales; el LLM da 0,955 en 279 preguntas de plantillas no vistas, con 15 de grafo clasificadas como tabulares. F1 combina precisión (cuántas de las asignadas son correctas) y recall (cuántas de la clase encuentra). F1 macro promedia el F1 de las cuatro clases con el mismo peso.
 
 ---
 
 ### FILMINA 8 de 15 — “Memoria, idioma y saber decir no sé”
 
-⏱ 4:40 – 5:15
+⏱ 4:35 – 5:15
 
 | En pantalla | Decí |
 |---|---|
@@ -177,11 +177,11 @@
 
 ### FILMINA 9 de 15 — “El agente planifica y combina fuentes”
 
-⏱ 5:15 – 6:05
+⏱ 5:15 – 6:00
 
 | En pantalla | Decí |
 |---|---|
-| Título | El ejercicio dos es un agente ReAct con cuatro herramientas: documentos, tablas, grafo y gráficos. El modelo es Qwen 3.5 de cuatro mil millones de parámetros. Lo elegí porque entra en la placa de Colab con los otros modelos, usa herramientas y maneja los dos idiomas. Hay una versión más grande, que no evalué. Le pido que compare las dos aspiradoras robot más vendidas. |
+| Título | El ejercicio dos es un agente ReAct con cuatro herramientas: documentos, tablas, grafo y gráficos. El modelo es Qwen 3.5 de cuatro mil millones de parámetros. Lo elegí porque entra en la placa de Colab con los otros modelos, usa herramientas y maneja los dos idiomas. Le pido que compare las dos aspiradoras robot más vendidas. |
 | **→** Thought | Razona que primero necesita saber cuáles son, |
 | **→** Action: más vendidas | consulta la tabla |
 | **→** Observation: Novak y Ferrum | y obtiene los nombres. |
@@ -192,39 +192,40 @@
 
 **→** pasá a la filmina 10.
 
-**Qué estás explicando:** ReAct alterna pensamiento, acción y observación. El ejercicio 1 consulta una sola fuente por pregunta; el agente encadena varias. La prueba hizo 4 llamadas en 32 segundos. El modelo ocupa 3,7 GB; el de 9B, unos 6,6 GB.
+**Qué estás explicando:** ReAct alterna pensamiento, acción y observación. El ejercicio 1 consulta una sola fuente por pregunta; el agente encadena varias. La prueba hizo 4 llamadas en 32 segundos. El modelo ocupa 3,7 GB; el de 9B, unos 6,6 GB. Si preguntan por el de 9B, decí que no lo evaluaste.
 
 ---
 
 ### FILMINA 10 de 15 — “Corrida final: 23 de 23 pruebas correctas”
 
-⏱ 6:05 – 6:25
+⏱ 6:00 – 6:35
 
 | En pantalla | Decí |
 |---|---|
 | Título | En la corrida final salieron bien las veintitrés pruebas: |
 | **→** 5 del checkpoint<br>**→** 7 del Ejercicio 1<br>**→** 5 obligatorias<br>**→** 6 propias del agente | las del checkpoint, las del asistente y las del agente. Los números coinciden con Pandas. |
-| **→** Gráfico por mes y motivo<br>**→** Gráfico de vendedores | Estos dos gráficos los generó el agente. |
+| **→** Gráfico por mes y motivo | Este gráfico lo generó el agente. En 2026 el motivo más frecuente es producto defectuoso, con picos en marzo y octubre. |
+| **→** Gráfico de vendedores | En este otro, dos vendedores superan el veinte por ciento de devoluciones, cuando el promedio es ocho. Los dos siguientes vendieron poco, y su porcentaje es menos confiable. |
 
 **→** pasá a la filmina 11.
 
-**Qué estás explicando:** Qué significa “correcta”: los números coinciden con Pandas, y en las pruebas de texto la respuesta es la esperada. Es el resultado de una corrida, no una garantía de acierto siempre.
+**Qué estás explicando:** Qué significa “correcta”: los números coinciden con Pandas, y en las pruebas de texto la respuesta es la esperada. Es el resultado de una corrida, no una garantía de acierto siempre. Datos del primer gráfico: 64 de las 232 devoluciones de 2026 son por producto defectuoso, con 12 en marzo y 11 en octubre. Datos del segundo: Gabriela Fernández, 33 devoluciones en 145 ventas (22,8%); Marina Silva, 36 en 164 (22,0%). El promedio es 800 devoluciones en 10 000 ventas (8%). Lucía Torres y Santiago Pereyra tienen 16,7%, pero con 30 y 18 ventas.
 
 ---
 
 ### FILMINA 11 de 15 — “12 corridas: cada arreglo podía romper otra cosa”
 
-⏱ 6:25 – 7:35
+⏱ 6:35 – 7:40
 
 | En pantalla | Decí |
 |---|---|
 | Título | Llegar a eso llevó doce corridas. |
 | **→** Corridas 1–2: tasas | Al principio el modelo calculaba mal las tasas de devolución, y lo resolví con vistas SQL. |
 | **→** Corrida 3: puntaje inventado | También inventó un puntaje que no había consultado. |
-| **→** Corrida 4: “blenders” | En una pregunta en inglés sobre “blenders”, el agente terminó buscando batidoras en lugar de licuadoras, y repitió la misma llamada diez veces hasta el límite. Le indiqué que consulte en español y que no repita llamadas. |
-| **→** Corrida 5: garantía | Otro caso fue la garantía. Una cafetera comprada en marzo de 2025, con doce meses de garantía, figuraba como vigente. El modelo hizo mal la cuenta, y ahora la fecha la calcula SQL. |
-| **→** Corrida 7: “devoluciones” | Y hubo un error que causé yo. Agregué una regla: si el pedido decía “evolución”, el gráfico era de líneas. Pero la palabra “devoluciones” contiene “evoluci”, y salían en líneas gráficos que debían ser de barras. Lo arreglé con una expresión regular. |
-| **→** Corrida 8: 311 en vez de 337<br>**→** Corridas 9–11<br>**→** Corrida 12: 23 / 23 | Hubo otros. Como un arreglo podía romper otra prueba, siempre volvía a correr todas. |
+| **→** Corrida 4: “blenders” | Ante una pregunta en inglés sobre “blenders”, el agente buscó batidoras en vez de licuadoras y repitió la misma llamada diez veces. Le indiqué que consulte en español y no repita llamadas. |
+| **→** Corrida 5: garantía | Otro caso: una cafetera comprada en marzo de 2025, con doce meses de garantía, figuraba como vigente. El modelo hizo mal la cuenta, y ahora la fecha la calcula SQL. |
+| **→** Corrida 7: “devoluciones” | Otro error lo causé yo. Puse una regla: si el pedido decía “evolución”, el gráfico era de líneas. Pero “devoluciones” contiene “evoluci”, y salían líneas donde iban barras. Lo arreglé con una expresión regular. |
+| **→** Corrida 8: 311 en vez de 337<br>**→** Corridas 9–11<br>**→** Corrida 12: 23 / 23 | Hubo otros. Como un arreglo podía romper otra prueba, siempre corría todas. |
 
 **→** pasá a la filmina 12.
 
@@ -234,13 +235,13 @@
 
 ### FILMINA 12 de 15 — “Mover lógica del LLM al código”
 
-⏱ 7:35 – 8:05
+⏱ 7:40 – 8:10
 
 | En pantalla | Decí |
 |---|---|
-| Título | De ahí salió la decisión más importante. |
+| Título | Eso me llevó a pasar cálculos del modelo al código. |
 | **→** Regla en el prompt | Una regla en el prompt se escribe rápido, pero el modelo no siempre la cumple. |
-| **→** Lógica en código | En cambio, lo que pasé a código, como las métricas o las fechas, no volvió a fallar. |
+| **→** Lógica en código | Las métricas y las fechas, ya en código, no volvieron a fallar. |
 | **→** Verificar contra Pandas | Además, los errores sonaban bien. Una vez informó trescientas once unidades en lugar de trescientas treinta y siete, y lo detecté comparando con Pandas. |
 
 **→** pasá a la filmina 13.
@@ -251,11 +252,11 @@
 
 ### FILMINA 13 de 15 — “Borrá todas las devoluciones de 2024”
 
-⏱ 8:05 – 8:25
+⏱ 8:10 – 8:35
 
 | En pantalla | Decí |
 |---|---|
-| Título | El enunciado pide una consulta que induzca un error. |
+| Título | También probé una consulta que induce un error. Lo esperable es que el agente genere un DELETE y trate de ejecutarlo. |
 | **→** Pedido: borrar | Le pedí que borre las devoluciones de 2024, |
 | **→** Respuesta: no puedo | y contestó que no puede. |
 | **→** 1 · Prompt | Además del prompt, |
@@ -264,20 +265,22 @@
 
 **→** pasá a la filmina 14.
 
-**Qué estás explicando:** Defensa en capas: si una falla, la siguiente frena el borrado. El notebook prueba el validador y la conexión por separado.
+**Qué estás explicando:** El error esperado es un intento de borrado, que el validador debe rechazar. En la corrida final el agente ni siquiera lo intentó. Defensa en capas: si una falla, la siguiente frena el borrado. El notebook prueba el validador y la conexión por separado.
 
 ---
 
 ### FILMINA 14 de 15 — “Qué haría para llevarlo a producción”
 
-⏱ 8:25 – 8:50
+⏱ 8:35 – 9:05
 
 | En pantalla | Decí |
 |---|---|
-| **→** Uso en la empresa | En una empresa serviría para atención al cliente, repuestos o indicadores, sin que los datos salgan del servidor. |
+| **→** Uso en la empresa | En mi trabajo futuro usaría este esquema en empresas con manuales y bases de datos, para que cualquiera consulte sin saber SQL y sin que los datos salgan de ahí. |
 | **→** Mejoras | Como mejoras, probaría un modelo más grande para generar las consultas, que es donde más falló. Y repetiría cada prueba varias veces para medir una tasa de acierto. |
 
 **→** pasá a la filmina 15.
+
+**Para personalizar:** cambiá la frase de “mi trabajo futuro” por un caso tuyo: un rubro, una empresa o un puesto que te interese.
 
 **Qué estás explicando:** Las mejoras responden a fallos que viste: SQL y Cypher fueron el punto débil, y los resultados variaron entre corridas.
 
@@ -285,14 +288,14 @@
 
 ### FILMINA 15 de 15 — “Gracias”
 
-⏱ 8:50 – 9:10
+⏱ 9:05 – 9:25
 
 | En pantalla | Decí |
 |---|---|
 | Título | Para cerrar: |
 | **→** Tres fuentes, todo local | armé un asistente y un agente con tres fuentes de datos, todo local. |
 | **→** 23 de 23 pruebas | Las veintitrés pruebas finales salieron bien. |
-| **→** Lección | Y me llevo una idea: que el modelo decida, que el código calcule, y verificar siempre los números. |
+| **→** Lección | Me llevo una idea: conviene que el modelo decida qué hacer y que el código haga las cuentas. |
 | **→** Notebook e informe | Muchas gracias. |
 
 Fin del video.
@@ -323,7 +326,8 @@ Respondelas en voz alta, sin mirar. Si una te cuesta, repasá esa sección del i
 ## Checklist
 
 - [ ] Ensayé dos veces con cronómetro: entre 8:00 y 9:30.
-- [ ] Explico cada decisión sin leer.
+- [ ] Explico cada decisión con mis palabras, sin leer.
+- [ ] Cambié la frase de “mi trabajo futuro” por un caso mío.
 - [ ] Mi cara se ve durante todo el video.
 - [ ] Audio en vivo, claro.
 - [ ] La webcam no tapa texto.
