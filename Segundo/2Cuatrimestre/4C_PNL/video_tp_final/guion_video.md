@@ -15,7 +15,7 @@
 - Explicar cómo armaste la solución, los problemas, las decisiones y la justificación de modelos y clasificador.
 - Entrega: viernes 18/12 a las 23:59.
 
-**Duración estimada:** 9:25. Los tiempos salen de contar palabras (1202) a 135 por minuto, más 2 segundos por filmina. Medí el real con cronómetro.
+**Duración estimada:** 9:25. Los tiempos salen de contar palabras (1208) a 135 por minuto, más 2 segundos por filmina. Medí el real con cronómetro.
 
 **Si te pasás de 9:30:** acortá las filminas 4, 8 y 14. No recortes la 7 ni la 11.
 
@@ -135,7 +135,7 @@
 
 ### FILMINA 7 de 15 — “¿Vectorial, tabular, grafo o fuera de dominio?”
 
-⏱ 3:30 – 4:35
+⏱ 3:30 – 4:40
 
 | En pantalla | Decí |
 |---|---|
@@ -155,7 +155,7 @@
 
 ### FILMINA 8 de 15 — “Memoria, idioma y saber decir no sé”
 
-⏱ 4:35 – 5:15
+⏱ 4:40 – 5:15
 
 | En pantalla | Decí |
 |---|---|
@@ -275,14 +275,12 @@
 
 | En pantalla | Decí |
 |---|---|
-| **→** Uso en la empresa | En mi trabajo futuro usaría este esquema en empresas con manuales y bases de datos, para que cualquiera consulte sin saber SQL y sin que los datos salgan de ahí. |
+| **→** Uso en la empresa | Me gustaría trabajar en análisis de datos. Ahí usaría el agente para que las otras áreas pidan sus propios números y gráficos, sin saber SQL y sin esperar a que alguien les arme el reporte. |
 | **→** Mejoras | Como mejoras, probaría un modelo más grande para generar las consultas, que es donde más falló. Y repetiría cada prueba varias veces para medir una tasa de acierto. |
 
 **→** pasá a la filmina 15.
 
-**Para personalizar:** cambiá la frase de “mi trabajo futuro” por un caso tuyo: un rubro, una empresa o un puesto que te interese.
-
-**Qué estás explicando:** Las mejoras responden a fallos que viste: SQL y Cypher fueron el punto débil, y los resultados variaron entre corridas.
+**Qué estás explicando:** El uso se apoya en los dos gráficos de la filmina 10: el agente los armó a partir de un pedido escrito. Si preguntan por el riesgo, decí que los números hay que verificarlos, como hiciste con Pandas. Las mejoras responden a fallos que viste: SQL y Cypher fueron el punto débil, y los resultados variaron entre corridas.
 
 ---
 
@@ -327,7 +325,6 @@ Respondelas en voz alta, sin mirar. Si una te cuesta, repasá esa sección del i
 
 - [ ] Ensayé dos veces con cronómetro: entre 8:00 y 9:30.
 - [ ] Explico cada decisión con mis palabras, sin leer.
-- [ ] Cambié la frase de “mi trabajo futuro” por un caso mío.
 - [ ] Mi cara se ve durante todo el video.
 - [ ] Audio en vivo, claro.
 - [ ] La webcam no tapa texto.
